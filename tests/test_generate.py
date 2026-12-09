@@ -8,7 +8,7 @@ from evalkit.prompts import Prompt
 from evalkit.providers.base import Completion, GenerationParams, Provider, ProviderError
 from evalkit.schema import Suite
 
-from pdp_rag_eval import cli, generate, law
+from pdp_rag_eval import chunking, cli, embed, generate, law, rerank, retrieval
 from pdp_rag_eval.store import Hit
 
 from .conftest import TEXT
@@ -141,7 +141,7 @@ def test_generate_end_to_end(
     golden = tmp_path / "q.yaml"
     golden.write_text(
         "questions:\n"
-        '  - {id: en-1, lang: en, question: "breach notice?", type: obligation,'
+        '  - {id: en-1, lang: en, question: "pemberitahuan kegagalan pelindungan?", type: obligation,'
         ' gold: [{pasal: 46, ayat: 1}], support: "paling lambat 3 x 24"}\n',
         encoding="utf-8",
     )
@@ -179,7 +179,20 @@ def test_generate_end_to_end(
     assert cli.main([*args, "--rerank", "fake-overlap", "--num-ctx", "8192"]) == 0
     report = json.loads(reranked.read_text(encoding="utf-8"))
     assert report["retrieval"]["reranker"] == "fake-overlap"
-    assert report["questions"]["en-1"]["context"][0] == report["questions"]["en-1"]["cited"][0]
+    # the context is the reranker's order of the retriever's top 20, not the top 5 itself
+    r = retrieval.Retriever(
+        "structural",
+        chunking.chunk(law.load(TEXT), "structural"),
+        embed.make("fake-hash", tmp_path),
+        empty_db,
+    )
+    question = "pemberitahuan kegagalan pelindungan?"
+    top20 = r.search(question, "dense", rerank.CANDIDATES)
+    expected = [
+        generate.label(h) for h in rerank.rerank(rerank.OverlapReranker(), question, top20, 5)
+    ]
+    assert report["questions"]["en-1"]["context"] == expected
+    assert expected != [generate.label(h) for h in top20[:5]]  # so the check can tell them apart
 
 
 class Failing(Scripted):
@@ -289,4 +302,4 @@ def test_generate_warns_near_the_context_limit(
     args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
     assert cli.main([*args, *common]) == 0
     err = capsys.readouterr().err
-    assert "warning: a generator prompt + reply used 3910 of 4,096 tokens" in err
+    assert "warning: a generator request used about 3910 of 4,096 tokens" in err

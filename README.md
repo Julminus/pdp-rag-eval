@@ -5,7 +5,7 @@ Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and gener
 measured, not assumed. So far: the law as clean, structured text, a pgvector index, three
 retrievers and a reranker, a 60-question golden set, answers that cite their articles,
 scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic
-citation checks, and the experiment matrix below that picks the setup; an API, a UI and an
+citation checks, and the experiment matrix below that compares the setups; an API, a UI and an
 evaluation gate come next (see [What's next](#whats-next)).
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
@@ -57,7 +57,10 @@ question's embedding comes from a disk cache); with 11 windows of 512 words, the
 reorders all of them after dense or hybrid retrieval, so those two reranked rows are the
 same ranking (59 of 60 questions; one fifth place differs), while BM25's list can be shorter
 (it drops windows with no word in common). The two reranked 256-word rows share their
-context on 60 of 70 questions, so they aren't independent results either.
+context on 50 of the 60 golden questions (and all 10 unanswerable), so they aren't
+independent results either. The `max_tokens_used` figures in these files add up the tokens
+of a judge's re-ask (they were written before that was fixed), so a figure above 8,192 is
+two requests, not one cut prompt.
 ¹ The answer run was stopped after 13 cells because the PC ran low on memory; the five
 512-word cells are still to run (`bash scripts/generation_matrix.sh` picks up from the
 reply cache).
@@ -78,14 +81,15 @@ the best of 13 on the same questions it was chosen on, so expect less on new one
 **What the project uses: the same without the reranker.** The pick beats plain clause/dense
 by one question (45 against 44 of 60; 5 against 4 discordant, p = 1.0) and 4 words. The rule
 counts context words as the cost and not the reranker's: about 60 ms a question, torch and a
-GPU. So the default stays clause/dense, a stated departure from the rule's letter on a
-difference the rule itself calls a tie; `--rerank` turns the reranker on.
+GPU. So the default stays clause/dense, a stated departure from the rule's pick on a
+difference its own kind of paired test can't tell apart (the rule never compared the two:
+plain clause/dense has more words); `--rerank` turns the reranker on.
 
 What the matrix says:
 
 - **Retrieval scores don't predict answers across chunkings.** With dense retrieval or the
-  reranker, 256- and 512-word windows put a gold article in the top 3 as often as clauses or
-  more (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 for 512 words with
+  reranker, 256- and 512-word windows put a gold article in the top 3 about as often as
+  clauses (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 for 512 words with
   dense retrieval, where 9 of 47
   answers cite nothing and 0.64 of them cite a gold article (the pick: 0.94). A window is
   many articles under one label, and the model has to find and name the right one.
@@ -349,10 +353,11 @@ from Wikisource; the corrections then tell you if the transcription changed unde
 - **One clause per chunk.** A clause is the unit a lawyer cites, and the answers cite it.
   Clauses are short (median 22 words), so a question can match a clause that only makes
   sense with its article; the matrix measured the alternative, and 256- and 512-word
-  windows retrieved as well but answered worse.
+  windows retrieved about as well but answered worse.
 - **A reranker as an optional extra.** It needs torch and a GPU for 60 ms a question, and on
-  this set it doesn't significantly improve the answers of the pick, so the project runs
-  without it (`uv sync --extra rerank` adds it).
+  this set it doesn't significantly improve clause/dense's answers (45 against 44 of 60,
+  p = 1.0), so the project runs without it, a stated departure from the rule's pick (see the
+  matrix); `uv sync --extra rerank` adds it.
 - **pgvector, not a separate vector database.** 191 vectors fit anywhere; Postgres keeps the
   chunks, their metadata and the vectors in one place, and the later evaluation gate can
   query them with SQL.

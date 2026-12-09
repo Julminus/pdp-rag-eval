@@ -83,8 +83,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 # Ollama cuts a too-long prompt to fit, so a cut one lands just under the limit
                 if tokens >= 0.9 * args.num_ctx:
                     print(
-                        f"warning: a {name} prompt + reply used {tokens} of {args.num_ctx:,} "
-                        "tokens; Ollama may have cut the prompt",
+                        f"warning: a {name} request used about {tokens} of {args.num_ctx:,} "
+                        "tokens (prompt + reply); Ollama may have cut the prompt",
                         file=sys.stderr,
                     )
             rows: dict[str, dict[str, object]] = report["questions"]  # type: ignore[assignment]
@@ -318,15 +318,14 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
         "generation_run": run.run_id,
         "judge_run": judged.run_id,
         # Ollama serves these models with a 4,096-token context and cuts longer prompts
-        # silently; the largest prompt + reply of each run shows how close it came (per
-        # request: a judge that re-asked has the tokens of all its requests summed)
+        # silently; the largest prompt + reply of each run shows how close it came. A
+        # generator record counts its one successful request; a judge record adds up every
+        # reply it got (a re-ask is a second, longer request), so this is their mean, which
+        # understates the re-ask itself.
         "max_tokens_used": {
-            "generator": max(
-                ((x.input_tokens or 0) + (x.output_tokens or 0)) // max(x.attempts, 1)
-                for x in run.records
-            ),
+            "generator": max((x.input_tokens or 0) + (x.output_tokens or 0) for x in run.records),
             "judge": max(
-                ((x.input_tokens or 0) + (x.output_tokens or 0)) // max(x.requests, 1)
+                ((x.input_tokens or 0) + (x.output_tokens or 0)) // max(len(x.replies), 1)
                 for x in judged.records
             ),
         },

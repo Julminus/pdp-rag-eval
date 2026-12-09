@@ -65,7 +65,8 @@ class Ranked:
 def test_the_reranker_reads_20_candidates_so_rank_15_can_reach_the_top() -> None:
     r = Ranked()
     out = cli._retrieve(r, rerank.OverlapReranker(), "breach notice", "dense", 5)  # type: ignore[arg-type]
-    assert r.asked == [rerank.CANDIDATES]
+    assert rerank.CANDIDATES == 20
+    assert r.asked == [20]
     assert out[0].citation == "Pasal 15"
     assert len(out) == 5
     plain = cli._retrieve(r, None, "breach notice", "dense", 5)  # type: ignore[arg-type]
