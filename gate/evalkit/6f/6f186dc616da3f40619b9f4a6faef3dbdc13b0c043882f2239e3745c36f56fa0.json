@@ -1,0 +1,29 @@
+{
+  "key": "6f186dc616da3f40619b9f4a6faef3dbdc13b0c043882f2239e3745c36f56fa0",
+  "completion": {
+    "text": "Ya, Anda berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan Data Pribadi Anda sesuai dengan ketentuan peraturan perundang-undangan [Pasal 12 ayat 1].",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 718,
+    "output_tokens": 57
+  },
+  "latency_s": 0.42696710000018356,
+  "created_at": "2026-12-09T20:00:31+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 12 ayat 1]\nSubjek Data Pribadi berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan.\n\n[Pasal 67 ayat 1]\nSetiap Orang yang dengan sengaja dan melawan hukum memperoleh atau mengumpulkan Data Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 65 ayat (1) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 67 ayat 3]\nSetiap Orang yang dengan sengaja dan melawan hukum menggunakan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (3) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 68]\nSetiap Orang yang dengan sengaja membuat Data Pribadi palsu atau memalsukan Data Pribadi dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian bagi orang lain sebagaimana dimaksud dalam Pasal 66 dipidana dengan pidana penjara paling lama 6 (enam) tahun dan/atau pidana denda paling banyak Rp6.000.000.000,00 (enam miliar rupiah).\n\n[Pasal 12 ayat 2]\nKetentuan lebih lanjut mengenai pelanggaran pemrosesan Data Pribadi dan tata cara pengenaan ganti rugi sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.\n</context>\n\nKalau data saya disalahgunakan dan saya dirugikan, bisakah saya menuntut kompensasi?",
+      "system": "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau [Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> tidak menjawab pertanyaan, balas hanya dengan: Tidak ditemukan dalam UU PDP."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

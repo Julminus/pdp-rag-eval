@@ -1,0 +1,29 @@
+{
+  "key": "078b9749056cda8599205c4b8c40f208bc993a1b752cb956f4559a412f1da851",
+  "completion": {
+    "text": "Tidak ditemukan dalam UU PDP.",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 776,
+    "output_tokens": 12
+  },
+  "latency_s": 0.141222000002017,
+  "created_at": "2026-12-09T20:00:39+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 67 ayat 1]\nSetiap Orang yang dengan sengaja dan melawan hukum memperoleh atau mengumpulkan Data Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 65 ayat (1) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 67 ayat 3]\nSetiap Orang yang dengan sengaja dan melawan hukum menggunakan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (3) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 57 ayat 3]\nSanksi administratif berupa denda administratif sebagaimana dimaksud pada ayat (2) huruf d paling tinggi 2 (dua) persen dari pendapatan tahunan atau penerimaan tahunan terhadap variabel pelanggaran.\n\n[Pasal 67 ayat 2]\nSetiap Orang yang dengan sengaja dan melawan hukum mengungkapkan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (2) dipidana dengan pidana penjara paling lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah).\n\n[Pasal 68]\nSetiap Orang yang dengan sengaja membuat Data Pribadi palsu atau memalsukan Data Pribadi dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian bagi orang lain sebagaimana dimaksud dalam Pasal 66 dipidana dengan pidana penjara paling lama 6 (enam) tahun dan/atau pidana denda paling banyak Rp6.000.000.000,00 (enam miliar rupiah).\n</context>\n\nBerapa tarif pajak penghasilan untuk karyawan bergaji 10 juta rupiah per bulan?",
+      "system": "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau [Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> tidak menjawab pertanyaan, balas hanya dengan: Tidak ditemukan dalam UU PDP."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

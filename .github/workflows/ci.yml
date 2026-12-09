@@ -65,3 +65,29 @@ jobs:
           uv run pdp-rag --help
           uv run pdp-rag ingest --embedder fake-hash --database-url postgresql://pdp:pdp@127.0.0.1:5434/pdp_test | tee ingest.json
           grep -q '"strategy": "structural", "chunks": 156' ingest.json
+
+  eval-gate:
+    # The regression subset (20 golden + 10 unanswerable questions) re-scored from recorded
+    # model calls (gate/): no GPU, no Ollama. Fails if a measure drops below gate/floors.json,
+    # or if a change makes a prompt the recordings don't have (re-record: pdp-rag gate --record).
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_USER: pdp
+          POSTGRES_PASSWORD: pdp
+          POSTGRES_DB: pdp_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U pdp -d pdp_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: pdp-rag gate
+        run: uv run pdp-rag gate

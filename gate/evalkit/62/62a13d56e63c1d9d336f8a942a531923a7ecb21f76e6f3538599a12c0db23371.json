@@ -1,0 +1,29 @@
+{
+  "key": "62a13d56e63c1d9d336f8a942a531923a7ecb21f76e6f3538599a12c0db23371",
+  "completion": {
+    "text": "A company is required to destroy personal data when the data retention period has expired and is documented in an archival retention schedule [Pasal 44 ayat 1a]. Additionally, data must be destroyed upon a subject's request [Pasal 44 ayat 1b], or if it is no longer necessary for the purpose of data processing [Pasal 43 ayat 1a].",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 588,
+    "output_tokens": 84
+  },
+  "latency_s": 0.5657830000018294,
+  "created_at": "2026-12-09T20:00:37+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 44 ayat 1]\nPengendali Data Pribadi wajib memusnahkan Data Pribadi dalam hal:\na. telah habis masa retensinya dan berketerangan dimusnahkan berdasarkan jadwal retensi arsip;\nb. terdapat permintaan dari Subjek Data Pribadi;\nc. tidak berkaitan dengan penyelesaian proses hukum suatu perkara; dan/atau\nd. Data Pribadi diperoleh dan/atau diproses dengan cara melawan hukum.\n\n[Pasal 43 ayat 1]\nPengendali Data Pribadi wajib menghapus Data Pribadi dalam hal:\na. Data Pribadi tidak lagi diperlukan untuk pencapaian tujuan pemrosesan Data Pribadi;\nb. Subjek Data Pribadi telah melakukan penarikan kembali persetujuan pemrosesan Data Pribadi;\nc. terdapat permintaan dari Subjek Data Pribadi; atau\nd. Data Pribadi diperoleh dan/atau diproses dengan cara melawan hukum.\n\n[Pasal 48 ayat 3]\nDalam hal Pengendali Data Pribadi berbentuk badan hukum melakukan pembubaran atau dibubarkan, penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi dilaksanakan sesuai dengan ketentuan peraturan perundang-undangan.\n\n[Pasal 45]\nPengendali Data Pribadi wajib memberitahukan penghapusan dan/atau pemusnahan Data Pribadi kepada Subjek Data Pribadi.\n\n[Pasal 44 ayat 2]\nPemusnahan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan ketentuan peraturan perundang-undangan.\n</context>\n\nWhen is a company required to destroy personal data rather than keep it on file?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

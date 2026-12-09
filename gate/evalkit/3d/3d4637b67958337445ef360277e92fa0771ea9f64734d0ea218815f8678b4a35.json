@@ -1,0 +1,29 @@
+{
+  "key": "3d4637b67958337445ef360277e92fa0771ea9f64734d0ea218815f8678b4a35",
+  "completion": {
+    "text": "[Pasal 56 ayat 1] [Pasal 55 ayat 1]",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 491,
+    "output_tokens": 23
+  },
+  "latency_s": 0.1886090999978478,
+  "created_at": "2026-12-09T20:00:36+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 56 ayat 1]\nPengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data Pribadi dan/atau Prosesor Data Pribadi di luar wilayah hukum Negara Republik Indonesia sesuai dengan ketentuan yang diatur dalam Undang-Undang ini.\n\n[Pasal 55 ayat 1]\nPengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data Pribadi lainnya dalam wilayah hukum Negara Republik Indonesia.\n\n[Pasal 56 ayat 2]\nDalam melakukan transfer Data Pribadi sebagaimana dimaksud pada ayat (1), Pengendali Data Pribadi wajib memastikan negara tempat kedudukan Pengendali Data Pribadi dan/atau Prosesor Data Pribadi yang menerima transfer Data Pribadi memiliki tingkat Pelindungan Data Pribadi yang setara atau lebih tinggi dari yang diatur dalam Undang-Undang ini.\n\n[Pasal 56 ayat 5]\nKetentuan lebih lanjut mengenai transfer Data Pribadi diatur dalam Peraturan Pemerintah.\n\n[Pasal 55 ayat 2]\nPengendali Data Pribadi yang melakukan transfer Data Pribadi dan yang menerima transfer Data Pribadi wajib melakukan Pelindungan Data Pribadi sebagaimana dimaksud dalam Undang-Undang ini.\n</context>\n\nWhen I switch to a different provider, can I take my data with me and have it sent to the new one?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

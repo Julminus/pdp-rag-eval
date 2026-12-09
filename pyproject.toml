@@ -17,15 +17,20 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "fastapi>=0.115",
     "llm-evalkit",
     "psycopg[binary]>=3.2",
     "pyyaml>=6.0",
+    "uvicorn>=0.32",
 ]
 
 [project.optional-dependencies]
 # The cross-encoder reranker (S22): torch on the GPU. Not needed for anything else, and CI
 # doesn't install it.
 rerank = ["sentence-transformers>=3.0", "torch>=2.7"]
+ui = [
+    "streamlit>=1.40",
+]
 
 [project.scripts]
 pdp-rag = "pdp_rag_eval.cli:main"
@@ -68,8 +73,8 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-# the optional rerank extra; CI and the staged-tree check don't install it
-module = ["torch", "sentence_transformers"]
+# the optional rerank and ui extras; CI and the staged-tree check don't install them
+module = ["torch", "sentence_transformers", "streamlit"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

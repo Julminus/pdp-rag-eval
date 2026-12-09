@@ -2,7 +2,7 @@
 # The CLI reads PDP_DATABASE_URL, else the compose.yaml pgvector (127.0.0.1:5434/pdp), and
 # OLLAMA_URL, else http://127.0.0.1:11434 (bge-m3 must be pulled: `ollama pull bge-m3`).
 
-.PHONY: help setup db lint format typecheck test test-ollama fetch ingest measure clean
+.PHONY: help setup db lint format typecheck test test-ollama fetch ingest measure gate gate-record serve ui app clean
 
 help:
 	@echo "setup       install deps (+ pre-commit hooks)"
@@ -15,6 +15,11 @@ help:
 	@echo "fetch       re-download the law's text from Wikisource into data/"
 	@echo "ingest      chunk, embed (bge-m3) and index all three strategies"
 	@echo "measure     time the ingest into docs/results/ingest-s19.json"
+	@echo "gate        the eval gate from its recordings (what CI runs; needs make db)"
+	@echo "gate-record re-record the gate with the real models (Ollama), then commit gate/"
+	@echo "serve       the API on 127.0.0.1:8000 (needs make db, make ingest and Ollama)"
+	@echo "ui          the Streamlit page on :8501, over the API (uv sync --extra ui)"
+	@echo "app         Postgres, the API and the UI in Docker (compose profile app)"
 
 setup:
 	uv sync
@@ -48,6 +53,21 @@ ingest:
 
 measure:
 	uv run python scripts/measure_ingest.py --out docs/results/ingest-s19.json
+
+gate:
+	uv run pdp-rag gate
+
+gate-record:
+	uv run pdp-rag gate --record
+
+serve:
+	uv run pdp-rag serve
+
+ui:
+	uv run streamlit run src/pdp_rag_eval/ui.py
+
+app:
+	docker compose --profile app up -d --build --wait
 
 clean:
 	uv run python -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in (\".pytest_cache\", \".mypy_cache\", \".ruff_cache\", \"htmlcov\", \"dist\")]"

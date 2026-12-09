@@ -2,20 +2,22 @@
 
 A bilingual (Indonesian and English) question-answering assistant over Indonesia's Personal
 Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and generation
-measured, not assumed. So far: the law as clean, structured text, a pgvector index, three
+measured, not assumed: the law as clean, structured text, a pgvector index, three
 retrievers and a reranker, a 60-question golden set, answers that cite their articles,
 scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic
-citation checks, and the experiment matrix below that compares the setups; an API, a UI and an
-evaluation gate come next (see [What's next](#whats-next)).
+citation checks, the experiment matrix below that compares the setups, and an API and a
+chat page that trace every request, with an evaluation gate in CI.
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** session 4 of 6 (the text and the index; retrieval and the golden set; cited
-> answers; the experiment matrix). Not legal advice, now or later: a model answering from a statute can be wrong,
-> and the numbers below say how often.
+> **Status:** session 5 of 6 (the text and the index; retrieval and the golden set; cited
+> answers; the experiment matrix; the API, the UI and the gate). Not legal advice: a model
+> answering from a statute can be wrong, and the numbers below say how often.
+
+![The chat page: an English question, the answer citing Pasal 8, the citation checked](docs/img/ui-s23.png)
 
 ## The experiment matrix
 
@@ -113,6 +115,60 @@ What the matrix says:
   small, which is why cells are compared with a paired test. (A fresh rerun at the same
   setting hasn't been measured; S21's reruns came from the cache.)
 
+## Use it
+
+```bash
+make db && uv run pdp-rag ingest          # Postgres + the index (Ollama with bge-m3)
+uv run pdp-rag serve                      # the API on 127.0.0.1:8000 (ollama pull qwen2.5:7b)
+uv sync --extra ui && make ui             # the chat page on :8501
+make app                                  # or both in Docker (compose profile "app")
+```
+
+`POST /ask {"question": "...", "lang": "id" | "en" | null}` retrieves the top 5 clauses
+(dense, the matrix's default), answers through llm-evalkit's Ollama provider with the
+evaluation's prompts, and returns the answer, each citation checked (does it exist in the
+law, was it retrieved), the clauses with their similarity, latency and tokens. The
+language is detected from the question when not given. Every request, failed ones
+included, is a row in Postgres (`traces`: question, retrieved ids and scores, answer,
+citations, latency per stage, tokens, error), readable at `GET /traces`; `GET /health` is
+503 until the index exists. Errors return the kind of failure and the trace id, never
+hosts or users. Measured by hand on one RTX 5080 with the models warm: 13 to 67 ms to
+retrieve and 0.25 to 0.4 s to answer; the first request after a model load took 3.8 to 5.2 s.
+
+The chat page shows the answer with each citation marked ✅ (in the law and retrieved),
+⚠️ (in the law, not retrieved) or ❌ (not in the law), the retrieved clauses, and the
+timings. A link with `?q=...` asks on load.
+
+## The evaluation gate
+
+Every push runs a regression subset in CI (`pdp-rag gate`, the `eval-gate` job): every
+third golden question (20: 10 Indonesian, 10 English) and the 10 unanswerable ones, through
+the default setup, scored like the full evaluation. It needs no GPU and no Ollama because it
+replays recorded model calls from [`gate/`](gate/): bge-m3's vectors for every clause and
+question (378 KB, rounded to 4 decimals) and the generator's and judge's replies
+(llm-evalkit's reply cache, keyed by the exact prompt). The gate fails when:
+
+- a measure drops below its floor in [`gate/floors.json`](gate/floors.json): each is the
+  recorded value less one question (0.05), or one unanswerable question (0.1), or 0.2 on the
+  judge's 1-to-5 scale;
+- or a change makes a prompt that wasn't recorded (a new chunking, a reworded system
+  prompt, a different retrieval): it then names the questions and asks for
+  `pdp-rag gate --record`, which re-records with the real models (about a minute).
+
+| Measure (gate subset) | Recorded | Floor |
+|---|---|---|
+| hit@3 (retrieval) | 0.80 | 0.75 |
+| recall@5 (retrieval) | 0.85 | 0.80 |
+| Valid gold citation (answers) | 0.75 | 0.70 |
+| Faithfulness (judge, 1 to 5) | 4.58 | 4.38 |
+| Answers in the question's language | 1.00 | 0.95 |
+| Unanswerable questions refused | 1.00 | 0.90 |
+
+A replay catches what code changes: the parser, the checks, the scoring, the retrieval
+order. It can't catch a model that got worse; that needs a re-record, which is also how a
+deliberate prompt change gets its new baseline (the floors are then set again by the same
+rule, in the same commit, so a reviewer sees both).
+
 ## Results
 
 From [`docs/results/ingest-s19.json`](docs/results/ingest-s19.json), on one Windows 11 PC
@@ -125,7 +181,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 70 (11 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 86 (18 against a real pgvector; 4 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -306,6 +362,10 @@ flowchart LR
     H --> G[generator via llm-evalkit<br/>answer + Pasal labels]
     G --> J[llm-evalkit judge<br/>+ language check]
     G --> K[citation checks<br/>exist, retrieved, gold]
+    A[FastAPI /ask] --> E2
+    K --> A
+    A --> TR[(traces table)]
+    U[Streamlit page] --> A
 ```
 
 - **Structural chunks** are one clause each, with a first line naming it and its chapter
@@ -393,7 +453,7 @@ checked).
 ## What's next
 
 1. The five 512-word answer cells the matrix couldn't finish.
-2. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
+2. The write-up: the five worst answers and why, tagged with llm-evalkit's failure modes.
 3. Unanswerable questions *inside* the law's topic (written before looking at answers), a
    prompt that asks for full sentences, and a hybrid that weighs BM25 by the question's
    language, each tested on its own.

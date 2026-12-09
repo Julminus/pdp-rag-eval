@@ -198,14 +198,14 @@ def test_generate_end_to_end(
 class Failing(Scripted):
     async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
         if "GDPR" in prompt.user:
-            raise ProviderError("model went away")
+            raise ProviderError("model went away", retryable=False)
         return await super().generate(prompt, params)
 
 
 class JudgeFailing(Scripted):
     async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
         if "GDPR" in prompt.user and prompt.system and "impartial evaluator" in prompt.system:
-            raise ProviderError("judge went away")
+            raise ProviderError("judge went away", retryable=False)
         return await super().generate(prompt, params)
 
 

@@ -1,0 +1,29 @@
+{
+  "key": "717fc8aa034698efb789026e14653f64744809c37231bd0aaba3ef5bb8b4e437",
+  "completion": {
+    "text": "Not found in the PDP Law.",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 1343,
+    "output_tokens": 9
+  },
+  "latency_s": 0.2069822999983444,
+  "created_at": "2026-12-09T20:00:40+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 2 ayat 1]\nUndang-Undang ini berlaku untuk Setiap Orang, Badan Publik, dan Organisasi Internasional yang melakukan perbuatan hukum sebagaimana diatur dalam Undang-Undang ini:\na. yang berada di wilayah hukum Negara Republik Indonesia; dan\nb. di luar wilayah hukum Negara Republik Indonesia, yang memiliki akibat hukum:\n1. di wilayah hukum Negara Republik Indonesia; dan/atau\n2. bagi Subjek Data Pribadi warga negara Indonesia di luar wilayah hukum Negara Republik Indonesia.\n\n[Pasal 68]\nSetiap Orang yang dengan sengaja membuat Data Pribadi palsu atau memalsukan Data Pribadi dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian bagi orang lain sebagaimana dimaksud dalam Pasal 66 dipidana dengan pidana penjara paling lama 6 (enam) tahun dan/atau pidana denda paling banyak Rp6.000.000.000,00 (enam miliar rupiah).\n\n[Pasal 74]\nPada saat Undang-Undang ini mulai berlaku, Pengendali Data Pribadi, Prosesor Data Pribadi, dan pihak lain yang terkait dengan pemrosesan Data Pribadi, wajib menyesuaikan dengan ketentuan pemrosesan Data Pribadi berdasarkan Undang-Undang ini paling lama 2 (dua) tahun sejak Undang-Undang ini diundangkan.\n\n[Pasal 67 ayat 3]\nSetiap Orang yang dengan sengaja dan melawan hukum menggunakan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (3) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 1]\nDalam Undang-Undang ini yang dimaksud dengan:\n1. Data Pribadi adalah data tentang orang perseorangan yang teridentifikasi atau dapat diidentifikasi secara tersendiri atau dikombinasi dengan informasi lainnya baik secara langsung maupun tidak langsung melalui sistem elektronik atau nonelektronik.\n2. Pelindungan Data Pribadi adalah keseluruhan upaya untuk melindungi Data Pribadi dalam rangkaian pemrosesan Data Pribadi guna menjamin hak konstitusional subjek Data Pribadi.\n3. Informasi adalah keterangan, pernyataan, gagasan, dan tanda-tanda yang mengandung nilai, makna, dan pesan, baik data, fakta, maupun penjelasannya yang dapat dilihat, didengar, dan dibaca yang disajikan dalam berbagai kemasan dan format sesuai dengan perkembangan teknologi informasi dan komunikasi secara elektronik ataupun nonelektronik.\n4. Pengendali Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang bertindak sendiri-sendiri atau bersama-sama dalam menentukan tujuan dan melakukan kendali pemrosesan Data Pribadi.\n5. Prosesor Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang bertindak sendiri-sendiri atau bersama-sama dalam melakukan pemrosesan Data Pribadi atas nama Pengendali Data Pribadi.\n6. Subjek Data Pribadi adalah orang perseorangan yang pada dirinya melekat Data Pribadi.\n7. Setiap Orang adalah orang perseorangan atau korporasi.\n8. Korporasi adalah kumpulan orang dan/atau kekayaan yang terorganisasi baik yang berbadan hukum maupun tidak berbadan hukum.\n9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri.\n10. Organisasi Internasional adalah organisasi yang diakui sebagai subjek hukum internasional dan mempunyai kapasitas untuk membuat perjanjian internasional.\n11. Pemerintah Pusat yang selanjutnya disebut Pemerintah adalah Presiden Republik Indonesia yang memegang kekuasaan pemerintahan Negara Republik Indonesia sebagaimana dimaksud dalam Undang-Undang Dasar Negara Republik Indonesia Tahun 1945.\n</context>\n\nHow long is an Indonesian passport valid for?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

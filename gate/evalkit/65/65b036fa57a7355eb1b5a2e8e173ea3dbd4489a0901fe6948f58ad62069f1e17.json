@@ -1,0 +1,29 @@
+{
+  "key": "65b036fa57a7355eb1b5a2e8e173ea3dbd4489a0901fe6948f58ad62069f1e17",
+  "completion": {
+    "text": "Data Pribadi is defined as data about an individual that is identifiable directly or indirectly, either directly or indirectly through electronic or nonelectronic systems. [Pasal 1 ayat 1]",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 1338,
+    "output_tokens": 41
+  },
+  "latency_s": 0.40669160000106785,
+  "created_at": "2026-12-09T20:00:36+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 1]\nDalam Undang-Undang ini yang dimaksud dengan:\n1. Data Pribadi adalah data tentang orang perseorangan yang teridentifikasi atau dapat diidentifikasi secara tersendiri atau dikombinasi dengan informasi lainnya baik secara langsung maupun tidak langsung melalui sistem elektronik atau nonelektronik.\n2. Pelindungan Data Pribadi adalah keseluruhan upaya untuk melindungi Data Pribadi dalam rangkaian pemrosesan Data Pribadi guna menjamin hak konstitusional subjek Data Pribadi.\n3. Informasi adalah keterangan, pernyataan, gagasan, dan tanda-tanda yang mengandung nilai, makna, dan pesan, baik data, fakta, maupun penjelasannya yang dapat dilihat, didengar, dan dibaca yang disajikan dalam berbagai kemasan dan format sesuai dengan perkembangan teknologi informasi dan komunikasi secara elektronik ataupun nonelektronik.\n4. Pengendali Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang bertindak sendiri-sendiri atau bersama-sama dalam menentukan tujuan dan melakukan kendali pemrosesan Data Pribadi.\n5. Prosesor Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang bertindak sendiri-sendiri atau bersama-sama dalam melakukan pemrosesan Data Pribadi atas nama Pengendali Data Pribadi.\n6. Subjek Data Pribadi adalah orang perseorangan yang pada dirinya melekat Data Pribadi.\n7. Setiap Orang adalah orang perseorangan atau korporasi.\n8. Korporasi adalah kumpulan orang dan/atau kekayaan yang terorganisasi baik yang berbadan hukum maupun tidak berbadan hukum.\n9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri.\n10. Organisasi Internasional adalah organisasi yang diakui sebagai subjek hukum internasional dan mempunyai kapasitas untuk membuat perjanjian internasional.\n11. Pemerintah Pusat yang selanjutnya disebut Pemerintah adalah Presiden Republik Indonesia yang memegang kekuasaan pemerintahan Negara Republik Indonesia sebagaimana dimaksud dalam Undang-Undang Dasar Negara Republik Indonesia Tahun 1945.\n\n[Pasal 4 ayat 2]\nData Pribadi yang bersifat spesifik sebagaimana dimaksud pada ayat (1) huruf a meliputi:\na. data dan informasi kesehatan;\nb. data biometrik;\nc. data genetika;\nd. catatan kejahatan;\ne. data anak;\nf. data keuangan pribadi; dan/atau\ng. data lainnya sesuai dengan ketentuan peraturan perundang-undangan.\n\n[Pasal 15 ayat 1]\nHak-hak Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 8, Pasal 9, Pasal 10 ayat (1), Pasal 11, dan Pasal 13 ayat (1) dan ayat (2) dikecualikan untuk:\na. kepentingan pertahanan dan keamanan nasional;\nb. kepentingan proses penegakan hukum;\nc. kepentingan umum dalam rangka penyelenggaraan negara;\nd. kepentingan pengawasan sektor jasa keuangan, moneter, sistem pembayaran, dan stabilitas sistem keuangan yang dilakukan dalam rangka penyelenggaraan negara; atau\ne. kepentingan statistik dan penelitian ilmiah.\n\n[Pasal 74]\nPada saat Undang-Undang ini mulai berlaku, Pengendali Data Pribadi, Prosesor Data Pribadi, dan pihak lain yang terkait dengan pemrosesan Data Pribadi, wajib menyesuaikan dengan ketentuan pemrosesan Data Pribadi berdasarkan Undang-Undang ini paling lama 2 (dua) tahun sejak Undang-Undang ini diundangkan.\n\n[Pasal 48 ayat 3]\nDalam hal Pengendali Data Pribadi berbentuk badan hukum melakukan pembubaran atau dibubarkan, penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi dilaksanakan sesuai dengan ketentuan peraturan perundang-undangan.\n</context>\n\nHow does the law define personal data?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

@@ -141,6 +141,20 @@ def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
     return list(cited), strict
 
 
+def exists(pasal: int, ayat: int | None, law: Mapping[int, set[int | None]]) -> bool:
+    return pasal in law and (ayat is None or ayat in law[pasal])
+
+
+def in_context(pasal: int, ayat: int | None, hits: Sequence[Hit]) -> bool:
+    return any(
+        pasal in h.pasals and (ayat is None or h.ayat is None or h.ayat == ayat) for h in hits
+    )
+
+
+def cite(pasal: int, ayat: int | None) -> str:
+    return f"Pasal {pasal}" + (f" ayat {ayat}" if ayat is not None else "")
+
+
 def check(
     answer: str, hits: Sequence[Hit], law: Mapping[int, set[int | None]], gold: set[int] | None
 ) -> dict[str, Any]:
@@ -157,13 +171,10 @@ def check(
     articles = list(dict.fromkeys(p for p, _ in cited))
     row: dict[str, Any] = {
         "refused": refused(answer),
-        "cited": [f"Pasal {p}" + (f" ayat {a}" if a is not None else "") for p, a in cited],
+        "cited": [cite(p, a) for p, a in cited],
         "strict_format": strict,
-        "valid": all(p in law and (a is None or a in law[p]) for p, a in cited),
-        "grounded": all(
-            any(p in h.pasals and (a is None or h.ayat is None or h.ayat == a) for h in hits)
-            for p, a in cited
-        ),
+        "valid": all(exists(p, a, law) for p, a in cited),
+        "grounded": all(in_context(p, a, hits) for p, a in cited),
     }
     if gold is not None:
         row["gold_cited"] = bool(set(articles) & gold)
@@ -171,6 +182,18 @@ def check(
             sum(p in gold for p in articles) / len(articles) if articles else None
         )
     return row
+
+
+def valid_gold_citation(row: Mapping[str, Any]) -> bool:
+    """An answerable question answered (not refused), every citation existing in the law,
+    and one of them a gold article: the S22 matrix's measure, and the gate's."""
+    return bool(
+        row["answerable"]
+        and row.get("answer") is not None
+        and not row["refused"]
+        and row["valid"]
+        and row.get("gold_cited")
+    )
 
 
 def clause_index(pasals: Sequence[Pasal]) -> dict[int, set[int | None]]:

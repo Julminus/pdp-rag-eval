@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
+import os
 import sys
 import time
+import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -20,12 +23,25 @@ from evalkit.providers.base import GenerationParams, ProviderConfigError, Provid
 from evalkit.runner import RunRecord, run_suite
 from evalkit.schema import Suite
 
-from pdp_rag_eval import chunking, embed, evaluate, generate, law, rerank, retrieval, source, store
+from pdp_rag_eval import (
+    chunking,
+    embed,
+    evaluate,
+    gate,
+    generate,
+    law,
+    rerank,
+    retrieval,
+    source,
+    store,
+)
 
 DEFAULT_TEXT = Path("data/uu-27-2022.txt")
 DEFAULT_CACHE = Path("data/cache")
 DEFAULT_GOLDEN = Path("data/golden/questions.yaml")
 DEFAULT_UNANSWERABLE = Path("data/golden/unanswerable.yaml")
+# The gate writes its own index, so it defaults to the tests' scratch database, never `pdp`.
+GATE_DB = os.environ.get("PDP_GATE_DATABASE_URL", "postgresql://pdp:pdp@127.0.0.1:5434/pdp_test")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -92,6 +108,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             if failed:
                 print(f"error: no answer or no grade for {', '.join(failed)}", file=sys.stderr)
                 return 1
+        elif args.command == "gate":
+            measures, failed = run_gate(args)
+            for name, value in measures.items():
+                floor = args.floors.get(name)
+                mark = (
+                    ""
+                    if floor is None
+                    else (" ok" if value is not None and value >= floor else " FAIL")
+                )
+                print(f"{name:<22} {value}" + ("" if floor is None else f"  (floor {floor}){mark}"))
+            if failed:
+                print(f"error: the gate failed: {'; '.join(failed)}", file=sys.stderr)
+                return 1
+        elif args.command == "serve":  # pragma: no cover - runs until stopped
+            import uvicorn
+
+            from pdp_rag_eval.api import create_app
+
+            uvicorn.run(create_app(), host=args.host, port=args.port)
         elif args.command == "search":
             embedder = embed.make(args.embedder, args.cache)
             [vector] = embedder.embed([args.query])
@@ -161,6 +196,20 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, help="write every answer and score as JSON")
     p.add_argument("--database-url", help=url_help)
 
+    p = sub.add_parser("gate", help="re-score the regression subset from recorded model calls")
+    p.add_argument("--record", action="store_true", help="re-record with the real models first")
+    p.add_argument("--model", default="ollama:qwen2.5:7b")
+    p.add_argument("--judge", default="ollama:qwen2.5:14b")
+    p.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
+    p.add_argument("--unanswerable", type=Path, default=DEFAULT_UNANSWERABLE)
+    p.add_argument("--text", type=Path, default=DEFAULT_TEXT)
+    p.add_argument("--dir", type=Path, default=gate.GATE, help="the recordings and floors")
+    p.add_argument("--database-url", default=GATE_DB, help="a scratch database (default: pdp_test)")
+
+    p = sub.add_parser("serve", help="the HTTP API (POST /ask, GET /traces, GET /health)")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+
     p = sub.add_parser("search", help="the k nearest chunks to a question")
     p.add_argument("query")
     p.add_argument("--strategy", default="structural")
@@ -224,14 +273,82 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     }
 
 
-def run_generation(args: argparse.Namespace) -> dict[str, object]:
+def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
+    """The gate's measures on its subset (from the recordings in --dir), and the floors they
+    fall below. With --record, the recordings are made first with the real models."""
+    pasals = law.load(args.text)
+    chunks = chunking.chunk(pasals, "structural")
+    questions = gate.subset(evaluate.load_questions(args.golden, pasals))
+    unanswerable = generate.load_unanswerable(args.unanswerable)
+    recording = args.dir / gate.EMBEDDINGS.name
+    if args.record:
+        texts = [c.text for c in chunks] + [q.question for q in [*questions, *unanswerable]]
+        gate.record_embeddings(texts, embed.make(embed.DEFAULT_MODEL, DEFAULT_CACHE), recording)
+    embedder = gate.ReplayEmbedder(recording)
+    store.init(args.database_url)
+    store.write(chunks, embedder.embed([c.text for c in chunks]), embedder.name, args.database_url)
+    r = retrieval.Retriever("structural", chunks, embedder, args.database_url)
+    retrieved = evaluate.summarize(
+        [evaluate.score(q, r.search(q.question, "dense", 10), True, chunks) for q in questions]
+    )
+    settings = argparse.Namespace(
+        text=args.text,
+        cache=args.dir,  # replies replay from <dir>/evalkit
+        runs=None,
+        strategy="structural",
+        retriever="dense",
+        rerank=None,
+        k=5,
+        model=args.model,
+        judge=args.judge,
+        database_url=args.database_url,
+    )
+    report = run_generation(settings, questions, unanswerable, embedder)
+    rows: dict[str, dict[str, Any]] = report["questions"]  # type: ignore[assignment]
+    summary: dict[str, dict[str, Any]] = report["summary"]  # type: ignore[assignment]
+    golden = [row for row in rows.values() if row["answerable"]]
+    measures = {
+        "hit@3": retrieved["hit@3"],
+        "recall@5": retrieved["recall@5"],
+        "valid_gold_citation": round(
+            sum(map(generate.valid_gold_citation, golden)) / len(golden), 3
+        ),
+        "faithfulness": summary["answerable"]["faithfulness"],
+        "language_ok": summary["answerable"]["language_ok"],
+        "unanswerable_refused": summary["unanswerable"]["refused"],
+    }
+    floors_path = args.dir / gate.FLOORS.name
+    args.floors = (
+        json.loads(floors_path.read_text(encoding="utf-8")) if floors_path.exists() else {}
+    )
+    failed = gate.check(measures, args.floors)
+    if not args.floors:
+        failed.append(f"no floors in {floors_path}")
+    missing = sorted(i for i, row in rows.items() if row["error"] or row.get("judge_error"))
+    if missing:
+        failed.append(
+            f"no recorded answer or grade for {', '.join(missing)} (a prompt changed? "
+            "re-record with `pdp-rag gate --record`)"
+        )
+    return measures, failed
+
+
+def run_generation(
+    args: argparse.Namespace,
+    questions: Sequence[evaluate.Question] | None = None,
+    unanswerable: Sequence[generate.Unanswerable] | None = None,
+    embedder: embed.Embedder | None = None,
+) -> dict[str, object]:
     """Retrieve for every golden and unanswerable question, answer with the generator and
     grade with the judge (both through llm-evalkit, replies cached under --cache), then add
-    the deterministic citation checks."""
+    the deterministic citation checks. The gate passes its own questions and embedder."""
     pasals = law.load(args.text)
-    questions = evaluate.load_questions(args.golden, pasals)
-    unanswerable = generate.load_unanswerable(args.unanswerable)
-    embedder = embed.make(args.embedder, args.cache)
+    if questions is None:
+        questions = evaluate.load_questions(args.golden, pasals)
+    if unanswerable is None:
+        unanswerable = generate.load_unanswerable(args.unanswerable)
+    if embedder is None:
+        embedder = embed.make(args.embedder, args.cache)
     r = retrieval.Retriever(
         args.strategy, chunking.chunk(pasals, args.strategy), embedder, args.database_url
     )
@@ -350,11 +467,31 @@ async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[A
             suite, model, params=params, concurrency=1, cache=cache, out_dir=args.runs
         )
     replies = {rec.id: rec.response for rec in run.records if rec.response is not None}
+    if run.n_generated and args.model != args.judge:
+        _unload(args.model)  # one model in memory at a time: the judge is the bigger one
     async with make_provider(args.judge) as provider:
         params = GenerationParams(temperature=0.0, seed=0)
         judge = Judge(provider, params=params, concurrency=1, cache=cache)
         judged = await judge_suite(suite, replies, judge, out_dir=args.runs)
+    if judged.counts()["requests"]:
+        _unload(args.judge)  # a 14B judge holds about 18 GB of memory while loaded
     return run, judged
+
+
+def _unload(spec: str) -> None:
+    """Ask Ollama to drop a model from memory now rather than after its keep-alive (best
+    effort: any other provider, or an unreachable server, is left alone)."""
+    name, _, model = spec.partition(":")
+    if name != "ollama":
+        return
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    host = host if "://" in host else f"http://{host}"
+    body = json.dumps({"model": model, "keep_alive": 0}).encode()
+    request = urllib.request.Request(
+        f"{host.rstrip('/')}/api/generate", data=body, headers={"Content-Type": "application/json"}
+    )
+    with contextlib.suppress(OSError):
+        urllib.request.urlopen(request, timeout=30).close()
 
 
 def _summarize(rows: Sequence[dict[str, Any]]) -> dict[str, float | int | None]:

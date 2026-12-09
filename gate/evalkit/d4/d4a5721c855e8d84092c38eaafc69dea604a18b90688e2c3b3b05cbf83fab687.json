@@ -1,0 +1,29 @@
+{
+  "key": "d4a5721c855e8d84092c38eaafc69dea604a18b90688e2c3b3b05cbf83fab687",
+  "completion": {
+    "text": "Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada:\na. Subjek Data Pribadi; dan\nb. lembaga.\nPemberitahuan minimal memuat:\na. Data Pribadi yang terungkap;\nb. kapan dan bagaimana Data Pribadi terungkap; dan\nc. upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi. [Pasal 46 ayat 1 dan 2]",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 573,
+    "output_tokens": 145
+  },
+  "latency_s": 0.9210877999976219,
+  "created_at": "2026-12-09T20:00:34+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 46 ayat 1]\nDalam hal terjadi kegagalan Pelindungan Data Pribadi, Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada:\na. Subjek Data Pribadi; dan\nb. lembaga.\n\n[Pasal 46 ayat 2]\nPemberitahuan tertulis sebagaimana dimaksud pada ayat (1) minimal memuat:\na. Data Pribadi yang terungkap;\nb. kapan dan bagaimana Data Pribadi terungkap; dan\nc. upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi.\n\n[Pasal 48 ayat 5]\nKetentuan lebih lanjut mengenai tata cara pemberitahuan sebagaimana dimaksud pada ayat (1), ayat (2), dan ayat (4) diatur dalam Peraturan Pemerintah.\n\n[Pasal 46 ayat 3]\nDalam hal tertentu, Pengendali Data Pribadi wajib memberitahukan kepada masyarakat mengenai kegagalan Pelindungan Data Pribadi.\n\n[Pasal 21 ayat 2]\nDalam hal terdapat perubahan Informasi sebagaimana dimaksud pada ayat (1), Pengendali Data Pribadi wajib memberitahukan kepada Subjek Data Pribadi sebelum terjadi perubahan Informasi.\n</context>\n\nKalau terjadi kebocoran data, siapa saja yang harus diberi tahu, paling lambat kapan, dan apa isi pemberitahuannya?",
+      "system": "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau [Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> tidak menjawab pertanyaan, balas hanya dengan: Tidak ditemukan dalam UU PDP."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

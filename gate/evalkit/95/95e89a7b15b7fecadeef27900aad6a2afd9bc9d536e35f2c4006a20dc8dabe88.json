@@ -1,0 +1,29 @@
+{
+  "key": "95e89a7b15b7fecadeef27900aad6a2afd9bc9d536e35f2c4006a20dc8dabe88",
+  "completion": {
+    "text": "The administrative penalties for breaking data protection rules include: \n- Written warning [Pasal 57 ayat 2]\n- Temporary suspension of data processing activities\n- Deletion or destruction of personal data; and/or\n- Administrative fine\n\nThese penalties are imposed by the Data Protection Agency [Pasal 60].",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 1270,
+    "output_tokens": 66
+  },
+  "latency_s": 0.5456560000020545,
+  "created_at": "2026-12-09T20:00:38+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 67 ayat 3]\nSetiap Orang yang dengan sengaja dan melawan hukum menggunakan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (3) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 67 ayat 2]\nSetiap Orang yang dengan sengaja dan melawan hukum mengungkapkan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (2) dipidana dengan pidana penjara paling lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah).\n\n[Pasal 67 ayat 1]\nSetiap Orang yang dengan sengaja dan melawan hukum memperoleh atau mengumpulkan Data Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 65 ayat (1) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 60]\nLembaga sebagaimana dimaksud dalam Pasal 58 ayat (2) berwenang:\na. merumuskan dan menetapkan kebijakan di bidang Pelindungan Data Pribadi;\nb. melakukan pengawasan terhadap kepatuhan Pengendali Data Pribadi;\nc. menjatuhkan sanksi administratif atas pelanggaran Pelindungan Data Pribadi yang dilakukan Pengendali Data Pribadi dan/atau Prosesor Data Pribadi;\nd. membantu aparat penegak hukum dalam penanganan dugaan tindak pidana Data Pribadi sebagaimana dimaksud dalam Undang-Undang ini;\ne. bekerja sama dengan lembaga Pelindungan Data Pribadi negara lain dalam rangka penyelesaian dugaan pelanggaran Pelindungan Data Pribadi lintas negara;\nf. melakukan penilaian terhadap pemenuhan persyaratan transfer Data Pribadi ke luar wilayah hukum Negara Republik Indonesia;\ng. memberikan perintah dalam rangka tindak lanjut hasil pengawasan kepada Pengendali Data Pribadi dan/atau Prosesor Data Pribadi;\nh. melakukan publikasi hasil pelaksanaan pengawasan Pelindungan Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan;\ni. menerima aduan dan/atau laporan tentang dugaan terjadinya pelanggaran Pelindungan Data Pribadi;\nj. melakukan pemeriksaan dan penelusuran atas pengaduan, laporan, dan/atau hasil pengawasan terhadap dugaan terjadinya pelanggaran Pelindungan Data Pribadi;\nk. memanggil dan menghadirkan Setiap Orang dan/atau Badan Publik yang terkait dengan dugaan pelanggaran Pelindungan Data Pribadi;\nl. meminta keterangan, data, Informasi, dan dokumen dari Setiap Orang dan/atau Badan Publik terkait dugaan pelanggaran Pelindungan Data Pribadi;\nm. memanggil dan menghadirkan ahli yang diperlukan dalam pemeriksaan dan penelusuran terkait dugaan pelanggaran Pelindungan Data Pribadi;\nn. melakukan pemeriksaan dan penelusuran terhadap sistem elektronik, sarana, ruang, dan/atau tempat yang digunakan Pengendali Data Pribadi dan/atau Prosesor Data Pribadi, termasuk memperoleh akses terhadap data dan/atau menunjuk pihak ketiga; dan\no. meminta bantuan hukum kepada kejaksaan dalam penyelesaian sengketa Pelindungan Data Pribadi.\n\n[Pasal 57 ayat 2]\nSanksi administratif sebagaimana dimaksud pada ayat (1) berupa:\na. peringatan tertulis;\nb. penghentian sementara kegiatan pemrosesan Data Pribadi;\nc. penghapusan atau pemusnahan Data Pribadi; dan/atau\nd. denda administratif.\n</context>\n\nWhat administrative penalties exist for breaking the data protection rules, and who imposes them?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "4bed20349f0dc907c3652a3e614c16f7da559a767843db7cb1b09455be99f69e",
+  "completion": {
+    "text": "The consent of the person with a disability and/or their guardian is needed to process their personal data [Pasal 26 ayat 3].",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 456,
+    "output_tokens": 31
+  },
+  "latency_s": 0.22894490000180667,
+  "created_at": "2026-12-09T20:00:36+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 26 ayat 3]\nPemrosesan Data Pribadi penyandang disabilitas sebagaimana dimaksud pada ayat (2) wajib mendapat persetujuan dari penyandang disabilitas dan/atau wali penyandang disabilitas sesuai dengan ketentuan peraturan perundang-undangan.\n\n[Pasal 26 ayat 1]\nPemrosesan Data Pribadi penyandang disabilitas diselenggarakan secara khusus.\n\n[Pasal 26 ayat 2]\nPemrosesan Data Pribadi penyandang disabilitas sebagaimana dimaksud pada ayat (1) dilakukan melalui komunikasi dengan menggunakan cara tertentu sesuai dengan ketentuan perundang-undangan.\n\n[Pasal 25 ayat 2]\nPemrosesan Data Pribadi anak sebagaimana dimaksud pada ayat (1) wajib mendapat persetujuan dari orang tua anak dan/atau wali anak sesuai dengan ketentuan peraturan perundang-undangan.\n\n[Pasal 19]\nPengendali Data Pribadi dan Prosesor Data Pribadi meliputi:\na. Setiap Orang;\nb. Badan Publik; dan\nc. Organisasi Internasional.\n</context>\n\nWhose consent is needed to process the personal data of a person with a disability?",
+      "system": "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data Protection (the PDP Law), using only the excerpts inside <context>, which are in Indonesian. Answer in English, briefly and directly. Cite every statement with the label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or [Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't answer the question, reply only with: Not found in the PDP Law."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

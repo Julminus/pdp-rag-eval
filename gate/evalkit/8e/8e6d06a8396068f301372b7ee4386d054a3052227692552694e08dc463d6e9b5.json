@@ -1,0 +1,29 @@
+{
+  "key": "8e6d06a8396068f301372b7ee4386d054a3052227692552694e08dc463d6e9b5",
+  "completion": {
+    "text": "Dasar pemrosesan Data Pribadi selain persetujuan meliputi pemenuhan kewajiban perjanjian, pemenuhan kewajiban hukum, pelindungan kepentingan vital Subjek Data Pribadi, pelaksanaan tugas berdasarkan peraturan perundang-undangan, dan pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi. [Pasal 20 ayat 2]",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 1046,
+    "output_tokens": 138
+  },
+  "latency_s": 0.9458434999978635,
+  "created_at": "2026-12-09T20:00:33+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 20 ayat 2]\nDasar pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) meliputi:\na. persetujuan yang sah secara eksplisit dari Subjek Data Pribadi untuk 1 (satu) atau beberapa tujuan tertentu yang telah disampaikan oleh Pengendali Data Pribadi kepada Subjek Data Pribadi;\nb. pemenuhan kewajiban perjanjian dalam hal Subjek Data Pribadi merupakan salah satu pihak atau untuk memenuhi permintaan Subjek Data Pribadi pada saat akan melakukan perjanjian;\nc. pemenuhan kewajiban hukum dari Pengendali Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan;\nd. pemenuhan pelindungan kepentingan vital Subjek Data Pribadi;\ne. pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan Pengendali Data Pribadi berdasarkan peraturan perundang-undangan; dan/atau\nf. pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi.\n\n[Pasal 16 ayat 2]\nPemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan prinsip Pelindungan Data Pribadi meliputi:\na. pengumpulan Data Pribadi dilakukan pada secara terbatas dan spesifik, sah secara hukum, dan transparan;\nb. pemrosesan Data Pribadi dilakukan sesuai dengan tujuannya;\nc. pemrosesan Data Pribadi dilakukan dengan menjamin hak Subjek Data Pribadi;\nd. pemrosesan Data Pribadi dilakukan secara akurat, lengkap, tidak menyesatkan, mutakhir, dan dapat dipertanggungjawabkan;\ne. pemrosesan Data Pribadi dilakukan dengan melindungi keamanan Data Pribadi dari pengaksesan yang tidak sah, pengungkapan yang tidak sah, pengubahan yang tidak sah, perusakan, dan/atau penghilangan Data Pribadi;\nf. pemrosesan Data Pribadi dilakukan dengan memberitahukan tujuan dan aktivitas pemrosesan, serta kegagalan Pelindungan Data Pribadi;\ng. Data Pribadi dimusnahkan dan/atau dihapus setelah masa retensi berakhir atau berdasarkan permintaan Subjek Data Pribadi, kecuali ditentukan lain oleh peraturan perundang-undangan; dan\nh. pemrosesan Data Pribadi dilakukan secara bertanggung jawab dan dapat dibuktikan secara jelas.\n\n[Pasal 22 ayat 4]\nDalam hal persetujuan sebagaimana dimaksud pada ayat (1) memuat tujuan lain, permintaan persetujuan harus memenuhi ketentuan:\na. dapat dibedakan secara jelas dengan hal lainnya;\nb. dibuat dengan format yang dapat dipahami dan mudah diakses; dan\nc. menggunakan bahasa yang sederhana dan jelas.\n\n[Pasal 22 ayat 1]\nPersetujuan pemrosesan Data Pribadi dilakukan melalui persetujuan tertulis atau terekam.\n\n[Pasal 24]\nDalam melakukan pemrosesan Data Pribadi, Pengendali Data Pribadi wajib menunjukkan bukti persetujuan yang telah diberikan oleh Subjek Data Pribadi.\n</context>\n\nSelain persetujuan, apa saja dasar pemrosesan data pribadi yang diakui?",
+      "system": "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau [Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> tidak menjawab pertanyaan, balas hanya dengan: Tidak ditemukan dalam UU PDP."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

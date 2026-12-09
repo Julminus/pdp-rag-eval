@@ -1,0 +1,29 @@
+{
+  "key": "71a3b25886951f97c839877e7e6c008837bcb4a857573d8f77922e9899e3fe5c",
+  "completion": {
+    "text": "Tidak ditemukan dalam UU PDP.",
+    "model": "qwen2.5:7b",
+    "finish_reason": "stop",
+    "raw_finish_reason": "stop",
+    "input_tokens": 753,
+    "output_tokens": 12
+  },
+  "latency_s": 0.16044070000134525,
+  "created_at": "2026-12-09T20:00:39+00:00",
+  "request": {
+    "identity": {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "host": "http://127.0.0.1:11434"
+    },
+    "prompt": {
+      "user": "<context>\n[Pasal 67 ayat 2]\nSetiap Orang yang dengan sengaja dan melawan hukum mengungkapkan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (2) dipidana dengan pidana penjara paling lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah).\n\n[Pasal 67 ayat 1]\nSetiap Orang yang dengan sengaja dan melawan hukum memperoleh atau mengumpulkan Data Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 65 ayat (1) dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).\n\n[Pasal 30 ayat 1]\nPengendali Data Pribadi wajib memperbarui dan/atau memperbaiki kesalahan dan/atau ketidakakuratan Data Pribadi paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima permintaan pembaruan dan/atau perbaikan Data Pribadi.\n\n[Pasal 46 ayat 1]\nDalam hal terjadi kegagalan Pelindungan Data Pribadi, Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada:\na. Subjek Data Pribadi; dan\nb. lembaga.\n\n[Pasal 74]\nPada saat Undang-Undang ini mulai berlaku, Pengendali Data Pribadi, Prosesor Data Pribadi, dan pihak lain yang terkait dengan pemrosesan Data Pribadi, wajib menyesuaikan dengan ketentuan pemrosesan Data Pribadi berdasarkan Undang-Undang ini paling lama 2 (dua) tahun sejak Undang-Undang ini diundangkan.\n</context>\n\nKapan batas akhir pelaporan SPT tahunan orang pribadi?",
+      "system": "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau [Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> tidak menjawab pertanyaan, balas hanya dengan: Tidak ditemukan dalam UU PDP."
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "seed": 0
+    }
+  }
+}

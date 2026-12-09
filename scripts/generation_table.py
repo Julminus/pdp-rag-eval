@@ -23,18 +23,10 @@ import json
 from math import comb
 from pathlib import Path
 
+from pdp_rag_eval.generate import valid_gold_citation as correct
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/results/generation-s22"
-
-
-def correct(row: dict[str, object]) -> bool:
-    return bool(
-        row["answerable"]
-        and row.get("answer") is not None
-        and not row["refused"]
-        and row["valid"]
-        and row.get("gold_cited")
-    )
 
 
 def mcnemar(a: list[bool], b: list[bool]) -> tuple[int, int, float]:

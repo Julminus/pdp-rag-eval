@@ -1,5 +1,11 @@
-# Postgres with pgvector, the vector store. Host port 5434 (rift-analytics uses 5433).
-# The tests use a second database, pdp_test, created on first start.
+# Postgres with pgvector, the vector store and the trace log. Host port 5434 (rift-analytics
+# uses 5433). The tests use a second database, pdp_test, created on first start.
+#
+#   docker compose up -d --wait postgres     # the database alone (make db)
+#   docker compose --profile app up -d --build   # + the API on :8000 and the UI on :8501
+#
+# The API reaches Ollama on the host (bge-m3 and qwen2.5:7b pulled there). The index must be
+# built once from the host: `uv run pdp-rag ingest`.
 services:
   postgres:
     image: pgvector/pgvector:0.8.1-pg17
@@ -18,5 +24,41 @@ services:
       timeout: 3s
       retries: 30
 
+  api:
+    build: .
+    image: pdp-rag-eval:local
+    profiles: [app]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PDP_DATABASE_URL: postgresql://pdp:pdp@postgres:5432/pdp
+      OLLAMA_URL: http://host.docker.internal:11434  # embeddings
+      OLLAMA_HOST: http://host.docker.internal:11434  # the generator (llm-evalkit)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Linux; Docker Desktop has it already
+    volumes:
+      - cache:/app/data/cache
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ui:
+    image: pdp-rag-eval:local  # the api's image
+    profiles: [app]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PDP_API_URL: http://api:8000
+    command: ["streamlit", "run", "/app/ui.py", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    ports:
+      - "127.0.0.1:8501:8501"
+
 volumes:
   pgdata:
+  cache:

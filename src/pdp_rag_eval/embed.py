@@ -63,6 +63,10 @@ class FakeEmbedder:
         return vectors
 
 
+def cache_key(model: str, text: str) -> str:
+    return hashlib.sha256(f"{model}\0{text}".encode()).hexdigest()
+
+
 class CachedEmbedder:
     """Wraps an embedder with a JSON-lines cache: one {"key", "vector"} per line."""
 
@@ -84,7 +88,7 @@ class CachedEmbedder:
                     continue  # a line cut off by a killed run: re-embed that text
 
     def key(self, text: str) -> str:
-        return hashlib.sha256(f"{self.name}\0{text}".encode()).hexdigest()
+        return cache_key(self.name, text)
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         missing = list(dict.fromkeys(t for t in texts if self.key(t) not in self.cache))

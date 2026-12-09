@@ -10,8 +10,11 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 from pdp_rag_eval.chunking import Chunk
 from pdp_rag_eval.embed import DIM
@@ -32,7 +35,32 @@ create table if not exists chunks (
     primary key (strategy, chunk_index)
 );
 create index if not exists chunks_embedding_hnsw on chunks using hnsw (embedding vector_cosine_ops);
+create table if not exists traces (
+    id bigserial primary key,
+    at timestamptz not null default now(),
+    question text not null,
+    lang text not null,
+    strategy text not null,
+    retriever text not null,
+    model text not null,
+    retrieved jsonb not null,  -- [{"citation", "score"}], in rank order
+    answer text,
+    refused boolean,
+    citations jsonb,  -- [{"citation", "exists", "in_context"}]
+    retrieval_ms real,
+    generation_ms real,
+    total_ms real,
+    input_tokens int,
+    output_tokens int,
+    error text
+);
 """
+
+TRACE_FIELDS = (
+    "question", "lang", "strategy", "retriever", "model", "retrieved", "answer", "refused",
+    "citations", "retrieval_ms", "generation_ms", "total_ms", "input_tokens", "output_tokens",
+    "error",
+)  # fmt: skip
 
 
 def database_url() -> str:
@@ -120,6 +148,29 @@ def search(
             (_vector(vector), strategy, embedder, _vector(vector), k),
         ).fetchall()
     return [Hit(r[0], tuple(r[1]), r[2], r[3], float(r[4])) for r in rows]
+
+
+def trace(row: dict[str, Any], url: str | None = None) -> int:
+    """Log one request; returns its id. JSON fields are stored as jsonb."""
+    values = [
+        Jsonb(row[f]) if f in ("retrieved", "citations") else row.get(f) for f in TRACE_FIELDS
+    ]
+    columns = ", ".join(TRACE_FIELDS)
+    marks = ", ".join(["%s"] * len(TRACE_FIELDS))
+    with psycopg.connect(url or database_url()) as conn:
+        found = conn.execute(
+            f"insert into traces ({columns}) values ({marks}) returning id",
+            values,
+        ).fetchone()
+    assert found is not None
+    return int(found[0])
+
+
+def traces(limit: int = 20, url: str | None = None) -> list[dict[str, Any]]:
+    """The latest requests, newest first."""
+    with psycopg.connect(url or database_url(), row_factory=dict_row) as conn:
+        rows = conn.execute("select * from traces order by id desc limit %s", (limit,)).fetchall()
+    return [{**r, "at": r["at"].isoformat()} for r in rows]
 
 
 def counts(url: str | None = None) -> dict[str, int]:
