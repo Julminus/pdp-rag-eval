@@ -23,6 +23,7 @@ PAGE = "Undang-Undang_Republik_Indonesia_Nomor_27_Tahun_2022"
 API = "https://id.wikisource.org/w/api.php?action=parse&page={page}&prop=text|revid&format=json&formatversion=2"
 START = "UNDANG-UNDANG REPUBLIK INDONESIA"  # the law begins here; before it is Wikisource's header
 END = "Lihat pula"  # Wikisource's own links after the law
+VOID = frozenset({"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "wbr"})
 
 
 def fetch_html(page: str = PAGE) -> tuple[str, int]:
@@ -58,7 +59,8 @@ class _Converter(HTMLParser):
             self.skip_depth += tag == self.skip_tag
             return
         if tag in ("style", "script") or "ws-noexport" in a.get("class", ""):
-            self.skip_tag, self.skip_depth = tag, 1
+            if tag not in VOID:  # a void element has no text and no end tag to wait for
+                self.skip_tag, self.skip_depth = tag, 1
             return
         if tag == "ol":
             self.lists.append(self._list_kind(a))
@@ -89,14 +91,15 @@ class _Converter(HTMLParser):
         # A newline inside an element's text is just whitespace in HTML (Pasal 1 point 9
         # has one); lines come from the tags.
         if self.skip_tag is None:
-            self.out.append(data.replace("\n", " "))
+            self.out.append(re.sub(r"\s", " ", data))  # CR LF and Unicode breaks too
 
     @staticmethod
     def _list_kind(a: dict[str, str]) -> dict[str, int | str]:
         cls, typ = a.get("class", ""), a.get("type", "")
         if "parentheses-number" in cls:
             m = re.search(r"counter-set:\s*list\s+(\d+)", a.get("style", ""))
-            return {"kind": "ayat", "next": int(m[1]) + 1 if m else int(a.get("start") or 1)}
+            # The page's CSS resets this counter per list and ignores start=, as a browser does.
+            return {"kind": "ayat", "next": int(m[1]) + 1 if m else 1}
         start = int(a.get("start") or 1)
         if typ == "a" or "lower-alpha" in a.get("style", ""):
             return {"kind": "alpha", "next": start}

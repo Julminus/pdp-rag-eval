@@ -75,3 +75,9 @@ def test_point_9_of_pasal_1_is_one_line_without_a_correction() -> None:
     assert all(fix["pasal"] != 1 for fix in law.corrections())
     text = TEXT.read_text(encoding="utf-8")
     assert "dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi" in text
+
+
+@pytest.mark.parametrize("heading", ["Bagian Kesatu", "Bagian Kedua Belas", "Bagian Kedua Puluh"])
+def test_bagian_headings(heading: str) -> None:
+    assert law.BAGIAN.match(heading)
+    assert not law.BAGIAN.match(heading + " tentang sesuatu")

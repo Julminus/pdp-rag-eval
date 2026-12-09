@@ -72,7 +72,11 @@ class CachedEmbedder:
         self.path = path
         self.cache: dict[str, list[float]] = {}
         if path.exists():
-            for line in path.read_text(encoding="utf-8").splitlines():
+            content = path.read_text(encoding="utf-8")
+            if content and not content.endswith("\n"):  # a cut-off last line: end it, so the
+                with path.open("a", encoding="utf-8", newline="\n") as f:  # next append is whole
+                    f.write("\n")
+            for line in content.splitlines():
                 try:
                     row = json.loads(line)
                     self.cache[row["key"]] = row["vector"]

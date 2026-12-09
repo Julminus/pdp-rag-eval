@@ -100,3 +100,13 @@ def test_the_cache_keeps_finished_batches_when_one_fails(tmp_path: Path) -> None
     with pytest.raises(OSError, match="went away"):
         cached.embed([str(i) for i in range(40)])  # 2 batches: 32, then 8
     assert len(embed.CachedEmbedder(Counting(), tmp_path / "c.jsonl").cache) == 32
+
+
+def test_a_cut_off_line_does_not_swallow_the_next_record(tmp_path: Path) -> None:
+    path = tmp_path / "c.jsonl"
+    embed.CachedEmbedder(Counting(), path).embed(["a"])
+    path.write_text(path.read_text(encoding="utf-8") + '{"key": "trunc', encoding="utf-8")
+    embed.CachedEmbedder(Counting(), path).embed(["bb"])  # appended after the cut-off line
+    fresh = embed.CachedEmbedder(Counting(), path)
+    assert fresh.embed(["a", "bb"])[1][0] == 2.0
+    assert fresh.inner.calls == []  # type: ignore[attr-defined]

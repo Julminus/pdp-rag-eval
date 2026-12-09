@@ -27,7 +27,7 @@ from pathlib import Path
 
 PASAL = re.compile(r"^Pasal (\d+)$")
 BAB = re.compile(r"^BAB ([IVXL]+)$")
-BAGIAN = re.compile(r"^Bagian Ke[a-z]+$")  # Kesatu, Kedua, ... Kesebelas, ...
+BAGIAN = re.compile(r"^Bagian Ke[a-z]+(?: (?:Belas|Puluh))?$")  # Kesatu ... Kedua Belas ...
 PARAGRAF = re.compile(r"^Paragraf \d+$")
 AYAT = re.compile(r"^\((\d+)\) ")
 CLOSING = ("Agar setiap orang mengetahuinya", "Disahkan di")
