@@ -20,7 +20,7 @@ from evalkit.providers.base import GenerationParams, ProviderConfigError, Provid
 from evalkit.runner import RunRecord, run_suite
 from evalkit.schema import Suite
 
-from pdp_rag_eval import chunking, embed, evaluate, generate, law, retrieval, source, store
+from pdp_rag_eval import chunking, embed, evaluate, generate, law, rerank, retrieval, source, store
 
 DEFAULT_TEXT = Path("data/uu-27-2022.txt")
 DEFAULT_CACHE = Path("data/cache")
@@ -80,11 +80,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"{name:<24} " + "  ".join(f"{k} {v}" for k, v in s.items()))
             used: dict[str, int] = report["max_tokens_used"]  # type: ignore[assignment]
             for name, tokens in used.items():
-                # Ollama cuts a too-long prompt to fit, so a cut one lands just under 4,096
-                if tokens >= 0.9 * 4096:
+                # Ollama cuts a too-long prompt to fit, so a cut one lands just under the limit
+                if tokens >= 0.9 * args.num_ctx:
                     print(
-                        f"warning: a {name} prompt + reply used {tokens} of 4,096 tokens; "
-                        "Ollama may have cut the prompt",
+                        f"warning: a {name} prompt + reply used {tokens} of {args.num_ctx:,} "
+                        "tokens; Ollama may have cut the prompt",
                         file=sys.stderr,
                     )
             rows: dict[str, dict[str, object]] = report["questions"]  # type: ignore[assignment]
@@ -112,6 +112,10 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     url_help = "Postgres URL (default: $PDP_DATABASE_URL, else the compose.yaml pgvector)"
     emb_help = f"bge-m3 via Ollama (default), another Ollama model, or {embed.FakeEmbedder.name}"
+    rerank_help = (
+        f"rerank the top {rerank.CANDIDATES} with a cross-encoder ({rerank.MODEL}, needs the "
+        f"rerank extra) or {rerank.OverlapReranker.name}"
+    )
 
     p = sub.add_parser("fetch", help="download the law's text from Wikisource")
     p.add_argument("--out", type=Path, default=DEFAULT_TEXT)
@@ -131,6 +135,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--embedder", default=embed.DEFAULT_MODEL, help=emb_help)
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--out", type=Path, help="write the full results (per question too) as JSON")
+    p.add_argument("--rerank", metavar="MODEL", help=rerank_help + "; adds a reranked run of each")
     p.add_argument("--database-url", help=url_help)
 
     p = sub.add_parser("generate", help="answer the golden questions with citations, and score")
@@ -139,6 +144,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--strategy", default="structural", choices=chunking.STRATEGIES)
     p.add_argument("--retriever", default="dense", choices=retrieval.RETRIEVERS)
     p.add_argument("-k", type=int, default=5, help="chunks in the context")
+    p.add_argument("--rerank", metavar="MODEL", help=rerank_help)
+    p.add_argument(
+        "--num-ctx",
+        type=int,
+        default=4096,
+        help="the models' context in tokens, for the warning (Ollama's default: 4,096; the "
+        "ollama/*-8k.Modelfile variants: 8,192)",
+    )
     p.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
     p.add_argument("--unanswerable", type=Path, default=DEFAULT_UNANSWERABLE)
     p.add_argument("--text", type=Path, default=DEFAULT_TEXT)
@@ -164,26 +177,32 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     pasals = law.load(args.text)
     questions = evaluate.load_questions(args.golden, pasals)
     embedder = embed.make(args.embedder, args.cache)
+    reranker = rerank.make(args.rerank) if args.rerank else None
     results: dict[str, object] = {}
     by_strategy = {strategy: chunking.chunk(pasals, strategy) for strategy in args.strategies}
     for strategy, chunks in by_strategy.items():
         r = retrieval.Retriever(strategy, chunks, embedder, args.database_url)
         for name in args.retrievers:
-            rows, per_question = [], {}
-            for q in questions:
-                hits = r.search(q.question, name, 10)
-                row = evaluate.score(q, hits, clauses=strategy == "structural", pool=chunks)
-                rows.append((q, row))
-                per_question[q.id] = {"top5": [h.citation for h in hits[:5]], **row}
-            groups: dict[str, list[dict[str, float]]] = {}
-            for q, row in rows:
-                for g in (f"lang={q.lang}", f"type={q.type}", f"difficulty={q.difficulty}"):
-                    groups.setdefault(g, []).append(row)
-            results[f"{strategy}/{name}"] = {
-                "overall": evaluate.summarize([row for _, row in rows]),
-                **{g: evaluate.summarize(v) for g, v in sorted(groups.items())},
-                "questions": per_question,
-            }
+            for rr in [None, reranker] if reranker else [None]:
+                rows, per_question = [], {}
+                started = time.perf_counter()
+                for q in questions:
+                    hits = _retrieve(r, rr, q.question, name, 10)
+                    row = evaluate.score(q, hits, clauses=strategy == "structural", pool=chunks)
+                    rows.append((q, row))
+                    per_question[q.id] = {"top5": [h.citation for h in hits[:5]], **row}
+                seconds = time.perf_counter() - started
+                groups: dict[str, list[dict[str, float]]] = {}
+                for q, row in rows:
+                    for g in (f"lang={q.lang}", f"type={q.type}", f"difficulty={q.difficulty}"):
+                        groups.setdefault(g, []).append(row)
+                results[f"{strategy}/{name}" + ("+rerank" if rr else "")] = {
+                    "overall": evaluate.summarize([row for _, row in rows]),
+                    **{g: evaluate.summarize(v) for g, v in sorted(groups.items())},
+                    # wall time per question (dense embeddings come from the disk cache)
+                    "ms_per_question": round(1000 * seconds / len(questions), 1),
+                    "questions": per_question,
+                }
     chance = {
         strategy: {
             f"hit@{k}": round(
@@ -200,6 +219,7 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
         "chance": chance,
         "questions": len(questions),
         "embedder": embedder.name,
+        "reranker": reranker.name if reranker else None,
         "results": results,
     }
 
@@ -218,7 +238,8 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
     asked: list[tuple[str, str, str, evaluate.Question | None]] = [
         (q.id, q.lang, q.question, q) for q in questions
     ] + [(u.id, u.lang, u.question, None) for u in unanswerable]
-    hits = {i: r.search(text, args.retriever, args.k) for i, _, text, _ in asked}
+    reranker = rerank.make(args.rerank) if args.rerank else None
+    hits = {i: _retrieve(r, reranker, text, args.retriever, args.k) for i, _, text, _ in asked}
     suite = Suite.model_validate(
         {
             "name": "pdp-rag-eval",
@@ -287,7 +308,12 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
     return {
         "generator": args.model,
         "judge": args.judge,
-        "retrieval": {"strategy": args.strategy, "retriever": args.retriever, "k": args.k},
+        "retrieval": {
+            "strategy": args.strategy,
+            "retriever": args.retriever,
+            "reranker": reranker.name if reranker else None,
+            "k": args.k,
+        },
         "embedder": embedder.name,
         "generation_run": run.run_id,
         "judge_run": judged.run_id,
@@ -300,6 +326,14 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
         "summary": summary,
         "questions": rows,
     }
+
+
+def _retrieve(
+    r: retrieval.Retriever, reranker: rerank.Reranker | None, query: str, name: str, k: int
+) -> list[store.Hit]:
+    if reranker is None:
+        return r.search(query, name, k)
+    return rerank.rerank(reranker, query, r.search(query, name, max(k, rerank.CANDIDATES)), k)
 
 
 async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[Any, Any]:

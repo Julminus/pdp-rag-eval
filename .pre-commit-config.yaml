@@ -8,7 +8,7 @@ repos:
       - id: check-toml
       - id: check-merge-conflict
       - id: check-added-large-files
-        args: ["--maxkb=500"]
+        args: ["--maxkb=1000"]  # the S22 matrix's per-question results are 624 KB of JSON
       - id: mixed-line-ending
         args: ["--fix=lf"]
 

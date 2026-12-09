@@ -22,6 +22,11 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+# The cross-encoder reranker (S22): torch on the GPU. Not needed for anything else, and CI
+# doesn't install it.
+rerank = ["sentence-transformers>=3.0", "torch>=2.7"]
+
 [project.scripts]
 pdp-rag = "pdp_rag_eval.cli:main"
 
@@ -62,6 +67,11 @@ files = ["src"]
 strict = true
 warn_unreachable = true
 
+[[tool.mypy.overrides]]
+# the optional rerank extra; CI and the staged-tree check don't install it
+module = ["torch", "sentence_transformers"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
@@ -81,4 +91,12 @@ fail_under = 90
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 
 [tool.uv.sources]
+# CUDA 13.0 builds of torch on Windows and Linux (an RTX 50-series GPU needs CUDA 12.8 or
+# later); the default index everywhere else.
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
 llm-evalkit = { git = "https://github.com/Julminus/llm-evalkit", rev = "8f1ca15" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
