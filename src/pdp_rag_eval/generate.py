@@ -60,7 +60,8 @@ CITE = re.compile(
     r"((?:\s+ayat\s+\(?\d+\)?)(?:\s*(?:,|dan|and)\s*\(?\d+\)?)*)?",
     re.IGNORECASE,
 )
-STRICT = re.compile(r"Pasal \d+(?: ayat \d+)?")
+STRICT = re.compile(r"Pasal \d+(?:-\d+| ayat \d+)?")  # a window's label is exact too
+MAX_SPAN = 20  # the widest window covers 13 articles; a wider "range" is two citations
 
 
 @dataclass(frozen=True)
@@ -132,7 +133,9 @@ def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
             continue  # a bracket that isn't a citation, e.g. "[sic]"
         strict = strict and STRICT.fullmatch(inside.strip()) is not None
         for first, last, clauses in found:
-            for pasal in range(int(first), int(last or first) + 1):
+            a, b = int(first), int(last or first)
+            pasals = range(a, b + 1) if a <= b <= a + MAX_SPAN else (a, b)
+            for pasal in pasals:
                 for ayat in re.findall(r"\d+", clauses) or [None]:
                     cited[(pasal, int(ayat) if ayat else None)] = None
     return list(cited), strict

@@ -29,7 +29,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 63 (9 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 64 (10 of them against a real pgvector), 99% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -102,7 +102,9 @@ repository's, and need no model.
 Asked: the 60 golden questions, plus 10 the law doesn't answer
 ([`data/golden/unanswerable.yaml`](data/golden/unanswerable.yaml): GDPR fines, tax rates,
 passports...). Generator qwen2.5:7b, judge qwen2.5:14b, both at temperature 0 and seed 0,
-through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them; the
+through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them with 4
+requests in flight; the command now grades one at a time, and these grades are the cached
+ones; the
 largest prompt plus reply used 1,923 and 3,035 of the models' 4,096 tokens). From
 [`docs/results/generation-s21.json`](docs/results/generation-s21.json):
 
@@ -145,10 +147,11 @@ What that says:
   of them (en-07) is also a retrieval miss scored 1; without it, 4.0. The prompt's
   "briefly" may cause this; changing the prompt after reading these answers would tune it
   on the test set, so the next session tests it on its own.
-- **The judge is not a refusal grader.** llm-evalkit's rubric scores any refusal 1 on
-  instruction following and helpfulness, and the judge gave a correct refusal (id-27, no gold
-  in the context) faithfulness 1. So refusals are measured by the fixed line, and the judge
-  means above leave them out.
+- **The judge is not a refusal grader.** llm-evalkit's rubric was written for chat: its
+  lowest anchors name "a refusal" as a failure. Here the judge scored the 15 refusals
+  anywhere from 1 to 5 on helpfulness, and gave a correct one (id-27, no gold in the
+  context) faithfulness 1. So refusals are measured by the fixed line, and the judge means
+  above leave them out.
 - Indonesian answers kept the exact citation format less often than English ones (21 of 27
   cited answers against 25 of 26): a definition's number ("[Pasal 1 nomor 5]"), a point
   letter ("[Pasal 23 ayat 1 huruf b]") or two clauses in one bracket ("[Pasal 46 ayat 1
@@ -288,7 +291,9 @@ checked).
 
 1. The experiment matrix (chunking × retriever × reranker, with the answers scored too), and
    a hybrid that weighs BM25 by the question's language.
-2. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
+2. Unanswerable questions *inside* the law's topic (written before looking at answers), and
+   a prompt that asks for full sentences, tested on its own.
+3. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
 
 ## License
 

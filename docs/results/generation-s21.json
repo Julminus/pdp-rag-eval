@@ -7,8 +7,8 @@
     "k": 5
   },
   "embedder": "bge-m3",
-  "generation_run": "20261209T184423Z-ollama-qwen2.5-7b",
-  "judge_run": "20261209T184423Z-judge-ollama-qwen2.5-14b",
+  "generation_run": "20261209T185057Z-ollama-qwen2.5-7b",
+  "judge_run": "20261209T185057Z-judge-ollama-qwen2.5-14b",
   "max_tokens_used": {
     "generator": 1923,
     "judge": 3035

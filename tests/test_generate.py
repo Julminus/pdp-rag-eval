@@ -207,7 +207,11 @@ def test_generate_exits_1_when_an_answer_or_a_grade_is_missing(
 def test_window_labels_cite_every_article_in_the_range() -> None:
     cited, strict = generate.citations("[Pasal 10-12] [Pasal 20 \u2013 21 ayat 2]")
     assert cited == [(10, None), (11, None), (12, None), (20, 2), (21, 2)]
-    assert not strict
+    assert not strict  # the en dash, and a clause on a range
+    assert generate.citations("[Pasal 10-15]") == ([(p, None) for p in range(10, 16)], True)
+    # reversed or implausibly wide: two citations, never a million
+    assert generate.citations("[Pasal 15-10]")[0] == [(15, None), (10, None)]
+    assert generate.citations("[Pasal 1-999999]")[0] == [(1, None), (999999, None)]
 
 
 def row(**kw: object) -> dict[str, object]:
@@ -252,3 +256,29 @@ def test_summary_denominators() -> None:
     assert s["language_ok"] == 1.0  # the skip isn't counted
     assert s["faithfulness"] == 4.0  # the refusal's 1 isn't averaged in
     assert s["judge_errors"] == 1
+
+
+class Long(Scripted):
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        done = await super().generate(prompt, params)
+        return done.model_copy(update={"input_tokens": 3900, "output_tokens": 10})
+
+
+@pytest.mark.postgres
+def test_generate_warns_near_the_context_limit(
+    empty_db: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
+    assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
+    unanswerable = tmp_path / "u.yaml"
+    unanswerable.write_text(
+        'questions:\n  - {id: un-1, lang: en, question: "GDPR fine?"}\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(cli, "make_provider", lambda spec: Long(spec))
+    args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
+    assert cli.main([*args, *common]) == 0
+    err = capsys.readouterr().err
+    assert "warning: a generator prompt + reply used 3910 of 4,096 tokens" in err

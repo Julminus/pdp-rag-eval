@@ -80,8 +80,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"{name:<24} " + "  ".join(f"{k} {v}" for k, v in s.items()))
             used: dict[str, int] = report["max_tokens_used"]  # type: ignore[assignment]
             for name, tokens in used.items():
-                if tokens >= 4096:
-                    print(f"warning: a {name} prompt + reply used {tokens} tokens", file=sys.stderr)
+                # Ollama cuts a too-long prompt to fit, so a cut one lands just under 4,096
+                if tokens >= 0.9 * 4096:
+                    print(
+                        f"warning: a {name} prompt + reply used {tokens} of 4,096 tokens; "
+                        "Ollama may have cut the prompt",
+                        file=sys.stderr,
+                    )
             rows: dict[str, dict[str, object]] = report["questions"]  # type: ignore[assignment]
             failed = sorted(i for i, r in rows.items() if r["error"] or r.get("judge_error"))
             if failed:
@@ -314,9 +319,9 @@ async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[A
 
 def _summarize(rows: Sequence[dict[str, Any]]) -> dict[str, float | int | None]:
     """Rates over a group of answers. Citation rates and judge means are over the answers
-    that weren't refusals: evalkit's rubric scores any refusal 1 on instruction following
-    and helpfulness, which is wrong for a refusal the prompt asked for, so refusals are
-    measured by the refusal rate instead."""
+    that weren't refusals: evalkit's rubric names "a refusal" in its lowest anchors (it was
+    written for chat, where refusing is a failure), and the judge scored the refusals here
+    anywhere from 1 to 5, so refusals are measured by the refusal rate instead."""
     done = [r for r in rows if r.get("answer") is not None]
     answered = [r for r in done if not r["refused"]]
     cited = [r for r in answered if r["cited"]]
