@@ -3,19 +3,29 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import psycopg
+from evalkit.cache import ResponseCache
+from evalkit.checks.base import Status
+from evalkit.judge.core import Judge, JudgeRecord, judge_suite
+from evalkit.providers import make_provider
+from evalkit.providers.base import GenerationParams, ProviderConfigError, ProviderError
+from evalkit.runner import RunRecord, run_suite
+from evalkit.schema import Suite
 
-from pdp_rag_eval import chunking, embed, evaluate, law, retrieval, source, store
+from pdp_rag_eval import chunking, embed, evaluate, generate, law, retrieval, source, store
 
 DEFAULT_TEXT = Path("data/uu-27-2022.txt")
 DEFAULT_CACHE = Path("data/cache")
 DEFAULT_GOLDEN = Path("data/golden/questions.yaml")
+DEFAULT_UNANSWERABLE = Path("data/golden/unanswerable.yaml")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -59,6 +69,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"mrr {o['mrr']:.3f}  ndcg@10 {o['ndcg@10']:.3f}  "
                     f"words@5 {o['context_words@5']:.0f}"
                 )
+        elif args.command == "generate":
+            report = run_generation(args)
+            if args.out:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                body = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+                args.out.write_text(body, encoding="utf-8", newline="\n")
+            groups: dict[str, dict[str, float]] = report["summary"]  # type: ignore[assignment]
+            for name, s in groups.items():
+                print(f"{name:<24} " + "  ".join(f"{k} {v}" for k, v in s.items()))
+            rows: dict[str, dict[str, object]] = report["questions"]  # type: ignore[assignment]
+            failed = sorted(i for i, r in rows.items() if r["error"] or r.get("judge_error"))
+            if failed:
+                print(f"error: no answer or no grade for {', '.join(failed)}", file=sys.stderr)
+                return 1
         elif args.command == "search":
             embedder = embed.make(args.embedder, args.cache)
             [vector] = embedder.embed([args.query])
@@ -67,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 lines = hit.text.splitlines()
                 body = (lines[1:2] or lines or [""])[0]  # the clause, not the header line
                 print(f"{hit.score:.3f}  {hit.citation:<22} {body[:90]}")
-    except (OSError, ValueError, psycopg.Error) as exc:
+    except (OSError, ValueError, psycopg.Error, ProviderError, ProviderConfigError) as exc:
         hint = " (is Postgres up? `make db`)" if isinstance(exc, psycopg.OperationalError) else ""
         print(f"error: {exc}{hint}", file=sys.stderr)
         return 1
@@ -98,6 +122,21 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--embedder", default=embed.DEFAULT_MODEL, help=emb_help)
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--out", type=Path, help="write the full results (per question too) as JSON")
+    p.add_argument("--database-url", help=url_help)
+
+    p = sub.add_parser("generate", help="answer the golden questions with citations, and score")
+    p.add_argument("--model", default="ollama:qwen2.5:7b", help="the generator (evalkit spec)")
+    p.add_argument("--judge", default="ollama:qwen2.5:14b", help="the judge (evalkit spec)")
+    p.add_argument("--strategy", default="structural", choices=chunking.STRATEGIES)
+    p.add_argument("--retriever", default="dense", choices=retrieval.RETRIEVERS)
+    p.add_argument("-k", type=int, default=5, help="chunks in the context")
+    p.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
+    p.add_argument("--unanswerable", type=Path, default=DEFAULT_UNANSWERABLE)
+    p.add_argument("--text", type=Path, default=DEFAULT_TEXT)
+    p.add_argument("--embedder", default=embed.DEFAULT_MODEL, help=emb_help)
+    p.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="embeddings and replies")
+    p.add_argument("--runs", type=Path, default=Path("runs"), help="evalkit run directories")
+    p.add_argument("--out", type=Path, help="write every answer and score as JSON")
     p.add_argument("--database-url", help=url_help)
 
     p = sub.add_parser("search", help="the k nearest chunks to a question")
@@ -154,6 +193,133 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
         "embedder": embedder.name,
         "results": results,
     }
+
+
+def run_generation(args: argparse.Namespace) -> dict[str, object]:
+    """Retrieve for every golden and unanswerable question, answer with the generator and
+    grade with the judge (both through llm-evalkit, replies cached under --cache), then add
+    the deterministic citation checks."""
+    pasals = law.load(args.text)
+    questions = evaluate.load_questions(args.golden, pasals)
+    unanswerable = generate.load_unanswerable(args.unanswerable)
+    embedder = embed.make(args.embedder, args.cache)
+    r = retrieval.Retriever(
+        args.strategy, chunking.chunk(pasals, args.strategy), embedder, args.database_url
+    )
+    asked: list[tuple[str, str, str, evaluate.Question | None]] = [
+        (q.id, q.lang, q.question, q) for q in questions
+    ] + [(u.id, u.lang, u.question, None) for u in unanswerable]
+    hits = {i: r.search(text, args.retriever, args.k) for i, _, text, _ in asked}
+    suite = Suite.model_validate(
+        {
+            "name": "pdp-rag-eval",
+            "version": "s21",
+            "cases": [
+                generate.case(i, lang, text, hits[i], ["answerable" if q else "unanswerable"])
+                for i, lang, text, q in asked
+            ],
+        }
+    )
+    run, judged = asyncio.run(_generate_and_judge(suite, args))
+    answers: dict[str, RunRecord] = {rec.id: rec for rec in run.records}
+    grades: dict[str, JudgeRecord] = {rec.id: rec for rec in judged.records}
+    index = generate.clause_index(pasals)
+
+    rows: dict[str, dict[str, object]] = {}
+    for i, lang, _, q in asked:
+        rec, grade = answers[i], grades.get(i)
+        row: dict[str, object] = {
+            "lang": lang,
+            "answerable": q is not None,
+            "type": q.type if q else None,
+            "context": [generate.label(h) for h in hits[i]],
+            "retrieval_hit": any(set(h.pasals) & q.articles for h in hits[i]) if q else None,
+            "answer": rec.response,
+            "error": rec.error,
+        }
+        if rec.response is not None:
+            row.update(generate.check(rec.response, hits[i], index, q.articles if q else None))
+        if grade is not None:
+            row["language_check"] = grade.check_status.value
+            row["judge"] = {d.value: s for d, s in grade.scores.items()} if grade.ok else None
+            row["judge_failure_modes"] = [m.value for m in grade.failure_modes]
+            row["judge_error"] = grade.error
+        rows[i] = row
+
+    def pick(**want: object) -> list[dict[str, object]]:
+        return [r for r in rows.values() if all(r.get(k) == v for k, v in want.items())]
+
+    summary = {
+        "answerable": _summarize(pick(answerable=True)),
+        "answerable, retrieved": _summarize(pick(answerable=True, retrieval_hit=True)),
+        "answerable, missed": _summarize(pick(answerable=True, retrieval_hit=False)),
+        "answerable, id": _summarize(pick(answerable=True, lang="id")),
+        "answerable, en": _summarize(pick(answerable=True, lang="en")),
+        "unanswerable": _summarize(pick(answerable=False)),
+    }
+    return {
+        "generator": args.model,
+        "judge": args.judge,
+        "retrieval": {"strategy": args.strategy, "retriever": args.retriever, "k": args.k},
+        "embedder": embedder.name,
+        "generation_run": run.run_id,
+        "judge_run": judged.run_id,
+        "summary": summary,
+        "questions": rows,
+    }
+
+
+async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[Any, Any]:
+    cache = ResponseCache(args.cache / "evalkit")
+    async with make_provider(args.model) as model:
+        params = GenerationParams(temperature=0.0, seed=0, max_tokens=512)
+        run = await run_suite(
+            suite, model, params=params, concurrency=1, cache=cache, out_dir=args.runs
+        )
+    replies = {rec.id: rec.response for rec in run.records if rec.response is not None}
+    async with make_provider(args.judge) as provider:
+        judge = Judge(provider, params=GenerationParams(temperature=0.0, seed=0), cache=cache)
+        judged = await judge_suite(suite, replies, judge, out_dir=args.runs)
+    return run, judged
+
+
+def _summarize(rows: Sequence[dict[str, Any]]) -> dict[str, float | int | None]:
+    """Rates over a group of answers. Citation rates are over the answers that weren't
+    refusals; judge means over the answers the judge graded."""
+    done = [r for r in rows if r.get("answer") is not None]
+    answered = [r for r in done if not r["refused"]]
+    cited = [r for r in answered if r["cited"]]
+    graded = [r["judge"] for r in rows if r.get("judge")]
+
+    def rate(group: Sequence[dict[str, Any]], key: str) -> float | None:
+        return round(sum(bool(r[key]) for r in group) / len(group), 3) if group else None
+
+    out: dict[str, float | int | None] = {
+        "n": len(rows),
+        "errors": len(rows) - len(done),
+        "refused": rate(done, "refused"),
+        "cites": rate(answered, "cited"),
+        "valid": rate(cited, "valid"),
+        "grounded": rate(cited, "grounded"),
+        "strict_format": rate(cited, "strict_format"),
+    }
+    if any("gold_cited" in r for r in answered):
+        out["gold_cited"] = rate(answered, "gold_cited")
+        precisions = [r["citation_precision"] for r in cited]
+        out["citation_precision"] = (
+            round(sum(precisions) / len(precisions), 3) if precisions else None
+        )
+    checked = [r for r in done if r.get("language_check") in (Status.PASS, Status.FAIL)]
+    out["language_ok"] = (
+        round(sum(r["language_check"] == Status.PASS for r in checked) / len(checked), 3)
+        if checked
+        else None
+    )
+    for dim in generate.DIMENSIONS:
+        scores = [g[dim] for g in graded if dim in g]
+        out[dim] = round(sum(scores) / len(scores), 2) if scores else None
+    out["judge_errors"] = sum(1 for r in rows if r.get("judge_error"))
+    return out
 
 
 if __name__ == "__main__":  # pragma: no cover

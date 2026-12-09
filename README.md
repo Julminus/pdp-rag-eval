@@ -3,16 +3,19 @@
 A bilingual (Indonesian and English) question-answering assistant over Indonesia's Personal
 Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and generation
 measured, not assumed. So far: the law as clean, structured text, a pgvector index, three
-retrievers and a 60-question golden set that measures them; cited answers and an evaluation
-gate come next (see [What's next](#whats-next)).
+retrievers and a 60-question golden set that measures them, and answers that cite their
+articles, scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by
+deterministic citation checks; the experiment matrix and an evaluation gate come next (see
+[What's next](#whats-next)).
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** session 2 of 6 (the text and the index, then retrieval and the golden set). Not legal advice, now or later: a
-> retrieval system over a statute can be wrong.
+> **Status:** session 3 of 6 (the text and the index; retrieval and the golden set; cited
+> answers). Not legal advice, now or later: a model answering from a statute can be wrong,
+> and the numbers below say how often.
 
 ## Results
 
@@ -26,7 +29,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 51 (6 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 60 (8 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -85,6 +88,65 @@ What the table says, and what it doesn't:
   index exists). The JSON has every question's top 5, the chance baselines, and scores by
   language, question type and difficulty.
 
+## Answers with citations, measured
+
+`pdp-rag generate` retrieves the top 5 clause chunks (dense), puts each under its label
+(`[Pasal 46 ayat 1]`) and asks the generator, in the question's language, to answer only
+from them, cite every statement with those labels, and reply with one fixed line
+("Tidak ditemukan dalam UU PDP." / "Not found in the PDP Law.") when they don't answer the
+question. Generation, caching and grading run through
+[llm-evalkit](https://github.com/Julminus/llm-evalkit) (a dependency, pinned to a commit):
+its runner, its automatic language check and its judge. The citation checks are this
+repository's, and need no model.
+
+Asked: the 60 golden questions, plus 10 the law doesn't answer
+([`data/golden/unanswerable.yaml`](data/golden/unanswerable.yaml): GDPR fines, tax rates,
+passports...). Generator qwen2.5:7b, judge qwen2.5:14b, both at temperature 0 and seed 0,
+through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them). From
+[`docs/results/generation-s21.json`](docs/results/generation-s21.json):
+
+| | Golden questions (60) | Unanswerable (10) |
+|---|---|---|
+| Refused or flagged ("not found" anywhere in the reply) | 6 (0.10) | **10 (1.00)** |
+| Answers citing at least one article | 53 of 54 (0.98) | – |
+| Citations that exist in the law (all of an answer's) | 49 of 53 (0.92) | – |
+| Citations that were in the retrieved context | 52 of 53 (0.98) | – |
+| Answers citing a gold article | 47 of 54 (0.87) | – |
+| Share of cited articles that are gold (mean) | 0.86 | – |
+| In the question's language (evalkit's check; 8 replies too short to tell) | 52 of 52 checked | 10 of 10 |
+| Judge, 1 to 5: faithfulness / helpfulness / instruction following | 4.68 / 4.10 / 3.87 | 5.0 / 3.3 / 4.7 |
+
+What that says:
+
+- **It refuses what it should.** All 10 out-of-scope questions got the refusal line. Of the
+  6 golden questions where retrieval missed every gold article, the model refused 3 and
+  answered 3 from the wrong articles: refusal depends on the retriever.
+- **Citations are mostly real, and the checks catch the rest.** Four answers cite a clause
+  that doesn't exist: "Pasal 1 ayat 1" and "Pasal 1 ayat 7" (Pasal 1's definitions are
+  numbered, but they aren't clauses), "Pasal 60 ayat 9", and "Pasal 23 ayat 1" (an article
+  without clauses, and not in the context either). A reader following those citations
+  would find nothing, and the judge didn't notice any of them.
+- **"Briefly" made some answers too brief.** 6 of the 54 answers are a citation with fewer
+  than 5 words around it, e.g. en-20: `[Pasal 46 ayat 3]`. They score 3.5 on helpfulness,
+  the others 4.25.
+- **Three refusals of answerable questions, one of them right.** id-03 (personal use of
+  friends' data) retrieved Pasal 2 ayat (1) but not ayat (2), the clause with the answer:
+  with clause chunks the right article isn't always the right clause. en-22 (exceptions to
+  breach notification) refused although the context held Pasal 46. en-18 answered with a
+  citation and then added the refusal line.
+- **The judge is not a refusal detector.** It gave a correct refusal (id-27, gold not
+  retrieved) faithfulness 1, and three correct refusals of out-of-scope questions
+  helpfulness 1. Refusal behaviour is measured by the fixed line, not by the judge's scores.
+- Indonesian answers kept the exact citation format less often than English ones (21 of 27
+  cited answers against 25 of 26): a definition's number ("[Pasal 1 nomor 5]"), a point
+  letter ("[Pasal 23 ayat 1 huruf b]") or two clauses in one bracket ("[Pasal 46 ayat 1
+  dan 2]"). The parser reads all of those at the article and clause level.
+
+One generator, one prompt and one retrieval setup: the next session varies them. Run it
+yourself with `uv run pdp-rag generate --out results.json` (Ollama with qwen2.5:7b and
+qwen2.5:14b pulled); replies are cached, so a second run takes seconds and gives the same
+numbers.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -127,6 +189,9 @@ flowchart LR
     S & F --> E[bge-m3 via Ollama<br/>1,024-d, cached]
     E --> V[(Postgres + pgvector<br/>HNSW, cosine)]
     Q[question, ID or EN] --> E2[bge-m3] --> V --> H[top-k chunks<br/>with citations]
+    H --> G[generator via llm-evalkit<br/>answer + Pasal labels]
+    G --> J[llm-evalkit judge<br/>+ language check]
+    G --> K[citation checks<br/>exist, retrieved, gold]
 ```
 
 - **Structural chunks** are one clause each, with a first line naming it and its chapter
@@ -151,6 +216,8 @@ docker compose up -d --wait postgres      # Postgres 17 + pgvector on 127.0.0.1:
 uv run pdp-rag ingest                     # the three chunkings, embedded and indexed
 uv run pdp-rag search "Berapa denda maksimal untuk mengumpulkan data pribadi secara melawan hukum?"
 uv run pdp-rag search "Can I ask a company to delete my data?" --strategy fixed-512
+uv run pdp-rag evaluate                   # retrieval over the golden set
+uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b qwen2.5:14b)
 ```
 
 `make test` runs the tests with a fake embedder (no Ollama needed; CI does the same);
@@ -192,7 +259,7 @@ wrote this repository from a written plan (not in the repository), in a session 
 hand on the night of 2026-12-09, at the repository owner's request. Every commit carries a
 `Co-Authored-By: Claude Opus 5.5` trailer and was made under the owner's git identity.
 
-**What Claude wrote:** the code, the tests and this README. The cross-check of the
+**What Claude wrote:** the code, the tests, this README and the 10 unanswerable questions. The cross-check of the
 transcription was done by a Claude subagent reading the OCR against the transcription; the
 one correction that adds a word (Pasal 4) was then checked by eye on the scanned page.
 
@@ -204,11 +271,9 @@ checked).
 
 ## What's next
 
-1. A reranker, and a hybrid that weighs BM25 by the question's language.
-2. Answers that cite their articles ("[Pasal 20 ayat (2)]") and refuse when the context
-   doesn't support an answer, scored with llm-evalkit.
-3. The experiment matrix (chunking × retriever × reranker), an API and UI, and a CI gate
-   that fails a change that lowers retrieval or faithfulness.
+1. The experiment matrix (chunking × retriever × reranker, with the answers scored too), and
+   a hybrid that weighs BM25 by the question's language.
+2. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
 
 ## License
 

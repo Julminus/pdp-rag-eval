@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from evalkit.prompts import Prompt
+from evalkit.providers.base import Completion, GenerationParams, Provider, ProviderError
+from evalkit.schema import Suite
+
+from pdp_rag_eval import cli, generate, law
+from pdp_rag_eval.store import Hit
+
+from .conftest import TEXT
+
+
+def hit(pasal: int, ayat: int | None, text: str = "isi") -> Hit:
+    cite = f"Pasal {pasal}" + (f" ayat ({ayat})" if ayat is not None else "")
+    return Hit(cite, (pasal,), ayat, f"UU PDP {cite} (BAB I X)\n{text}", 0.9)
+
+
+def window(*pasals: int) -> Hit:
+    return Hit(f"Pasal {pasals[0]}-{pasals[-1]}", pasals, None, "Pasal 5 ... Pasal 6 ...", 0.5)
+
+
+LAW = {5: {None}, 20: {1, 2}, 46: {1, 2, 3}}
+
+
+def test_citations_parse_lenient_forms_and_flag_the_strict_one() -> None:
+    cited, strict = generate.citations("A [Pasal 20 ayat 2]. B [Pasal 5]. C [Pasal 20 ayat 2].")
+    assert cited == [(20, 2), (5, None)]
+    assert strict
+    cited, strict = generate.citations("A [Pasal 20 ayat (2), Pasal 46]. [sic] [lihat pasal 5]")
+    assert cited == [(20, 2), (46, None), (5, None)]
+    assert not strict  # two citations in one bracket, and a lowercase "pasal"
+    assert generate.citations("Pasal 20 without brackets") == ([], True)
+    # clause lists, point letters and definition numbers, as the generator wrote them
+    cited, _ = generate.citations("[Pasal 46 ayat 1 dan 2] [Pasal 44 ayat (1), (3) and 4]")
+    assert cited == [(46, 1), (46, 2), (44, 1), (44, 3), (44, 4)]
+    cited, _ = generate.citations("[Pasal 43 ayat 1 b] [Pasal 1 nomor 5] [Pasal 20 dan 21]")
+    assert cited == [(43, 1), (1, None), (20, None)]  # "dan 21" after no ayat isn't a clause
+
+
+def test_refusal_in_either_language_anywhere_in_the_answer() -> None:
+    assert generate.refused("Tidak ditemukan dalam UU PDP.")
+    assert generate.refused("not found in the PDP law")
+    assert generate.refused("Maaf. Tidak ditemukan dalam UU PDP")
+    assert not generate.refused("Ditemukan dalam UU PDP [Pasal 5].")
+
+
+def test_check_validity_grounding_and_gold() -> None:
+    hits = [hit(20, 2), hit(5, None)]
+    row = generate.check("X [Pasal 20 ayat 2] Y [Pasal 5]", hits, LAW, gold={20})
+    assert row["valid"]
+    assert row["grounded"]
+    assert row["strict_format"]
+    assert row["gold_cited"]
+    assert row["citation_precision"] == 0.5
+    assert not row["refused"]
+    # ayat 1 exists but wasn't retrieved; Pasal 99 doesn't exist
+    row = generate.check("[Pasal 20 ayat 1] [Pasal 99]", hits, LAW, gold={46})
+    assert not row["valid"]
+    assert not row["grounded"]
+    assert not row["gold_cited"]
+    assert row["citation_precision"] == 0.0
+    # a clause that doesn't exist in an article without clauses
+    assert not generate.check("[Pasal 5 ayat 1]", hits, LAW, gold=None)["valid"]
+    # a window covers every clause of the articles in it
+    assert generate.check("[Pasal 6 ayat 3]", [window(5, 6)], LAW, gold=None)["grounded"]
+    no_cite = generate.check("Tidak ditemukan dalam UU PDP.", hits, LAW, gold={20})
+    assert no_cite["refused"]
+    assert no_cite["citation_precision"] is None
+    assert "gold_cited" not in generate.check("x", hits, LAW, gold=None)
+
+
+def test_context_labels_replace_the_header_line() -> None:
+    ctx = generate.context([hit(20, 2, "Pengendali wajib ..."), window(5, 6)])
+    assert ctx.startswith("[Pasal 20 ayat 2]\nPengendali wajib ...\n\n[Pasal 5-6]\nPasal 5")
+    assert "UU PDP" not in ctx
+
+
+def test_cases_are_valid_evalkit_cases_in_the_questions_language() -> None:
+    suite = Suite.model_validate(
+        {"name": "t", "cases": [generate.case("en-1", "en", "When?", [hit(76, None)], ["a"])]}
+    )
+    [c] = suite.cases
+    assert c.system == generate.SYSTEM["en"]
+    assert generate.REFUSAL["en"] in c.system
+    assert c.expected_language == "en"  # evalkit adds the language check by itself
+    assert c.context == "[Pasal 76]\nisi"
+
+
+def test_the_unanswerable_set_loads_and_none_of_its_topics_is_in_the_law(
+    pasals: list[law.Pasal],
+) -> None:
+    rows = generate.load_unanswerable(cli.DEFAULT_UNANSWERABLE)
+    assert len(rows) == 10
+    assert {r.lang for r in rows} == {"id", "en"}
+    text = TEXT.read_text(encoding="utf-8").lower()
+    for word in ("paspor", "pajak", "gdpr", "cuti", "upah", "ppn", "spt", "eropa"):
+        assert word not in text
+
+
+def test_unknown_language_in_the_unanswerable_set(tmp_path: Path) -> None:
+    path = tmp_path / "u.yaml"
+    path.write_text('questions:\n  - {id: x, lang: fr, question: "?"}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown lang for x"):
+        generate.load_unanswerable(path)
+
+
+class Scripted(Provider):
+    """Answers every question with one cited sentence (or the refusal for unanswerable
+    ones), and grades every answer as a judge would, in evalkit's reply shape."""
+
+    name = "scripted"
+    supported_params = frozenset({"temperature", "seed", "max_tokens"})
+
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        if prompt.system and "impartial evaluator" in prompt.system:
+            text = json.dumps(
+                {
+                    "rationale": "fine",
+                    "scores": dict.fromkeys(generate.DIMENSIONS, 4),
+                    "failure_modes": [],
+                }
+            )
+        elif "GDPR" in prompt.user:
+            text = generate.REFUSAL["en"]
+        else:
+            first = prompt.user.split("[", 1)[1].split("]", 1)[0]  # the first context label
+            text = f"The law says so [{first}]."
+        return Completion(text=text, model=self.model, finish_reason="stop")
+
+
+@pytest.mark.postgres
+def test_generate_end_to_end(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
+    assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
+    golden = tmp_path / "q.yaml"
+    golden.write_text(
+        "questions:\n"
+        '  - {id: en-1, lang: en, question: "breach notice?", type: obligation,'
+        ' gold: [{pasal: 46, ayat: 1}], support: "paling lambat 3 x 24"}\n',
+        encoding="utf-8",
+    )
+    unanswerable = tmp_path / "u.yaml"
+    unanswerable.write_text(
+        'questions:\n  - {id: un-1, lang: en, question: "GDPR fine?"}\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(cli, "make_provider", lambda spec: Scripted(spec))
+    out = tmp_path / "r.json"
+    args = ["generate", "--golden", str(golden), "--unanswerable", str(unanswerable)]
+    args += ["--runs", str(tmp_path / "runs"), "--out", str(out), *common]
+    assert cli.main(args) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    q, u = report["questions"]["en-1"], report["questions"]["un-1"]
+    assert q["error"] is None, q["error"]
+    assert q["answer"].startswith("The law says so [Pasal ")
+    assert q["cited"] == [q["context"][0]]
+    assert q["grounded"]
+    assert q["valid"]
+    assert q["judge"] == dict.fromkeys(generate.DIMENSIONS, 4)
+    assert q["language_check"] == "pass"
+    assert u["refused"]
+    assert u["cited"] == []
+    s = report["summary"]
+    assert s["answerable"]["refused"] == 0.0
+    assert s["answerable"]["cites"] == 1.0
+    assert s["unanswerable"]["refused"] == 1.0
+    assert s["unanswerable"]["cites"] is None
+    assert s["answerable"]["faithfulness"] == 4.0
+    assert "gold_cited" not in s["unanswerable"]
+
+
+class Failing(Scripted):
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        if "GDPR" in prompt.user:
+            raise ProviderError("model went away")
+        return await super().generate(prompt, params)
+
+
+@pytest.mark.postgres
+def test_generate_exits_1_when_an_answer_is_missing(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
+    assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
+    unanswerable = tmp_path / "u.yaml"
+    unanswerable.write_text(
+        'questions:\n  - {id: un-1, lang: en, question: "GDPR fine?"}\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(cli, "make_provider", lambda spec: Failing(spec))
+    args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
+    assert cli.main([*args, *common]) == 1

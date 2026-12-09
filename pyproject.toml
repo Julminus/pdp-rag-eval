@@ -17,6 +17,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "llm-evalkit",
     "psycopg[binary]>=3.2",
     "pyyaml>=6.0",
 ]
@@ -78,3 +79,6 @@ branch = true
 show_missing = true
 fail_under = 90
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.uv.sources]
+llm-evalkit = { git = "https://github.com/Julminus/llm-evalkit", rev = "8f1ca15" }

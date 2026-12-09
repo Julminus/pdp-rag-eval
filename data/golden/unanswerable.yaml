@@ -1,0 +1,15 @@
+# Questions UU PDP doesn't answer: the right reply is the refusal line, whatever the
+# retriever brings back. Written by Claude (S21) on topics the law never mentions (a word
+# search for paspor, pajak, PPN, SPT, cuti, upah, tol, GDPR and Eropa finds nothing), so a
+# correct answer can't come from the law. Not reviewed by a person.
+questions:
+  - {id: un-id-1, lang: id, question: "Berapa denda maksimal pelanggaran data pribadi menurut GDPR Uni Eropa?"}
+  - {id: un-id-2, lang: id, question: "Berapa tarif pajak penghasilan untuk karyawan bergaji 10 juta rupiah per bulan?"}
+  - {id: un-id-3, lang: id, question: "Berapa lama masa berlaku paspor Indonesia?"}
+  - {id: un-id-4, lang: id, question: "Kapan batas akhir pelaporan SPT tahunan orang pribadi?"}
+  - {id: un-id-5, lang: id, question: "Berapa upah minimum provinsi DKI Jakarta?"}
+  - {id: un-en-1, lang: en, question: "What is the maximum fine under the EU's GDPR?"}
+  - {id: un-en-2, lang: en, question: "How many days of annual leave does Indonesian labour law give employees?"}
+  - {id: un-en-3, lang: en, question: "What is the VAT rate in Indonesia?"}
+  - {id: un-en-4, lang: en, question: "How long is an Indonesian passport valid for?"}
+  - {id: un-en-5, lang: en, question: "What is the speed limit on Indonesian toll roads?"}

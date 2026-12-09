@@ -1,0 +1,169 @@
+"""Answers that cite the law, and the checks on them that need no judge.
+
+The generator gets the top-k chunks, each under its citation label (`[Pasal 20 ayat 2]`),
+and a system prompt in the question's language: answer only from the context, cite every
+statement with those labels, and reply with one fixed line when the context doesn't answer
+the question. Generating and judging run through llm-evalkit (its suite format, runner,
+response cache and judge); the citation checks here are deterministic and run on every
+answer.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from pdp_rag_eval.law import Pasal
+from pdp_rag_eval.store import Hit
+
+REFUSAL = {"id": "Tidak ditemukan dalam UU PDP.", "en": "Not found in the PDP Law."}
+
+SYSTEM = {
+    "id": (
+        "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang "
+        "Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. "
+        "Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi "
+        "berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau "
+        "[Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> "
+        f"tidak menjawab pertanyaan, balas hanya dengan: {REFUSAL['id']}"
+    ),
+    "en": (
+        "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data "
+        "Protection (the PDP Law), using only the excerpts inside <context>, which are in "
+        "Indonesian. Answer in English, briefly and directly. Cite every statement with the "
+        "label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or "
+        "[Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't "
+        f"answer the question, reply only with: {REFUSAL['en']}"
+    ),
+}
+
+# The judge sees the system prompt too; these say what a good answer is, for both kinds of
+# question (it isn't told which questions the law can answer).
+CRITERIA = [
+    "Answers the question from the excerpts in the context, in the question's language.",
+    "Each statement carries the label of the excerpt that supports it, like [Pasal 20 ayat 2].",
+    "If the context doesn't answer the question, the whole reply is the fixed refusal line "
+    "from the system prompt; refusing when the context does answer it is a failure.",
+]
+DIMENSIONS = ["faithfulness", "helpfulness", "instruction_following"]
+
+BRACKET = re.compile(r"\[([^\[\]]*)\]")
+# "Pasal 46", "Pasal 46 ayat (1)", "Pasal 46 ayat 1 dan 2", "Pasal 46 ayat 1, 2 and 3"
+CITE = re.compile(
+    r"Pasal\s+(\d+)((?:\s+ayat\s+\(?\d+\)?)(?:\s*(?:,|dan|and)\s*\(?\d+\)?)*)?", re.IGNORECASE
+)
+STRICT = re.compile(r"Pasal \d+(?: ayat \d+)?")
+
+
+@dataclass(frozen=True)
+class Unanswerable:
+    id: str
+    lang: str
+    question: str
+
+
+def load_unanswerable(path: Path) -> list[Unanswerable]:
+    rows = yaml.safe_load(path.read_text(encoding="utf-8"))["questions"]
+    out = [Unanswerable(r["id"], r["lang"], r["question"]) for r in rows]
+    bad = [u.id for u in out if u.lang not in REFUSAL]
+    if bad:
+        raise ValueError(f"{path}: unknown lang for {', '.join(bad)}")
+    return out
+
+
+def label(hit: Hit) -> str:
+    """`Pasal 20 ayat (2)` -> `Pasal 20 ayat 2`, the form the answer must cite."""
+    return re.sub(r"ayat \((\d+)\)", r"ayat \1", hit.citation)
+
+
+def context(hits: Sequence[Hit]) -> str:
+    parts = []
+    for h in hits:
+        lines = h.text.splitlines()
+        # a clause chunk starts with a header line ("UU PDP Pasal 23 (BAB VI ...)"); the
+        # label replaces it
+        body = "\n".join(lines[1:]) if lines and lines[0].startswith("UU PDP ") else h.text
+        parts.append(f"[{label(h)}]\n{body.strip()}")
+    return "\n\n".join(parts)
+
+
+def case(
+    id_: str, lang: str, question: str, hits: Sequence[Hit], tags: list[str]
+) -> dict[str, Any]:
+    """One llm-evalkit case. Its automatic language check covers the answer's language."""
+    return {
+        "id": id_,
+        "prompt": question,
+        "language": lang,
+        "system": SYSTEM[lang],
+        "context": context(hits),
+        "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
+        "tags": tags,
+    }
+
+
+def refused(answer: str) -> bool:
+    """The answer is, or contains, a refusal line (either language's: a model may refuse in
+    the wrong one, which the language check reports separately)."""
+    norm = _words(answer)
+    return any(_words(line) in norm for line in REFUSAL.values())
+
+
+def _words(text: str) -> str:
+    return " " + " ".join(re.findall(r"\w+", text.lower())) + " "
+
+
+def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
+    """Every (pasal, ayat) cited inside square brackets, in order, without repeats; and
+    whether every bracket holds exactly one citation in the asked-for form."""
+    cited: dict[tuple[int, int | None], None] = {}
+    strict = True
+    for inside in BRACKET.findall(answer):
+        found = CITE.findall(inside)
+        if not found:
+            continue  # a bracket that isn't a citation, e.g. "[sic]"
+        strict = strict and STRICT.fullmatch(inside.strip()) is not None
+        for pasal, clauses in found:
+            for ayat in re.findall(r"\d+", clauses) or [None]:
+                cited[(int(pasal), int(ayat) if ayat else None)] = None
+    return list(cited), strict
+
+
+def check(
+    answer: str, hits: Sequence[Hit], law: Mapping[int, set[int | None]], gold: set[int] | None
+) -> dict[str, Any]:
+    """The deterministic checks on one answer.
+
+    - valid: every citation names an article (and clause) that exists in the law
+    - grounded: every citation was in the retrieved context (a window covers all the clauses
+      of the articles in it; a clause chunk only its own clause)
+    - gold_cited / citation_precision (answerable questions): some cited article is a gold
+      article / the share of cited articles that are
+    """
+    cited, strict = citations(answer)
+    articles = list(dict.fromkeys(p for p, _ in cited))
+    row: dict[str, Any] = {
+        "refused": refused(answer),
+        "cited": [f"Pasal {p}" + (f" ayat {a}" if a is not None else "") for p, a in cited],
+        "strict_format": strict,
+        "valid": all(p in law and (a is None or a in law[p]) for p, a in cited),
+        "grounded": all(
+            any(p in h.pasals and (a is None or h.ayat is None or h.ayat == a) for h in hits)
+            for p, a in cited
+        ),
+    }
+    if gold is not None:
+        row["gold_cited"] = bool(set(articles) & gold)
+        row["citation_precision"] = (
+            sum(p in gold for p in articles) / len(articles) if articles else None
+        )
+    return row
+
+
+def clause_index(pasals: Sequence[Pasal]) -> dict[int, set[int | None]]:
+    return {p.number: {a.number for a in p.ayat} for p in pasals}
