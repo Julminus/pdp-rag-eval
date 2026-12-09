@@ -3,8 +3,10 @@
 # Written by Claude (an AI model, Anthropic) on 2026-12-10 from data/uu-27-2022.txt with the
 # six corrections in src/pdp_rag_eval/corrections.json applied. No native speaker or lawyer
 # has reviewed it yet: treat gold labels as a first draft until someone has. A fresh Claude
-# reviewer then read all 60 against the law and added second gold articles to en-03, en-14,
-# en-16, id-07 and id-23, and relabelled id-06 and id-15 easy (they reuse the law's words).
+# reviewer then read all 60 against the law and added gold articles to en-03, en-16, id-07
+# and id-23, and relabelled id-06 and id-15 easy (they reuse the law's words). (It also
+# added Pasal 74, the two-year transition, to en-14; a second reviewer pointed out that the
+# question asks when the law comes into force, which is Pasal 76 alone, so it was removed.)
 #
 # Fields:
 #   id          id-01..id-30 (Indonesian), en-01..en-30 (English).
@@ -369,7 +371,7 @@ questions:
     question: "When does the personal data protection law come into force?"
     type: factual
     difficulty: easy
-    gold: [{pasal: 76, ayat: null}, {pasal: 74, ayat: null}]
+    gold: [{pasal: 76, ayat: null}]
     support: "Undang-Undang ini mulai berlaku pada tanggal diundangkan."
 
   - id: en-15

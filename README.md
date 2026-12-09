@@ -43,43 +43,44 @@ Four questions are an anecdote; the golden set below is the measurement.
 
 Three chunkings × three retrievers, each asked all 60 golden questions
 ([`data/golden/questions.yaml`](data/golden/questions.yaml): 30 Indonesian, 30 English,
-56 different articles; every gold clause and quote is checked against the law when the
+57 different articles; every gold clause and quote is checked against the law when the
 file loads). From [`docs/results/retrieval-s20.json`](docs/results/retrieval-s20.json),
 with bge-m3 for dense retrieval:
 
 | Chunks / retriever | hit@1 | hit@3 | hit@3 by chance | recall@5 | MRR | nDCG@10 | words in the top 5 |
 |---|---|---|---|---|---|---|---|
-| **clause / dense** | **0.78** | 0.85 | 0.06 | 0.85 | **0.83** | 0.82 | **343** |
+| **clause / dense** | **0.77** | 0.83 | 0.06 | 0.84 | **0.82** | 0.81 | **343** |
 | clause / BM25 | 0.25 | 0.32 | 0.06 | 0.32 | 0.29 | 0.31 | 282¹ |
 | clause / hybrid | 0.45 | 0.65 | 0.06 | 0.67 | 0.56 | 0.58 | 380 |
 | 256 words / dense | 0.72 | **0.87** | 0.23 | 0.91 | 0.81 | **0.83** | 1,223 |
 | 256 words / BM25 | 0.32 | 0.47 | 0.23 | 0.49 | 0.42 | 0.47 | 1,216 |
-| 256 words / hybrid | 0.52 | 0.73 | 0.23 | 0.80 | 0.66 | 0.73 | 1,266 |
+| 256 words / hybrid | 0.52 | 0.73 | 0.23 | 0.80 | 0.66 | 0.72 | 1,266 |
 | 512 words / dense | 0.57 | 0.80 | 0.37 | 0.90 | 0.71 | 0.77 | 2,542 |
 | 512 words / BM25 | 0.35 | 0.57 | 0.37 | 0.65 | 0.51 | 0.61 | 2,432 |
-| 512 words / hybrid | 0.53 | **0.87** | 0.37 | **0.94** | 0.70 | 0.77 | 2,549 |
+| 512 words / hybrid | 0.53 | **0.87** | 0.37 | **0.94** | 0.70 | 0.76 | 2,549 |
 
-A chunk counts as relevant if it contains a gold article; nDCG gives each gold article
-credit once, at the first rank that covers it. "By chance" is what a random ranking of the
-same chunks scores: there are only 11 windows of 512 words, so any three of them hold a
-quarter of the law. For clause chunks, the exact gold clause is in the top 3 for 0.83 of
-the questions. ¹ BM25 returns fewer than 5 chunks for 3 questions (no word in common).
+A chunk counts as relevant if it contains a gold article. nDCG gives each gold article
+credit once, at the first rank that covers it, against the best ranking the chunks allow.
+"By chance" is what a random ranking of the same chunks scores: there are only 11 windows
+of 512 words, so any three of them hold a quarter of the law. For clause chunks, the exact
+gold clause is in the top 3 for 0.82 of the questions. ¹ BM25 returns fewer than 5 chunks
+for 3 questions (no word in common).
 
 What the table says, and what it doesn't:
 
 - **Dense retrieval over clauses is the efficient choice so far:** the first result is right
-  for 78% of the questions, with a seventh of the context of 512-word windows, from a chance
+  for 77% of the questions, with a seventh of the context of 512-word windows, from a chance
   floor of 6%. 256-word windows score about the same (0.87 at hit@3) at 3.6 times the context.
 - **BM25 can't cross languages.** On the 30 English questions it finds a gold article in
-  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 and 0.87).
+  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 on each).
 - **Hybrid isn't free.** Fusing BM25 with equal weight (reciprocal rank fusion) drags clause
-  retrieval from 0.85 to 0.65 (English: 0.87 to 0.57), because BM25's English rankings are
+  retrieval from 0.83 to 0.65 (English: 0.83 to 0.57), because BM25's English rankings are
   noise. With 512-word windows it helps (0.80 to 0.87), from a chance floor of 0.37 and at
   7.4 times the context of clauses.
 - **The top setups are not distinguishable on 60 questions.** Clause/dense and
-  512-word/hybrid each find a gold article in the top 3 where the other doesn't on 5 and 6
-  questions; a paired (McNemar) test puts that far from significant. What does differ is the
-  context each needs; the next sessions measure what that context does to the answers.
+  512-word/hybrid each find a gold article in the top 3 where the other doesn't on 4 and 6
+  questions; an exact paired (McNemar) test gives p = 0.75. What does differ is the context
+  each needs; the next sessions measure what that context does to the answers.
 - Run it yourself: `uv run pdp-rag evaluate --out results.json` (about 10 s once the
   index exists). The JSON has every question's top 5, the chance baselines, and scores by
   language, question type and difficulty.
@@ -197,8 +198,8 @@ one correction that adds a word (Pasal 4) was then checked by eye on the scanned
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
-checked against the law by code, and a second subagent read all 60 and added five missing
-gold articles; whether each gold is the *right* answer is a legal reading no person has
+checked against the law by code, and two more subagents read all 60 and corrected five
+gold labels; whether each gold is the *right* answer is a legal reading no person has
 checked).
 
 ## What's next

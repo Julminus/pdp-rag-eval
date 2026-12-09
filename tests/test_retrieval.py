@@ -117,9 +117,18 @@ def test_the_golden_set_is_valid(pasals: list[law.Pasal]) -> None:
         assert not any(f"pasal {a}" in q.question.lower() for a in q.articles), q.id
 
 
-def test_ndcg_never_exceeds_one_for_a_window_with_two_gold_articles() -> None:
-    s = evaluate.score(q([(5, None), (6, None)]), [hit(5, 6), hit(9)])
-    assert s["ndcg@10"] == 1.0
+def test_ndcg_against_the_best_ranking_the_chunks_allow() -> None:
+    question = q([(5, None), (6, None)])
+    pool = [chunk(0, "x", (5, 6)), chunk(1, "y", (9,)), chunk(2, "z", (5,))]
+    # A window holding both gold articles at rank 1 is the best possible: 1.0, not more.
+    assert evaluate.score(question, [hit(5, 6), hit(9)], pool=pool)["ndcg@10"] == 1.0
+    # The same window at rank 2: 2 / log2(3) against an ideal of 2 / log2(2).
+    late = evaluate.score(question, [hit(9), hit(5, 6)], pool=pool)["ndcg@10"]
+    assert late == pytest.approx((2 / math.log2(3)) / 2)
+    # Without a pool the ideal is one article per rank, as for clause chunks.
+    assert evaluate.score(question, [hit(9), hit(5), hit(6)])["ndcg@10"] == pytest.approx(
+        (1 / math.log2(3) + 1 / math.log2(4)) / (1 + 1 / math.log2(3))
+    )
 
 
 def test_chance_hit_by_hand() -> None:
@@ -130,6 +139,9 @@ def test_chance_hit_by_hand() -> None:
         1 - math.comb(9, 3) / math.comb(10, 3)
     )
     assert evaluate.chance_hit(question, chunks, 20) == 1.0
+    windows = [chunk(0, "x", (1, 2, 3)), chunk(1, "y", (4, 5)), chunk(2, "z", (6,))]
+    assert evaluate.chance_hit(question, windows, 1) == pytest.approx(1 / 3)
+    assert evaluate.chance_hit(q([(99, None)]), windows, 3) == 0.0  # no relevant chunk
 
 
 def test_the_loader_rejects_unknown_labels(tmp_path: Path, pasals: list[law.Pasal]) -> None:

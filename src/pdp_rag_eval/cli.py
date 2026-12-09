@@ -117,14 +117,14 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     questions = evaluate.load_questions(args.golden, pasals)
     embedder = embed.make(args.embedder, args.cache)
     results: dict[str, object] = {}
-    for strategy in args.strategies:
-        chunks = chunking.chunk(pasals, strategy)
+    by_strategy = {strategy: chunking.chunk(pasals, strategy) for strategy in args.strategies}
+    for strategy, chunks in by_strategy.items():
         r = retrieval.Retriever(strategy, chunks, embedder, args.database_url)
         for name in args.retrievers:
             rows, per_question = [], {}
             for q in questions:
                 hits = r.search(q.question, name, 10)
-                row = evaluate.score(q, hits, clauses=strategy == "structural")
+                row = evaluate.score(q, hits, clauses=strategy == "structural", pool=chunks)
                 rows.append((q, row))
                 per_question[q.id] = {"top5": [h.citation for h in hits[:5]], **row}
             groups: dict[str, list[dict[str, float]]] = {}
@@ -139,7 +139,7 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     chance = {
         strategy: {
             f"hit@{k}": round(
-                sum(evaluate.chance_hit(q, chunking.chunk(pasals, strategy), k) for q in questions)
+                sum(evaluate.chance_hit(q, by_strategy[strategy], k) for q in questions)
                 / len(questions),
                 4,
             )

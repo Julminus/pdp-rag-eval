@@ -9,9 +9,10 @@ many words of context the top 5 chunks cost. For clause chunks the clause-level 
 - hit@k: some gold article is in the top k
 - recall@k: the share of the question's gold articles covered by the top k
 - MRR: 1 / the rank of the first relevant chunk (0 if none in the top 10)
-- nDCG@10: each gold article earns credit once, at the first rank that covers it, against
-  one new gold article per rank (so a clause retriever isn't asked to also return every
-  other clause of a gold article, and a window holding two gold articles can't exceed 1)
+- nDCG@10: each gold article earns credit once, at the first rank that covers it (the
+  "novelty" form of nDCG), against the best ranking the chunks allow: a clause retriever
+  isn't asked to also return every other clause of a gold article, and a window holding
+  two gold articles is measured against windows, not against one article per rank
 - hit@k by chance: what a random ranking of the same chunks would score, the floor that
   big windows start from (a top 3 of 11 windows is a quarter of the law)
 """
@@ -111,9 +112,12 @@ def relevant(hit: Hit, q: Question) -> bool:
     return bool(set(hit.pasals) & q.articles)
 
 
-def score(q: Question, hits: Sequence[Hit], clauses: bool = False) -> dict[str, float]:
+def score(
+    q: Question, hits: Sequence[Hit], clauses: bool = False, pool: Sequence[Chunk] = ()
+) -> dict[str, float]:
     """The metrics for one question. `clauses`: the hits are clause chunks, so the
-    clause-level hit rate means something (a window is never one clause)."""
+    clause-level hit rate means something (a window is never one clause). `pool`: all the
+    chunks they came from, for nDCG's ideal ranking (without it: one article per rank)."""
     rel = [relevant(h, q) for h in hits[:10]]
     out: dict[str, float] = {}
     for k in KS:
@@ -129,13 +133,29 @@ def score(q: Question, hits: Sequence[Hit], clauses: bool = False) -> dict[str, 
         new = (set(h.pasals) & q.articles) - seen
         seen |= new
         dcg += len(new) / math.log2(i + 2)
-    ideal = sum(1 / math.log2(i + 2) for i in range(min(len(q.articles), 10)))
-    out["ndcg@10"] = min(dcg / ideal, 1.0)
+    ideal = _ideal_dcg(q.articles, pool)
+    out["ndcg@10"] = dcg / ideal if ideal else 0.0
     out["context_words@5"] = float(sum(len(h.text.split()) for h in hits[:5]))
     if clauses:
         gold = {(g.pasal, g.ayat) for g in q.gold}
         out["clause_hit@3"] = float(any((h.pasals[0], h.ayat) in gold for h in hits[:3]))
     return out
+
+
+def _ideal_dcg(gold: set[int], pool: Sequence[Chunk]) -> float:
+    """The DCG of the best top 10: at each rank, the chunk that covers the most gold articles
+    not covered yet (greedy, which is optimal here: gains only shrink with rank)."""
+    if not pool:
+        return sum(1 / math.log2(i + 2) for i in range(min(len(gold), 10)))
+    left, dcg = set(gold), 0.0
+    for i in range(10):
+        best = max((len(set(c.pasals) & left) for c in pool), default=0)
+        if best == 0:
+            break
+        dcg += best / math.log2(i + 2)
+        chosen = next(c for c in pool if len(set(c.pasals) & left) == best)
+        left -= set(chosen.pasals)
+    return dcg
 
 
 def chance_hit(q: Question, chunks: Sequence[Chunk], k: int) -> float:
