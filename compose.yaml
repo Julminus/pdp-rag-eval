@@ -4,8 +4,9 @@
 #   docker compose up -d --wait postgres     # the database alone (make db)
 #   docker compose --profile app up -d --build   # + the API on :8000 and the UI on :8501
 #
-# The API reaches Ollama on the host (bge-m3 and qwen2.5:7b pulled there). The index must be
-# built once from the host: `uv run pdp-rag ingest`.
+# The API reaches Ollama on the host (bge-m3 and qwen2.5:7b pulled there; on Linux, Ollama
+# must listen beyond localhost: OLLAMA_HOST=0.0.0.0). The index must be built once from the
+# host: `uv run pdp-rag ingest`. GET /traces has no authentication: keep it on 127.0.0.1.
 services:
   postgres:
     image: pgvector/pgvector:0.8.1-pg17
@@ -48,7 +49,8 @@ services:
       retries: 20
 
   ui:
-    image: pdp-rag-eval:local  # the api's image
+    build: .  # the same image as the api (the build is cached), so compose never pulls it
+    image: pdp-rag-eval:local
     profiles: [app]
     depends_on:
       api:

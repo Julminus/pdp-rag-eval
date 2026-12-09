@@ -7,7 +7,9 @@ import asyncio
 import contextlib
 import json
 import os
+import shutil
 import sys
+import tempfile
 import time
 import urllib.request
 from collections.abc import Sequence
@@ -19,7 +21,12 @@ from evalkit.cache import ResponseCache
 from evalkit.checks.base import Status
 from evalkit.judge.core import Judge, JudgeRecord, judge_suite
 from evalkit.providers import make_provider
-from evalkit.providers.base import GenerationParams, ProviderConfigError, ProviderError
+from evalkit.providers.base import (
+    GenerationParams,
+    Provider,
+    ProviderConfigError,
+    ProviderError,
+)
 from evalkit.runner import RunRecord, run_suite
 from evalkit.schema import Suite
 
@@ -274,8 +281,11 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
 
 
 def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
-    """The gate's measures on its subset (from the recordings in --dir), and the floors they
-    fall below. With --record, the recordings are made first with the real models."""
+    """The gate's measures on its subset (from the recordings in --dir), and what failed:
+    a floor, a difference from the recorded values, or a call that wasn't recorded (the
+    replay never calls a model). With --record, everything is recorded afresh with the real
+    models first: bge-m3 for every vector, and a new reply cache that replaces the old one
+    only if every answer and grade came back."""
     pasals = law.load(args.text)
     chunks = chunking.chunk(pasals, "structural")
     questions = gate.subset(evaluate.load_questions(args.golden, pasals))
@@ -283,7 +293,8 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
     recording = args.dir / gate.EMBEDDINGS.name
     if args.record:
         texts = [c.text for c in chunks] + [q.question for q in [*questions, *unanswerable]]
-        gate.record_embeddings(texts, embed.make(embed.DEFAULT_MODEL, DEFAULT_CACHE), recording)
+        gate.record_embeddings(texts, embed.make(embed.DEFAULT_MODEL), recording)  # uncached
+    staging = Path(tempfile.mkdtemp(prefix="pdp-gate-")) if args.record else None
     embedder = gate.ReplayEmbedder(recording)
     store.init(args.database_url)
     store.write(chunks, embedder.embed([c.text for c in chunks]), embedder.name, args.database_url)
@@ -293,7 +304,9 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
     )
     settings = argparse.Namespace(
         text=args.text,
-        cache=args.dir,  # replies replay from <dir>/evalkit
+        cache=staging or args.dir,  # replies replay from <dir>/evalkit
+        replay=staging is None,  # a reply that isn't recorded fails; no model is called
+        base_url=gate.OLLAMA,  # the reply cache's keys include the host: always the same one
         runs=None,
         strategy="structural",
         retriever="dense",
@@ -330,6 +343,19 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
             f"no recorded answer or grade for {', '.join(missing)} (a prompt changed? "
             "re-record with `pdp-rag gate --record`)"
         )
+    recorded_path = args.dir / gate.RECORDED.name
+    if staging is not None:
+        if not missing:  # a complete recording replaces the old one
+            shutil.rmtree(args.dir / "evalkit", ignore_errors=True)
+            shutil.move(staging / "evalkit", args.dir / "evalkit")
+            body = json.dumps(measures, indent=2) + "\n"
+            recorded_path.write_text(body, encoding="utf-8", newline="\n")
+        shutil.rmtree(staging, ignore_errors=True)
+    elif recorded_path.exists():
+        recorded = json.loads(recorded_path.read_text(encoding="utf-8"))
+        failed += gate.changed(measures, recorded)
+    else:
+        failed.append(f"no recorded values in {recorded_path}")
     return measures, failed
 
 
@@ -459,9 +485,21 @@ def _retrieve(
     return rerank.rerank(reranker, query, r.search(query, name, max(k, rerank.CANDIDATES)), k)
 
 
+def _provider(spec: str, args: argparse.Namespace) -> Provider:
+    base_url = getattr(args, "base_url", None)
+    provider = make_provider(spec, base_url=base_url) if base_url else make_provider(spec)
+    if getattr(args, "replay", False):
+        provider.generate = _not_recorded  # type: ignore[method-assign]
+    return provider
+
+
+async def _not_recorded(prompt: Any, params: Any) -> Any:
+    raise ProviderError("not recorded (replay only)", retryable=False)
+
+
 async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[Any, Any]:
     cache = ResponseCache(args.cache / "evalkit")
-    async with make_provider(args.model) as model:
+    async with _provider(args.model, args) as model:
         params = GenerationParams(temperature=0.0, seed=0, max_tokens=512)
         run = await run_suite(
             suite, model, params=params, concurrency=1, cache=cache, out_dir=args.runs
@@ -469,7 +507,7 @@ async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[A
     replies = {rec.id: rec.response for rec in run.records if rec.response is not None}
     if run.n_generated and args.model != args.judge:
         _unload(args.model)  # one model in memory at a time: the judge is the bigger one
-    async with make_provider(args.judge) as provider:
+    async with _provider(args.judge, args) as provider:
         params = GenerationParams(temperature=0.0, seed=0)
         judge = Judge(provider, params=params, concurrency=1, cache=cache)
         judged = await judge_suite(suite, replies, judge, out_dir=args.runs)

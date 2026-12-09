@@ -78,3 +78,16 @@ def test_a_question_in_the_link_is_asked_on_load(monkeypatch: pytest.MonkeyPatch
     at.query_params["q"] = "Berapa lama?"
     at.run()
     assert sent == [{"question": "Berapa lama?"}]
+    at.radio[0].set_value("id").run()  # another interaction: the link's question isn't re-asked
+    assert len(sent) == 1
+
+
+def test_a_plain_text_error_page_is_shown_not_crashed_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    def post(url: str, json: dict[str, Any], timeout: float) -> httpx.Response:
+        return httpx.Response(500, text="Internal Server Error")
+
+    monkeypatch.setattr(httpx, "post", post)
+    at = AppTest.from_file(str(PAGE)).run()
+    at.chat_input[0].set_value("anything").run()
+    assert not at.exception
+    assert at.error[0].value == "The API answered 500: Internal Server Error"

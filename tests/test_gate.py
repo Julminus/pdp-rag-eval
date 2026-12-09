@@ -69,7 +69,7 @@ class Offline(OllamaProvider):
 def test_the_gate_passes_from_the_recordings_without_ollama(
     empty_db: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
     assert cli.main(["gate", "--database-url", empty_db]) == 0
 
 
@@ -77,7 +77,7 @@ def test_the_gate_passes_from_the_recordings_without_ollama(
 def test_the_gate_fails_when_a_prompt_changes(
     empty_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
     monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
     assert cli.main(["gate", "--database-url", empty_db]) == 1
     err = capsys.readouterr().err
@@ -92,7 +92,7 @@ def test_the_gate_fails_below_a_floor(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
     recordings = tmp_path / "gate"
     shutil.copytree(gate.GATE, recordings)
     floors = json.loads((recordings / "floors.json").read_text(encoding="utf-8"))
@@ -101,3 +101,60 @@ def test_the_gate_fails_below_a_floor(
     )
     assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 1
     assert "recall@5 0.85 < 0.99" in capsys.readouterr().err
+
+
+class Live(OllamaProvider):
+    """A model that would answer anything: the replay must not ask it."""
+
+    calls = 0
+
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        Live.calls += 1
+        return Completion(text="[Pasal 1] x", model=self.model, finish_reason="stop")
+
+
+@pytest.mark.postgres
+def test_the_replay_never_calls_a_model_even_when_one_is_running(
+    empty_db: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    recordings = tmp_path / "gate"
+    shutil.copytree(gate.GATE, recordings)
+    before = sorted(p.name for p in recordings.rglob("*"))
+    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Live(spec.split(":", 1)[1]))
+    monkeypatch.setattr(cli, "_unload", lambda spec: None)
+    monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
+    Live.calls = 0
+    assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 1
+    assert Live.calls == 0
+    assert sorted(p.name for p in recordings.rglob("*")) == before  # nothing written
+    assert "re-record" in capsys.readouterr().err
+
+
+@pytest.mark.postgres
+def test_any_change_from_the_recorded_values_fails(
+    empty_db: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
+    recordings = tmp_path / "gate"
+    shutil.copytree(gate.GATE, recordings)
+    recorded = json.loads((recordings / "recorded.json").read_text(encoding="utf-8"))
+    (recordings / "recorded.json").write_text(
+        json.dumps({**recorded, "hit@3": 0.7}), encoding="utf-8"
+    )
+    assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 1
+    assert "hit@3 is 0.8, recorded 0.7 (if intended, re-record)" in capsys.readouterr().err
+    (recordings / "recorded.json").unlink()
+    assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 1
+    assert "no recorded values" in capsys.readouterr().err
+
+
+def test_changed_lists_moves_in_both_directions() -> None:
+    assert gate.changed({"a": 0.9, "b": 0.5}, {"a": 0.8, "b": 0.5}) == [
+        "a is 0.9, recorded 0.8 (if intended, re-record)"
+    ]

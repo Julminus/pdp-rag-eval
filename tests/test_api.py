@@ -72,9 +72,9 @@ def test_a_failed_generation_is_a_502_and_still_traced(client: TestClient) -> No
         assert r.status_code == 502
         assert "down" not in r.json()["detail"]  # the detail stays in the trace
         [trace] = client.get("/traces", params={"limit": 1}).json()
-        assert trace["error"] == "down"
+        assert trace["error"] == "ProviderError"  # the kind only: messages can name hosts
         assert trace["answer"] is None
-        assert f"trace {trace['id']}" in r.json()["detail"]
+        assert r.json()["detail"] == f"the generator failed (ProviderError; trace {trace['id']})"
 
 
 @pytest.mark.postgres
@@ -95,3 +95,15 @@ def test_health_is_503_without_an_index(empty_db: str, tmp_path: Path) -> None:
         r = client.get("/health")
         assert r.status_code == 503
         assert "run pdp-rag ingest" in r.json()["detail"]
+
+
+@pytest.mark.postgres
+def test_a_retrieval_failure_is_a_503_and_traced(empty_db: str, tmp_path: Path) -> None:
+    settings = api.Settings(database_url=empty_db, embedder="fake-hash", cache=tmp_path, text=TEXT)
+    with TestClient(api.create_app(settings, lambda spec: Fixed(spec))) as client:
+        r = client.post("/ask", json={"question": "anything at all"})  # no index: no chunks
+        assert r.status_code == 503
+        [trace] = client.get("/traces", params={"limit": 1}).json()
+        assert r.json()["detail"] == f"retrieval failed (LookupError; trace {trace['id']})"
+        assert trace["error"] == "LookupError"
+        assert trace["retrieved"] == []

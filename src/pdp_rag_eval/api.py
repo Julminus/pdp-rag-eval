@@ -13,6 +13,7 @@ PDP_EMBEDDER, PDP_CACHE, OLLAMA_URL (embeddings) and OLLAMA_HOST (the generator)
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import time
 from collections.abc import AsyncIterator, Callable
@@ -25,7 +26,12 @@ import psycopg
 from evalkit.langdetect import detect_language
 from evalkit.prompts import build_prompt
 from evalkit.providers import make_provider
-from evalkit.providers.base import GenerationParams, Provider, ProviderError
+from evalkit.providers.base import (
+    GenerationParams,
+    Provider,
+    ProviderConfigError,
+    ProviderError,
+)
 from evalkit.schema import EvalCase
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -33,6 +39,7 @@ from pydantic import BaseModel, Field
 from pdp_rag_eval import chunking, embed, generate, law, retrieval, store
 
 PARAMS = GenerationParams(temperature=0.0, seed=0, max_tokens=512)
+log = logging.getLogger("pdp_rag_eval.api")
 
 
 @dataclass
@@ -85,9 +92,22 @@ def create_app(
     retriever = retrieval.Retriever(
         settings.strategy,
         chunking.chunk(pasals, settings.strategy),
-        embed.make(settings.embedder, settings.cache),
+        embed.make(settings.embedder),  # no disk cache: every user question would grow it
         settings.database_url,
     )
+
+    async def fail(trace: dict[str, Any], status: int, what: str, exc: Exception) -> None:
+        """Trace a failed request (the error's kind only: the full message, which can name
+        hosts, goes to the server log), then answer with the kind and the trace id."""
+        log.error("%s: %s", what, exc)
+        trace["error"] = type(exc).__name__
+        trace["total_ms"] = round(1000 * (time.perf_counter() - trace.pop("_started")), 1)
+        try:
+            trace_id = await asyncio.to_thread(store.trace, trace, settings.database_url)
+        except psycopg.Error:
+            log.exception("the trace of a failed request couldn't be written")
+            raise HTTPException(status, f"{what} ({type(exc).__name__})") from exc
+        raise HTTPException(status, f"{what} ({type(exc).__name__}; trace {trace_id})") from exc
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -108,14 +128,16 @@ def create_app(
             "model": settings.model,
             "retrieved": [],
             "citations": [],
+            "_started": started,
         }
         try:
             hits = await asyncio.to_thread(
                 retriever.search, body.question, settings.retriever, settings.k
             )
-        except (OSError, ValueError, psycopg.Error) as exc:
-            # the detail stays server-side: a client gets the kind of failure, not hosts or users
-            raise HTTPException(503, f"retrieval failed ({type(exc).__name__})") from exc
+            if not hits:
+                raise LookupError("no chunks indexed")
+        except (OSError, ValueError, LookupError, psycopg.Error) as exc:
+            await fail(trace, 503, "retrieval failed", exc)
         retrieved_at = time.perf_counter()
         trace["retrieved"] = [{"citation": h.citation, "score": round(h.score, 4)} for h in hits]
         trace["retrieval_ms"] = round(1000 * (retrieved_at - started), 1)
@@ -123,12 +145,10 @@ def create_app(
         try:
             async with provider_factory(settings.model) as provider:
                 done = await provider.generate(build_prompt(case), PARAMS)
-        except ProviderError as exc:
-            trace["error"] = str(exc)
-            trace["total_ms"] = round(1000 * (time.perf_counter() - started), 1)
-            trace_id = await asyncio.to_thread(store.trace, trace, settings.database_url)
-            raise HTTPException(502, f"the generator failed (trace {trace_id})") from exc
+        except (ProviderError, ProviderConfigError) as exc:
+            await fail(trace, 502, "the generator failed", exc)
         finished = time.perf_counter()
+        del trace["_started"]
         cited, _ = generate.citations(done.text)
         citations = [
             Citation(

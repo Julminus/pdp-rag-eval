@@ -8,10 +8,13 @@ What is recorded (by `pdp-rag gate --record`, with the real models):
 - the generator's and the judge's replies (`gate/evalkit/`, llm-evalkit's reply cache,
   keyed by model, settings and the exact prompt).
 
-Replaying them needs no GPU and no Ollama, so CI runs the gate on every push. A change that
-alters a chunk, a question or a prompt asks for something that wasn't recorded and fails
-with "re-record"; a change that alters retrieval order, the checks or the scoring shows up
-as a measure falling below its floor (`gate/floors.json`).
+Replaying them needs no GPU and no Ollama, so CI runs the gate on every push; the replay
+never calls a model, even where Ollama is running. A change that alters a chunk, a question,
+the retrieved context or a prompt asks for something that wasn't recorded and fails with
+"re-record"; a change in the checks or the scoring changes a measure, and any change from
+`gate/recorded.json` fails (the replay is deterministic, so equal is the only pass). The
+floors (`gate/floors.json`) judge a re-recording: a new model, prompt or setup may move the
+measures, but not below them.
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ from pdp_rag_eval.embed import Embedder, cache_key
 GATE = Path("gate")
 EMBEDDINGS = GATE / "embeddings-bge-m3.jsonl.gz"
 FLOORS = GATE / "floors.json"
+RECORDED = GATE / "recorded.json"
+OLLAMA = "http://127.0.0.1:11434"  # part of every recorded reply's cache key
 EVERY = 3  # every third golden question: 20 of 60, 10 Indonesian and 10 English
 
 
@@ -72,6 +77,15 @@ def record_embeddings(texts: Sequence[str], source: Embedder, path: Path = EMBED
             row = {"key": cache_key(source.name, text), "vector": [round(x, 4) for x in vector]}
             gz.write((json.dumps(row) + "\n").encode("utf-8"))
     return len(unique)
+
+
+def changed(measures: dict[str, Any], recorded: dict[str, Any]) -> list[str]:
+    """Every measure that differs from the recording, up or down."""
+    return [
+        f"{name} is {measures.get(name)}, recorded {value} (if intended, re-record)"
+        for name, value in recorded.items()
+        if measures.get(name) != value
+    ]
 
 
 def check(measures: dict[str, Any], floors: dict[str, float]) -> list[str]:

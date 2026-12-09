@@ -131,8 +131,10 @@ law, was it retrieved), the clauses with their similarity, latency and tokens. T
 language is detected from the question when not given. Every request, failed ones
 included, is a row in Postgres (`traces`: question, retrieved ids and scores, answer,
 citations, latency per stage, tokens, error), readable at `GET /traces`; `GET /health` is
-503 until the index exists. Errors return the kind of failure and the trace id, never
-hosts or users. Measured by hand on one RTX 5080 with the models warm: 13 to 67 ms to
+503 until the index exists. Errors return the kind of failure and the trace id; the full
+message, which can name hosts, goes only to the server log, and the trace keeps the kind.
+`GET /traces` has no authentication and shows every question asked, so it stays on
+127.0.0.1 (as compose publishes it). Measured by hand on one RTX 5080 with the models warm: 13 to 67 ms to
 retrieve and 0.25 to 0.4 s to answer; the first request after a model load took 3.8 to 5.2 s.
 
 The chat page shows the answer with each citation marked ✅ (in the law and retrieved),
@@ -146,14 +148,21 @@ third golden question (20: 10 Indonesian, 10 English) and the 10 unanswerable on
 the default setup, scored like the full evaluation. It needs no GPU and no Ollama because it
 replays recorded model calls from [`gate/`](gate/): bge-m3's vectors for every clause and
 question (378 KB, rounded to 4 decimals) and the generator's and judge's replies
-(llm-evalkit's reply cache, keyed by the exact prompt). The gate fails when:
+(llm-evalkit's reply cache, keyed by the exact prompt). The replay never calls a model,
+even on a machine where Ollama is running. The gate fails when:
 
-- a measure drops below its floor in [`gate/floors.json`](gate/floors.json): each is the
-  recorded value less one question (0.05), or one unanswerable question (0.1), or 0.2 on the
-  judge's 1-to-5 scale;
+- a measure differs from [`gate/recorded.json`](gate/recorded.json), up or down: the
+  replay is deterministic, so a change in the parser, the checks or the scoring shows as a
+  changed number, never as noise;
 - or a change makes a prompt that wasn't recorded (a new chunking, a reworded system
-  prompt, a different retrieval): it then names the questions and asks for
-  `pdp-rag gate --record`, which re-records with the real models (about a minute).
+  prompt, a different retrieved context): it names the questions and asks for a re-record.
+
+`pdp-rag gate --record` records everything afresh with the real models, about a minute:
+bge-m3 for every vector, and a new reply cache that replaces the old one only if every
+answer and grade came back. A re-recording (a new model, prompt or setup) may move the
+measures, but not below the floors in [`gate/floors.json`](gate/floors.json): each is the
+first recorded value less one question (0.05), one unanswerable question (0.1), or 0.2 on
+the judge's 1-to-5 scale.
 
 | Measure (gate subset) | Recorded | Floor |
 |---|---|---|
@@ -164,10 +173,11 @@ question (378 KB, rounded to 4 decimals) and the generator's and judge's replies
 | Answers in the question's language | 1.00 | 0.95 |
 | Unanswerable questions refused | 1.00 | 0.90 |
 
-A replay catches what code changes: the parser, the checks, the scoring, the retrieval
-order. It can't catch a model that got worse; that needs a re-record, which is also how a
-deliberate prompt change gets its new baseline (the floors are then set again by the same
-rule, in the same commit, so a reviewer sees both).
+A replay catches what code changes: the parser, the checks, the scoring, the retrieval.
+It can't catch a model that got worse; that needs a re-record, which is also how a
+deliberate change gets its new baseline, in a commit a reviewer sees. The gate's database
+is the tests' scratch one (`pdp_test`), which it overwrites; don't run it at the same time
+as the tests.
 
 ## Results
 
@@ -181,7 +191,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 86 (18 against a real pgvector; 4 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 91 (21 against a real pgvector; 6 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 

@@ -33,8 +33,8 @@ def main() -> None:
         "articles. Not legal advice: check every citation against the law."
     )
     lang = st.radio("Answer in", ["auto", "id", "en"], horizontal=True)
-    # ?q=... asks on load, so a question can be shared as a link
-    question = st.chat_input("Ask in Indonesian or English") or st.query_params.get("q")
+    # ?q=... asks once on load (popped, so a later rerun doesn't ask it again)
+    question = st.chat_input("Ask in Indonesian or English") or st.query_params.pop("q", None)
     if not question:
         return
     st.chat_message("user").write(question)
@@ -47,7 +47,11 @@ def main() -> None:
         st.error(f"The API at {API} didn't answer ({type(exc).__name__}).")
         return
     if r.status_code != 200:
-        st.error(f"The API answered {r.status_code}: {r.json().get('detail', '')}")
+        try:
+            detail = r.json().get("detail", "")
+        except ValueError:  # a plain-text error page
+            detail = r.text[:200]
+        st.error(f"The API answered {r.status_code}: {detail}")
         return
     body = r.json()
     with st.chat_message("assistant"):

@@ -1,0 +1,8 @@
+{
+  "hit@3": 0.8,
+  "recall@5": 0.85,
+  "valid_gold_citation": 0.75,
+  "faithfulness": 4.58,
+  "language_ok": 1.0,
+  "unanswerable_refused": 1.0
+}
