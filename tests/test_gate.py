@@ -69,7 +69,9 @@ class Offline(OllamaProvider):
 def test_the_gate_passes_from_the_recordings_without_ollama(
     empty_db: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
+    )
     assert cli.main(["gate", "--database-url", empty_db]) == 0
 
 
@@ -77,7 +79,9 @@ def test_the_gate_passes_from_the_recordings_without_ollama(
 def test_the_gate_fails_when_a_prompt_changes(
     empty_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
+    )
     monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
     assert cli.main(["gate", "--database-url", empty_db]) == 1
     err = capsys.readouterr().err
@@ -92,7 +96,9 @@ def test_the_gate_fails_below_a_floor(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
+    )
     recordings = tmp_path / "gate"
     shutil.copytree(gate.GATE, recordings)
     floors = json.loads((recordings / "floors.json").read_text(encoding="utf-8"))
@@ -123,7 +129,9 @@ def test_the_replay_never_calls_a_model_even_when_one_is_running(
     recordings = tmp_path / "gate"
     shutil.copytree(gate.GATE, recordings)
     before = sorted(p.name for p in recordings.rglob("*"))
-    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Live(spec.split(":", 1)[1]))
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Live(spec.split(":", 1)[1], host=kw["base_url"])
+    )
     monkeypatch.setattr(cli, "_unload", lambda spec: None)
     monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
     Live.calls = 0
@@ -140,7 +148,9 @@ def test_any_change_from_the_recorded_values_fails(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1]))
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
+    )
     recordings = tmp_path / "gate"
     shutil.copytree(gate.GATE, recordings)
     recorded = json.loads((recordings / "recorded.json").read_text(encoding="utf-8"))
@@ -158,3 +168,95 @@ def test_changed_lists_moves_in_both_directions() -> None:
     assert gate.changed({"a": 0.9, "b": 0.5}, {"a": 0.8, "b": 0.5}) == [
         "a is 0.9, recorded 0.8 (if intended, re-record)"
     ]
+
+
+class Recorder(OllamaProvider):
+    """A stand-in for the real models during --record: answers, and grades as a judge."""
+
+    judge_fails = False
+
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        if prompt.system and "impartial evaluator" in prompt.system:
+            if Recorder.judge_fails:
+                raise ProviderError("judge down", retryable=False)
+            scores = dict.fromkeys(generate.DIMENSIONS, 4)
+            text = json.dumps({"rationale": "ok", "scores": scores, "failure_modes": []})
+        else:
+            text = "Yes, the subject has this right under the law [Pasal 1]."
+        return Completion(text=text, model=self.model, finish_reason="stop")
+
+
+class Vectors:
+    name = "bge-m3"
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return gate.ReplayEmbedder().embed(texts)
+
+
+def _record(
+    tmp_path: Path, empty_db: str, monkeypatch: pytest.MonkeyPatch, loose: bool = False
+) -> tuple[Path, int]:
+    recordings = tmp_path / "gate"
+    shutil.copytree(gate.GATE, recordings)
+    if loose:  # the stand-in answers badly: floors at 0 let its recording through
+        floors = json.loads((recordings / "floors.json").read_text(encoding="utf-8"))
+        (recordings / "floors.json").write_text(
+            json.dumps(dict.fromkeys(floors, 0)), encoding="utf-8"
+        )
+    monkeypatch.setattr(cli.embed, "make", lambda name, cache_dir=None: Vectors())
+    monkeypatch.setattr(
+        cli,
+        "make_provider",
+        lambda spec, **kw: Recorder(spec.split(":", 1)[1], host=kw["base_url"]),
+    )
+    monkeypatch.setattr(cli, "_unload", lambda spec, host=None: None)
+    code = cli.main(["gate", "--record", "--dir", str(recordings), "--database-url", empty_db])
+    return recordings, code
+
+
+@pytest.mark.postgres
+def test_a_complete_recording_replaces_the_replies_and_the_recorded_values(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    Recorder.judge_fails = False
+    recordings, code = _record(tmp_path, empty_db, monkeypatch, loose=True)
+    assert code == 0
+    recorded = json.loads((recordings / "recorded.json").read_text(encoding="utf-8"))
+    assert recorded["faithfulness"] == 4.0  # the stand-in's grades, not the old ones
+    assert len(list((recordings / "evalkit").rglob("*.json"))) == 60
+    assert not (recordings / "evalkit" / "evalkit").exists()
+    assert not list(tmp_path.glob(".gate-staging-*"))
+    # and the new recording replays
+    monkeypatch.setattr(
+        cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
+    )
+    assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 0
+
+
+@pytest.mark.postgres
+def test_an_incomplete_recording_leaves_everything_as_it_was(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    Recorder.judge_fails = True
+    before = {p.name: p.read_bytes() for p in gate.GATE.rglob("*") if p.is_file()}
+    recordings, code = _record(tmp_path, empty_db, monkeypatch)
+    Recorder.judge_fails = False
+    assert code == 1
+    after = {p.name: p.read_bytes() for p in recordings.rglob("*") if p.is_file()}
+    assert after == before
+    assert not list(tmp_path.glob(".gate-staging-*"))
+
+
+@pytest.mark.postgres
+def test_a_recording_below_a_floor_leaves_everything_as_it_was(
+    empty_db: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    Recorder.judge_fails = False
+    before = {p.name: p.read_bytes() for p in gate.GATE.rglob("*") if p.is_file()}
+    recordings, code = _record(tmp_path, empty_db, monkeypatch)  # the real floors
+    assert code == 1
+    assert "faithfulness 4.0 < 4.38" in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in recordings.rglob("*") if p.is_file()} == before

@@ -7,7 +7,7 @@ prompts as the evaluation. Each answer goes through the evaluation's citation ch
 client can show which citations exist in the law and which were in the retrieved context.
 
 Configured by environment variables: PDP_DATABASE_URL, PDP_MODEL (an llm-evalkit spec),
-PDP_EMBEDDER, PDP_CACHE, OLLAMA_URL (embeddings) and OLLAMA_HOST (the generator).
+PDP_EMBEDDER, OLLAMA_URL (embeddings) and OLLAMA_HOST (the generator).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 
 import psycopg
 from evalkit.langdetect import detect_language
@@ -42,12 +42,15 @@ PARAMS = GenerationParams(temperature=0.0, seed=0, max_tokens=512)
 log = logging.getLogger("pdp_rag_eval.api")
 
 
+class NothingIndexed(Exception):
+    """Retrieval returned nothing: the index for the strategy is empty."""
+
+
 @dataclass
 class Settings:
     database_url: str = field(default_factory=store.database_url)
     model: str = field(default_factory=lambda: os.environ.get("PDP_MODEL", "ollama:qwen2.5:7b"))
     embedder: str = field(default_factory=lambda: os.environ.get("PDP_EMBEDDER", "bge-m3"))
-    cache: Path = field(default_factory=lambda: Path(os.environ.get("PDP_CACHE", "data/cache")))
     text: Path = Path("data/uu-27-2022.txt")
     strategy: str = "structural"
     retriever: str = "dense"
@@ -96,7 +99,7 @@ def create_app(
         settings.database_url,
     )
 
-    async def fail(trace: dict[str, Any], status: int, what: str, exc: Exception) -> None:
+    async def fail(trace: dict[str, Any], status: int, what: str, exc: Exception) -> NoReturn:
         """Trace a failed request (the error's kind only: the full message, which can name
         hosts, goes to the server log), then answer with the kind and the trace id."""
         log.error("%s: %s", what, exc)
@@ -134,10 +137,10 @@ def create_app(
             hits = await asyncio.to_thread(
                 retriever.search, body.question, settings.retriever, settings.k
             )
-            if not hits:
-                raise LookupError("no chunks indexed")
-        except (OSError, ValueError, LookupError, psycopg.Error) as exc:
+        except (OSError, ValueError, psycopg.Error) as exc:
             await fail(trace, 503, "retrieval failed", exc)
+        if not hits:
+            await fail(trace, 503, "retrieval failed", NothingIndexed("no chunks indexed"))
         retrieved_at = time.perf_counter()
         trace["retrieved"] = [{"citation": h.citation, "score": round(h.score, 4)} for h in hits]
         trace["retrieval_ms"] = round(1000 * (retrieved_at - started), 1)

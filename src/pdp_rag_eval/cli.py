@@ -284,18 +284,46 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
     """The gate's measures on its subset (from the recordings in --dir), and what failed:
     a floor, a difference from the recorded values, or a call that wasn't recorded (the
     replay never calls a model). With --record, everything is recorded afresh with the real
-    models first: bge-m3 for every vector, and a new reply cache that replaces the old one
-    only if every answer and grade came back."""
+    models into a staging folder (bge-m3 for every vector, then every answer and grade),
+    which replaces the recordings only if it is complete and no measure is below a floor."""
+    if not args.record:
+        return _score_gate(args, args.dir, replay=True)
+    # a sibling of --dir: on the same drive, so the swap at the end is a rename
+    staging = Path(tempfile.mkdtemp(prefix=".gate-staging-", dir=args.dir.parent))
+    try:
+        pasals = law.load(args.text)
+        questions = gate.subset(evaluate.load_questions(args.golden, pasals))
+        unanswerable = generate.load_unanswerable(args.unanswerable)
+        texts = [c.text for c in chunking.chunk(pasals, "structural")]
+        texts += [q.question for q in [*questions, *unanswerable]]
+        gate.record_embeddings(
+            texts, embed.make(embed.DEFAULT_MODEL), staging / gate.EMBEDDINGS.name
+        )
+        measures, failed = _score_gate(args, staging, replay=False)
+        if not failed:  # complete, and not below a floor
+            replies = args.dir / "evalkit"
+            if replies.exists():
+                shutil.rmtree(replies)  # an error here stops the swap: never a nested cache
+            args.dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(staging / "evalkit", replies)
+            os.replace(staging / gate.EMBEDDINGS.name, args.dir / gate.EMBEDDINGS.name)
+            body = json.dumps(measures, indent=2) + "\n"
+            (args.dir / gate.RECORDED.name).write_text(body, encoding="utf-8", newline="\n")
+        return measures, failed
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+def _score_gate(
+    args: argparse.Namespace, source: Path, replay: bool
+) -> tuple[dict[str, Any], list[str]]:
+    """The gate's measures from the vectors and replies in `source`; floors and recorded
+    values come from --dir (a recording is compared only with the floors)."""
     pasals = law.load(args.text)
     chunks = chunking.chunk(pasals, "structural")
     questions = gate.subset(evaluate.load_questions(args.golden, pasals))
     unanswerable = generate.load_unanswerable(args.unanswerable)
-    recording = args.dir / gate.EMBEDDINGS.name
-    if args.record:
-        texts = [c.text for c in chunks] + [q.question for q in [*questions, *unanswerable]]
-        gate.record_embeddings(texts, embed.make(embed.DEFAULT_MODEL), recording)  # uncached
-    staging = Path(tempfile.mkdtemp(prefix="pdp-gate-")) if args.record else None
-    embedder = gate.ReplayEmbedder(recording)
+    embedder = gate.ReplayEmbedder(source / gate.EMBEDDINGS.name)
     store.init(args.database_url)
     store.write(chunks, embedder.embed([c.text for c in chunks]), embedder.name, args.database_url)
     r = retrieval.Retriever("structural", chunks, embedder, args.database_url)
@@ -304,8 +332,8 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
     )
     settings = argparse.Namespace(
         text=args.text,
-        cache=staging or args.dir,  # replies replay from <dir>/evalkit
-        replay=staging is None,  # a reply that isn't recorded fails; no model is called
+        cache=source,  # replies from <source>/evalkit
+        replay=replay,  # a reply that isn't recorded fails; no model is called
         base_url=gate.OLLAMA,  # the reply cache's keys include the host: always the same one
         runs=None,
         strategy="structural",
@@ -343,19 +371,13 @@ def run_gate(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
             f"no recorded answer or grade for {', '.join(missing)} (a prompt changed? "
             "re-record with `pdp-rag gate --record`)"
         )
-    recorded_path = args.dir / gate.RECORDED.name
-    if staging is not None:
-        if not missing:  # a complete recording replaces the old one
-            shutil.rmtree(args.dir / "evalkit", ignore_errors=True)
-            shutil.move(staging / "evalkit", args.dir / "evalkit")
-            body = json.dumps(measures, indent=2) + "\n"
-            recorded_path.write_text(body, encoding="utf-8", newline="\n")
-        shutil.rmtree(staging, ignore_errors=True)
-    elif recorded_path.exists():
-        recorded = json.loads(recorded_path.read_text(encoding="utf-8"))
-        failed += gate.changed(measures, recorded)
-    else:
-        failed.append(f"no recorded values in {recorded_path}")
+    if replay:
+        recorded_path = args.dir / gate.RECORDED.name
+        if recorded_path.exists():
+            recorded = json.loads(recorded_path.read_text(encoding="utf-8"))
+            failed += gate.changed(measures, recorded)
+        else:
+            failed.append(f"no recorded values in {recorded_path}")
     return measures, failed
 
 
@@ -505,24 +527,25 @@ async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[A
             suite, model, params=params, concurrency=1, cache=cache, out_dir=args.runs
         )
     replies = {rec.id: rec.response for rec in run.records if rec.response is not None}
+    host = getattr(args, "base_url", None)
     if run.n_generated and args.model != args.judge:
-        _unload(args.model)  # one model in memory at a time: the judge is the bigger one
+        _unload(args.model, host)  # one model in memory at a time: the judge is the bigger one
     async with _provider(args.judge, args) as provider:
         params = GenerationParams(temperature=0.0, seed=0)
         judge = Judge(provider, params=params, concurrency=1, cache=cache)
         judged = await judge_suite(suite, replies, judge, out_dir=args.runs)
-    if judged.counts()["requests"]:
-        _unload(args.judge)  # a 14B judge holds about 18 GB of memory while loaded
+    if judged.counts()["requests"] and not getattr(args, "replay", False):
+        _unload(args.judge, host)  # a 14B judge holds about 18 GB of memory while loaded
     return run, judged
 
 
-def _unload(spec: str) -> None:
+def _unload(spec: str, host: str | None = None) -> None:
     """Ask Ollama to drop a model from memory now rather than after its keep-alive (best
     effort: any other provider, or an unreachable server, is left alone)."""
     name, _, model = spec.partition(":")
     if name != "ollama":
         return
-    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    host = host or os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
     host = host if "://" in host else f"http://{host}"
     body = json.dumps({"model": model, "keep_alive": 0}).encode()
     request = urllib.request.Request(

@@ -68,8 +68,9 @@ jobs:
 
   eval-gate:
     # The regression subset (20 golden + 10 unanswerable questions) re-scored from recorded
-    # model calls (gate/): no GPU, no Ollama. Fails if a measure drops below gate/floors.json,
-    # or if a change makes a prompt the recordings don't have (re-record: pdp-rag gate --record).
+    # model calls (gate/): no GPU, no Ollama. Fails if a measure differs from
+    # gate/recorded.json, or if a change makes a prompt the recordings don't have
+    # (re-record: pdp-rag gate --record).
     runs-on: ubuntu-latest
     services:
       postgres:

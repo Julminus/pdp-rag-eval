@@ -31,9 +31,7 @@ class Fixed(Provider):
 def client(empty_db: str, tmp_path: Path) -> TestClient:
     common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
     assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
-    settings = api.Settings(
-        database_url=empty_db, model="fixed:x", embedder="fake-hash", cache=tmp_path, text=TEXT
-    )
+    settings = api.Settings(database_url=empty_db, model="fixed:x", embedder="fake-hash", text=TEXT)
     return TestClient(api.create_app(settings, lambda spec: Fixed(spec)))
 
 
@@ -90,7 +88,7 @@ def test_input_validation_and_health(client: TestClient) -> None:
 
 @pytest.mark.postgres
 def test_health_is_503_without_an_index(empty_db: str, tmp_path: Path) -> None:
-    settings = api.Settings(database_url=empty_db, embedder="fake-hash", cache=tmp_path, text=TEXT)
+    settings = api.Settings(database_url=empty_db, embedder="fake-hash", text=TEXT)
     with TestClient(api.create_app(settings, lambda spec: Fixed(spec))) as client:
         r = client.get("/health")
         assert r.status_code == 503
@@ -99,11 +97,11 @@ def test_health_is_503_without_an_index(empty_db: str, tmp_path: Path) -> None:
 
 @pytest.mark.postgres
 def test_a_retrieval_failure_is_a_503_and_traced(empty_db: str, tmp_path: Path) -> None:
-    settings = api.Settings(database_url=empty_db, embedder="fake-hash", cache=tmp_path, text=TEXT)
+    settings = api.Settings(database_url=empty_db, embedder="fake-hash", text=TEXT)
     with TestClient(api.create_app(settings, lambda spec: Fixed(spec))) as client:
         r = client.post("/ask", json={"question": "anything at all"})  # no index: no chunks
         assert r.status_code == 503
         [trace] = client.get("/traces", params={"limit": 1}).json()
-        assert r.json()["detail"] == f"retrieval failed (LookupError; trace {trace['id']})"
-        assert trace["error"] == "LookupError"
+        assert r.json()["detail"] == f"retrieval failed (NothingIndexed; trace {trace['id']})"
+        assert trace["error"] == "NothingIndexed"
         assert trace["retrieved"] == []

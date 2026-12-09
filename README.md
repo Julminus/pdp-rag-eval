@@ -157,12 +157,13 @@ even on a machine where Ollama is running. The gate fails when:
 - or a change makes a prompt that wasn't recorded (a new chunking, a reworded system
   prompt, a different retrieved context): it names the questions and asks for a re-record.
 
-`pdp-rag gate --record` records everything afresh with the real models, about a minute:
-bge-m3 for every vector, and a new reply cache that replaces the old one only if every
-answer and grade came back. A re-recording (a new model, prompt or setup) may move the
-measures, but not below the floors in [`gate/floors.json`](gate/floors.json): each is the
-first recorded value less one question (0.05), one unanswerable question (0.1), or 0.2 on
-the judge's 1-to-5 scale.
+`pdp-rag gate --record` records everything afresh with the real models into a staging
+folder, about a minute: bge-m3 for every vector, then every answer and grade. The staging
+folder replaces the recordings only if it is complete and no measure falls below its floor
+in [`gate/floors.json`](gate/floors.json); otherwise the old recordings stay as they were.
+So a re-recording (a new model, prompt or setup) may move the measures, but not below the
+floors: each is the first recorded value less one question (0.05), one unanswerable
+question (0.1), or 0.2 on the judge's 1-to-5 scale.
 
 | Measure (gate subset) | Recorded | Floor |
 |---|---|---|
@@ -191,7 +192,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 91 (21 against a real pgvector; 6 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 94 (24 against a real pgvector; 5 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
