@@ -29,7 +29,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 60 (8 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 63 (9 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -102,50 +102,65 @@ repository's, and need no model.
 Asked: the 60 golden questions, plus 10 the law doesn't answer
 ([`data/golden/unanswerable.yaml`](data/golden/unanswerable.yaml): GDPR fines, tax rates,
 passports...). Generator qwen2.5:7b, judge qwen2.5:14b, both at temperature 0 and seed 0,
-through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them). From
+through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them; the
+largest prompt plus reply used 1,923 and 3,035 of the models' 4,096 tokens). From
 [`docs/results/generation-s21.json`](docs/results/generation-s21.json):
 
 | | Golden questions (60) | Unanswerable (10) |
 |---|---|---|
 | Refused or flagged ("not found" anywhere in the reply) | 6 (0.10) | **10 (1.00)** |
-| Answers citing at least one article | 53 of 54 (0.98) | – |
+| Answers citing at least one article in brackets | 53 of 54 (0.98) | – |
 | Citations that exist in the law (all of an answer's) | 49 of 53 (0.92) | – |
-| Citations that were in the retrieved context | 52 of 53 (0.98) | – |
+| Citations that were in the retrieved context¹ | 52 of 53 (0.98) | – |
 | Answers citing a gold article | 47 of 54 (0.87) | – |
 | Share of cited articles that are gold (mean) | 0.86 | – |
 | In the question's language (evalkit's check; 8 replies too short to tell) | 52 of 52 checked | 10 of 10 |
-| Judge, 1 to 5: faithfulness / helpfulness / instruction following | 4.68 / 4.10 / 3.87 | 5.0 / 3.3 / 4.7 |
+| Judge, 1 to 5, answers that aren't refusals: faithfulness / helpfulness / instruction following | 4.72 / 4.17 / 3.78 | – (all refusals) |
+
+¹ An article without numbered clauses counts as covering any clause number, so three of the
+answers below that cite a clause that doesn't exist still count as "in the context".
 
 What that says:
 
-- **It refuses what it should.** All 10 out-of-scope questions got the refusal line. Of the
-  6 golden questions where retrieval missed every gold article, the model refused 3 and
-  answered 3 from the wrong articles: refusal depends on the retriever.
-- **Citations are mostly real, and the checks catch the rest.** Four answers cite a clause
-  that doesn't exist: "Pasal 1 ayat 1" and "Pasal 1 ayat 7" (Pasal 1's definitions are
-  numbered, but they aren't clauses), "Pasal 60 ayat 9", and "Pasal 23 ayat 1" (an article
-  without clauses, and not in the context either). A reader following those citations
-  would find nothing, and the judge didn't notice any of them.
-- **"Briefly" made some answers too brief.** 6 of the 54 answers are a citation with fewer
-  than 5 words around it, e.g. en-20: `[Pasal 46 ayat 3]`. They score 3.5 on helpfulness,
-  the others 4.25.
-- **Three refusals of answerable questions, one of them right.** id-03 (personal use of
-  friends' data) retrieved Pasal 2 ayat (1) but not ayat (2), the clause with the answer:
-  with clause chunks the right article isn't always the right clause. en-22 (exceptions to
-  breach notification) refused although the context held Pasal 46. en-18 answered with a
-  citation and then added the refusal line.
-- **The judge is not a refusal detector.** It gave a correct refusal (id-27, gold not
-  retrieved) faithfulness 1, and three correct refusals of out-of-scope questions
-  helpfulness 1. Refusal behaviour is measured by the fixed line, not by the judge's scores.
+- **It refused every out-of-scope question**, but all 10 are off the law's topic (tax,
+  passports, GDPR). Gaps *inside* its topic, which are harder to refuse, aren't tested yet.
+- **Refusal depends on retrieval.** For 8 golden questions no gold clause was in the
+  context: the model refused 4 (id-03, id-27, en-09, en-14) and answered the other 4 from
+  the wrong articles (id-11, id-12, id-17, en-07; none cites a gold article). id-03 shows the
+  cost of clause chunks: Pasal 2 ayat (1) was retrieved, ayat (2), with the answer, wasn't.
+  With a gold clause in the context (52 questions) it refused twice: en-22 rightly (the
+  exceptions it asks about are in Pasal 50 ayat (1), which wasn't retrieved; only its other
+  gold clause, Pasal 46 ayat (1), was), and en-18, which answered correctly with a citation
+  and then added the refusal line.
+- **Citations are mostly real, and code catches the rest.** Four answers cite a clause that
+  doesn't exist: "Pasal 1 ayat 1" and "Pasal 1 ayat 7" (Pasal 1's definitions are numbered,
+  but they aren't clauses), "Pasal 60 ayat 9", and "Pasal 23 ayat 1" (an article without
+  clauses, and not in the context either). The judge flagged two of them (id-19, en-26) and
+  missed the other two. The one answer without a bracketed citation (id-24) names its
+  articles in prose.
+- **Some answers are only a citation.** 6 of the 54 have fewer than 5 words outside their
+  brackets, e.g. en-20: `[Pasal 46 ayat 3]`, and id-05:
+  `[Terjawab berdasarkan Pasal 4 ayat 2 huruf a]` ("answered by ..."), which still counts as
+  citing a gold article. They average 3.5 on helpfulness against 4.25 for the others, but one
+  of them (en-07) is also a retrieval miss scored 1; without it, 4.0. The prompt's
+  "briefly" may cause this; changing the prompt after reading these answers would tune it
+  on the test set, so the next session tests it on its own.
+- **The judge is not a refusal grader.** llm-evalkit's rubric scores any refusal 1 on
+  instruction following and helpfulness, and the judge gave a correct refusal (id-27, no gold
+  in the context) faithfulness 1. So refusals are measured by the fixed line, and the judge
+  means above leave them out.
 - Indonesian answers kept the exact citation format less often than English ones (21 of 27
   cited answers against 25 of 26): a definition's number ("[Pasal 1 nomor 5]"), a point
   letter ("[Pasal 23 ayat 1 huruf b]") or two clauses in one bracket ("[Pasal 46 ayat 1
-  dan 2]"). The parser reads all of those at the article and clause level.
+  dan 2]"). The parser reads all of those at the article and clause level; it learned these
+  forms after the answers were read, which changes what the checks read, not what the model
+  wrote.
 
 One generator, one prompt and one retrieval setup: the next session varies them. Run it
 yourself with `uv run pdp-rag generate --out results.json` (Ollama with qwen2.5:7b and
-qwen2.5:14b pulled); replies are cached, so a second run takes seconds and gives the same
-numbers.
+qwen2.5:14b pulled). Replies are cached in `data/cache` (not committed), so a second run on
+the same machine gives the same numbers in seconds; a fresh run elsewhere may differ
+slightly, as Ollama's outputs do across machines and model loads.
 
 ## The text, and the six corrections
 

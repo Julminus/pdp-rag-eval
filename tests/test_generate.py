@@ -181,9 +181,17 @@ class Failing(Scripted):
         return await super().generate(prompt, params)
 
 
+class JudgeFailing(Scripted):
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        if "GDPR" in prompt.user and prompt.system and "impartial evaluator" in prompt.system:
+            raise ProviderError("judge went away")
+        return await super().generate(prompt, params)
+
+
 @pytest.mark.postgres
-def test_generate_exits_1_when_an_answer_is_missing(
-    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("provider", [Failing, JudgeFailing])
+def test_generate_exits_1_when_an_answer_or_a_grade_is_missing(
+    provider: type[Scripted], empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
     assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
@@ -191,6 +199,56 @@ def test_generate_exits_1_when_an_answer_is_missing(
     unanswerable.write_text(
         'questions:\n  - {id: un-1, lang: en, question: "GDPR fine?"}\n', encoding="utf-8"
     )
-    monkeypatch.setattr(cli, "make_provider", lambda spec: Failing(spec))
+    monkeypatch.setattr(cli, "make_provider", lambda spec: provider(spec))
     args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
     assert cli.main([*args, *common]) == 1
+
+
+def test_window_labels_cite_every_article_in_the_range() -> None:
+    cited, strict = generate.citations("[Pasal 10-12] [Pasal 20 \u2013 21 ayat 2]")
+    assert cited == [(10, None), (11, None), (12, None), (20, 2), (21, 2)]
+    assert not strict
+
+
+def row(**kw: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "answer": "x",
+        "refused": False,
+        "cited": ["Pasal 5"],
+        "valid": True,
+        "grounded": True,
+        "strict_format": True,
+        "gold_cited": True,
+        "citation_precision": 1.0,
+        "language_check": "pass",
+        "judge": dict.fromkeys(generate.DIMENSIONS, 4),
+        "judge_error": None,
+    }
+    return {**base, **kw}
+
+
+def test_summary_denominators() -> None:
+    rows = [
+        row(),  # cited, valid, gold
+        row(valid=False, gold_cited=False, citation_precision=0.0, language_check="skip"),
+        row(cited=[], valid=True, grounded=True, gold_cited=False, citation_precision=None),
+        row(
+            refused=True,
+            cited=[],
+            gold_cited=False,
+            citation_precision=None,
+            judge=dict.fromkeys(generate.DIMENSIONS, 1),
+        ),
+        row(answer=None, refused=None, judge=None, judge_error="judge failed"),
+    ]
+    s = cli._summarize(rows)
+    assert s["n"] == 5
+    assert s["errors"] == 1
+    assert s["refused"] == 0.25  # 1 of the 4 answers
+    assert s["cites"] == round(2 / 3, 3)  # over the 3 that aren't refusals
+    assert s["valid"] == 0.5  # over the 2 that cite
+    assert s["gold_cited"] == round(1 / 3, 3)  # over the 3 answered
+    assert s["citation_precision"] == 0.5  # over the 2 that cite
+    assert s["language_ok"] == 1.0  # the skip isn't counted
+    assert s["faithfulness"] == 4.0  # the refusal's 1 isn't averaged in
+    assert s["judge_errors"] == 1

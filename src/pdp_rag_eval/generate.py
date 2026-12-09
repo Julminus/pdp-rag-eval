@@ -53,9 +53,12 @@ CRITERIA = [
 DIMENSIONS = ["faithfulness", "helpfulness", "instruction_following"]
 
 BRACKET = re.compile(r"\[([^\[\]]*)\]")
-# "Pasal 46", "Pasal 46 ayat (1)", "Pasal 46 ayat 1 dan 2", "Pasal 46 ayat 1, 2 and 3"
+# "Pasal 46", "Pasal 46 ayat (1)", "Pasal 46 ayat 1 dan 2", "Pasal 46 ayat 1, 2 and 3", and a
+# window's label "Pasal 10-15" (every article in it)
 CITE = re.compile(
-    r"Pasal\s+(\d+)((?:\s+ayat\s+\(?\d+\)?)(?:\s*(?:,|dan|and)\s*\(?\d+\)?)*)?", re.IGNORECASE
+    r"Pasal\s+(\d+)(?:\s*[-\u2013]\s*(\d+))?"
+    r"((?:\s+ayat\s+\(?\d+\)?)(?:\s*(?:,|dan|and)\s*\(?\d+\)?)*)?",
+    re.IGNORECASE,
 )
 STRICT = re.compile(r"Pasal \d+(?: ayat \d+)?")
 
@@ -128,9 +131,10 @@ def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
         if not found:
             continue  # a bracket that isn't a citation, e.g. "[sic]"
         strict = strict and STRICT.fullmatch(inside.strip()) is not None
-        for pasal, clauses in found:
-            for ayat in re.findall(r"\d+", clauses) or [None]:
-                cited[(int(pasal), int(ayat) if ayat else None)] = None
+        for first, last, clauses in found:
+            for pasal in range(int(first), int(last or first) + 1):
+                for ayat in re.findall(r"\d+", clauses) or [None]:
+                    cited[(pasal, int(ayat) if ayat else None)] = None
     return list(cited), strict
 
 
@@ -141,7 +145,8 @@ def check(
 
     - valid: every citation names an article (and clause) that exists in the law
     - grounded: every citation was in the retrieved context (a window covers all the clauses
-      of the articles in it; a clause chunk only its own clause)
+      of the articles in it; a clause chunk only its own clause; an article without clauses
+      "covers" any clause number, so a citation can be grounded and still not valid)
     - gold_cited / citation_precision (answerable questions): some cited article is a gold
       article / the share of cited articles that are
     """

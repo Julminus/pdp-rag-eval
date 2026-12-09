@@ -78,6 +78,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             groups: dict[str, dict[str, float]] = report["summary"]  # type: ignore[assignment]
             for name, s in groups.items():
                 print(f"{name:<24} " + "  ".join(f"{k} {v}" for k, v in s.items()))
+            used: dict[str, int] = report["max_tokens_used"]  # type: ignore[assignment]
+            for name, tokens in used.items():
+                if tokens >= 4096:
+                    print(f"warning: a {name} prompt + reply used {tokens} tokens", file=sys.stderr)
             rows: dict[str, dict[str, object]] = report["questions"]  # type: ignore[assignment]
             failed = sorted(i for i, r in rows.items() if r["error"] or r.get("judge_error"))
             if failed:
@@ -233,7 +237,18 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
             "answerable": q is not None,
             "type": q.type if q else None,
             "context": [generate.label(h) for h in hits[i]],
-            "retrieval_hit": any(set(h.pasals) & q.articles for h in hits[i]) if q else None,
+            # article level, as in `evaluate`; and clause level: a gold clause itself was in
+            # the context (an article without clauses, or a window, covers all of its text)
+            "gold_article_retrieved": any(set(h.pasals) & q.articles for h in hits[i])
+            if q
+            else None,
+            "gold_clause_retrieved": any(
+                g.pasal in h.pasals and (g.ayat is None or h.ayat is None or h.ayat == g.ayat)
+                for g in q.gold
+                for h in hits[i]
+            )
+            if q
+            else None,
             "answer": rec.response,
             "error": rec.error,
         }
@@ -242,7 +257,10 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
         if grade is not None:
             row["language_check"] = grade.check_status.value
             row["judge"] = {d.value: s for d, s in grade.scores.items()} if grade.ok else None
-            row["judge_failure_modes"] = [m.value for m in grade.failure_modes]
+            # the modes evalkit counts (the checks', then the judge's for the rest), and
+            # everything the judge itself named
+            row["failure_modes"] = [m.value for m in grade.failure_modes]
+            row["judge_failure_modes"] = [m.value for m in grade.judge_failure_modes]
             row["judge_error"] = grade.error
         rows[i] = row
 
@@ -251,8 +269,12 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
 
     summary = {
         "answerable": _summarize(pick(answerable=True)),
-        "answerable, retrieved": _summarize(pick(answerable=True, retrieval_hit=True)),
-        "answerable, missed": _summarize(pick(answerable=True, retrieval_hit=False)),
+        "answerable, gold clause in context": _summarize(
+            pick(answerable=True, gold_clause_retrieved=True)
+        ),
+        "answerable, gold clause not in context": _summarize(
+            pick(answerable=True, gold_clause_retrieved=False)
+        ),
         "answerable, id": _summarize(pick(answerable=True, lang="id")),
         "answerable, en": _summarize(pick(answerable=True, lang="en")),
         "unanswerable": _summarize(pick(answerable=False)),
@@ -264,6 +286,12 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
         "embedder": embedder.name,
         "generation_run": run.run_id,
         "judge_run": judged.run_id,
+        # Ollama serves these models with a 4,096-token context and cuts longer prompts
+        # silently; the largest prompt + reply of each run shows how close it came
+        "max_tokens_used": {
+            "generator": max((x.input_tokens or 0) + (x.output_tokens or 0) for x in run.records),
+            "judge": max((x.input_tokens or 0) + (x.output_tokens or 0) for x in judged.records),
+        },
         "summary": summary,
         "questions": rows,
     }
@@ -278,18 +306,21 @@ async def _generate_and_judge(suite: Suite, args: argparse.Namespace) -> tuple[A
         )
     replies = {rec.id: rec.response for rec in run.records if rec.response is not None}
     async with make_provider(args.judge) as provider:
-        judge = Judge(provider, params=GenerationParams(temperature=0.0, seed=0), cache=cache)
+        params = GenerationParams(temperature=0.0, seed=0)
+        judge = Judge(provider, params=params, concurrency=1, cache=cache)
         judged = await judge_suite(suite, replies, judge, out_dir=args.runs)
     return run, judged
 
 
 def _summarize(rows: Sequence[dict[str, Any]]) -> dict[str, float | int | None]:
-    """Rates over a group of answers. Citation rates are over the answers that weren't
-    refusals; judge means over the answers the judge graded."""
+    """Rates over a group of answers. Citation rates and judge means are over the answers
+    that weren't refusals: evalkit's rubric scores any refusal 1 on instruction following
+    and helpfulness, which is wrong for a refusal the prompt asked for, so refusals are
+    measured by the refusal rate instead."""
     done = [r for r in rows if r.get("answer") is not None]
     answered = [r for r in done if not r["refused"]]
     cited = [r for r in answered if r["cited"]]
-    graded = [r["judge"] for r in rows if r.get("judge")]
+    graded = [r["judge"] for r in answered if r.get("judge")]
 
     def rate(group: Sequence[dict[str, Any]], key: str) -> float | None:
         return round(sum(bool(r[key]) for r in group) / len(group), 3) if group else None
