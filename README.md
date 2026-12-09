@@ -13,9 +13,10 @@ chat page that trace every request, with an evaluation gate in CI.
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** session 5 of 6 (the text and the index; retrieval and the golden set; cited
-> answers; the experiment matrix; the API, the UI and the gate). Not legal advice: a model
-> answering from a statute can be wrong, and the numbers below say how often.
+> **Status:** the six planned sessions are done (the text and the index; retrieval and the
+> golden set; cited answers; the experiment matrix; the API, the UI and the gate; this
+> write-up), except five answer cells of the matrix. Not legal advice: a model answering
+> from a statute can be wrong, and the numbers below say how often.
 
 ![The chat page: an English question, the answer citing Pasal 8, the citation checked](docs/img/ui-s23.png)
 
@@ -180,7 +181,7 @@ deliberate change gets its new baseline, in a commit a reviewer sees. The gate's
 is the tests' scratch one (`pdp_test`), which it overwrites; don't run it at the same time
 as the tests.
 
-## Results
+## The index, measured
 
 From [`docs/results/ingest-s19.json`](docs/results/ingest-s19.json), on one Windows 11 PC
 with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in Docker).
@@ -328,6 +329,40 @@ qwen2.5:14b pulled). Replies are cached in `data/cache` (not committed), so a se
 the same machine gives the same numbers in seconds; a fresh run elsewhere may differ
 slightly, as Ollama's outputs do across machines and model loads.
 
+## Where it goes wrong: the five worst answers
+
+Of the 60 golden questions in
+[`docs/results/generation-s21.json`](docs/results/generation-s21.json) (the default setup),
+17 miss a valid gold citation. Some are honest refusals: the clause with the answer wasn't
+retrieved, and the model said so. The five below are the ones that would mislead a reader,
+picked by reading all 17 against the law: answers that give a wrong legal basis, cite
+something that doesn't exist, or don't answer. Each is tagged with
+[llm-evalkit's failure modes](https://github.com/Julminus/llm-evalkit), next to the tags its
+judge gave.
+
+| Question | What the model said | What the law says | Cause | Failure mode (judge's tags, faithfulness) |
+|---|---|---|---|---|
+| id-12: when can the rights to erasure or to withdraw consent not be used? | The grounds on which a controller must refuse *access to change* data [Pasal 33] | The exceptions are in Pasal 15 ayat (1): defence, law enforcement, public interest, financial supervision, statistics and research | Retrieval: Pasal 15 wasn't in the top 5, and the model answered the nearest question instead of refusing | intent_misread (partial_completion; 5) |
+| en-29: can a company refuse my request to restrict processing? | Yes, on Pasal 33's grounds (safety, others' data, national security) | Pasal 41 ayat (2): another law forbids it, it endangers others' safety, or a written agreement rules it out | Generation: Pasal 41 ayat (2) was in the context, third; the model used the second clause instead | hallucination (partial_completion; 5) |
+| id-25: data handed to another company in Indonesia: who must protect it? | Both parties, at a level "equal to or higher than this law" [Pasal 56 ayat 2] | Pasal 55 ayat (2): both controllers must protect it under this law. Pasal 56 is the rule for transfers *abroad* | Generation: Pasal 55 ayat (2) was in the context; the cross-border rule was applied to a domestic transfer | hallucination (partial_completion; 4) |
+| id-19: an app for primary-school pupils: whose consent, and is children's data sensitive? | Parents' or guardians' consent [Pasal 25 ayat 2], correct; children's data is sensitive [Pasal 23 ayat 1 huruf b] | True (Pasal 4 ayat (2) letter e), but Pasal 23 is about void contract clauses and has no clauses at all | Generation: the right article wasn't retrieved; the model kept a true fact and invented its source | hallucination (hallucination; 3) |
+| en-07: can I take my data to a new provider? | `[Pasal 56 ayat 1] [Pasal 55 ayat 1]`, nothing else | Pasal 13 ayat (1) and (2): the right to get your data in a usable format and send it to another controller | Retrieval brought cross-border *transfer* clauses for a question about *portability*; the model cited them without a word | partial_completion, format_error (intent_misread, partial_completion, over_refusal; 5) |
+
+What the five have in common:
+
+- **Faithful to the context is not right about the law.** The judge gave four of the five a
+  faithfulness of 4 or 5: each answer does repeat something in its context. The context was
+  the wrong part of the law, or the model picked the wrong clause in it. Faithfulness
+  scores can't replace a check against the gold clause.
+- **Two of five are retrieval, three are generation.** Better retrieval (the reranker, a
+  clause's neighbours in the context) would help id-12 and en-07; en-29 and id-25 had the
+  right clause and chose a nearby wrong one, which is a generator's error a bigger model or
+  a prompt asking it to compare clauses might fix; id-19's invented citation is caught by
+  the deterministic check, and the API marks it ❌ for the reader.
+- **Refusing would have been better in at least two.** id-12 and en-07 had no relevant
+  clause in the context, and the system prompt says to refuse then; the model answered
+  anyway. The unanswerable set (all off-topic) never tested that.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -437,21 +472,38 @@ from Wikisource; the corrections then tell you if the transcription changed unde
 
 ## Limits
 
+- **Not legal advice.** About one golden answer in four misses a valid gold citation, and
+  some wrong answers read as confident (see the five above). Every citation should be
+  checked against the law; the page marks the ones that don't exist or weren't retrieved,
+  but it can't tell a real clause cited for the wrong point.
+- **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
+  corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
+  difference of a few is noise (the matrix section shows the paired tests). The 10
+  unanswerable questions are all off-topic.
+- **One small local generator and judge.** qwen2.5:7b answers and qwen2.5:14b grades, both
+  through Ollama on one GPU. The judge misses half the invalid citations and scores
+  refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
 - **The law as enacted.** The Constitutional Court has ruled on UU PDP
   (Putusan MK No. 151/PUU-XXII/2024, listed on JDIH BPK); this project has not checked
   whether the ruling changes the meaning of any article.
 - **Bilingual questions, monolingual text.** There is no official English text; English
   questions are answered from the Indonesian articles.
+- **A local service.** `/traces` holds every question asked and has no authentication;
+  the API and page are meant for 127.0.0.1, not the internet.
 
 ## How this was built
 
 [Claude Code](https://claude.com/claude-code), Anthropic's coding agent running Claude Opus,
-wrote this repository from a written plan (not in the repository), in a session started by
-hand on the night of 2026-12-09, at the repository owner's request. Every commit carries a
-`Co-Authored-By: Claude Opus 5.5` trailer and was made under the owner's git identity.
+wrote this repository from a written plan (not in the repository), in one run started by
+hand on the night of 2026-12-09 and finished early the next morning, at the repository owner's
+request: six sessions, one after another. After each, two fresh Claude reviewers read the
+work (the second only the fixes); their findings, and what changed because of them, are in
+the commit messages. Every commit carries a `Co-Authored-By: Claude Opus 5.5` trailer and
+was made under the owner's git identity.
 
-**What Claude wrote:** the code, the tests, this README and the 10 unanswerable questions. The cross-check of the
+**What Claude wrote:** the code, the tests, this README (the failure analysis included,
+read against the law's text) and the 10 unanswerable questions. The cross-check of the
 transcription was done by a Claude subagent reading the OCR against the transcription; the
 one correction that adds a word (Pasal 4) was then checked by eye on the scanned page.
 
@@ -464,10 +516,13 @@ checked).
 ## What's next
 
 1. The five 512-word answer cells the matrix couldn't finish.
-2. The write-up: the five worst answers and why, tagged with llm-evalkit's failure modes.
-3. Unanswerable questions *inside* the law's topic (written before looking at answers), a
-   prompt that asks for full sentences, and a hybrid that weighs BM25 by the question's
-   language, each tested on its own.
+2. The failures above: unanswerable questions *inside* the law's topic, a prompt that asks
+   the model to compare the retrieved clauses before citing one, and a clause's neighbours
+   (the rest of its article) in the context, each measured on its own against the gate
+   (questions written before looking at answers).
+3. A prompt that asks for full sentences (6 answers were a bare citation), and a hybrid that
+   weighs BM25 by the question's language, each tested on its own.
+4. A lawyer's and a native speaker's read of the golden set.
 
 ## License
 
