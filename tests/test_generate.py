@@ -172,6 +172,14 @@ def test_generate_end_to_end(
     assert s["unanswerable"]["cites"] is None
     assert s["answerable"]["faithfulness"] == 4.0
     assert "gold_cited" not in s["unanswerable"]
+    assert report["retrieval"]["reranker"] is None
+    # the same with the reranker: its contexts come from reordering the top 20
+    reranked = tmp_path / "rr.json"
+    args = [*args[: args.index("--out")], "--out", str(reranked), *common]
+    assert cli.main([*args, "--rerank", "fake-overlap", "--num-ctx", "8192"]) == 0
+    report = json.loads(reranked.read_text(encoding="utf-8"))
+    assert report["retrieval"]["reranker"] == "fake-overlap"
+    assert report["questions"]["en-1"]["context"][0] == report["questions"]["en-1"]["cited"][0]
 
 
 class Failing(Scripted):

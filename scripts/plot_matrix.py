@@ -56,7 +56,8 @@ def main() -> None:
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
-    ax.text(1.02, -0.9, "words in\nthe top 5", ha="left", va="bottom", color=MUTED, fontsize=9,
+    label = "words in the\ntop 5 (reranked)"
+    ax.text(1.045, len(rows) - 0.4, label, ha="left", va="top", color=MUTED, fontsize=9,
             transform=ax.get_yaxis_transform())  # fmt: skip
     legend = [
         Line2D(

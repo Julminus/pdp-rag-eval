@@ -3,7 +3,8 @@
 # `pdp-rag generate` run each, into docs/results/generation-s22/. The 8k-context models come
 # from ollama/*-8k.Modelfile (five 512-word windows don't fit Ollama's default 4,096 tokens).
 # Both models are unloaded before each cell: Ollama at temperature 0 is only repeatable from
-# a fresh load (measured in llm-evalkit), so every cell starts from the same state.
+# a fresh load (measured in llm-evalkit), so every cell generates from the same state. A
+# prompt that an earlier cell already sent (the same context) is answered from the cache.
 # Replies are cached under data/cache, so a rerun only re-scores.
 set -euo pipefail
 OLLAMA=${OLLAMA_HOST:-http://127.0.0.1:11434}

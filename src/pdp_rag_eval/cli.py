@@ -318,10 +318,17 @@ def run_generation(args: argparse.Namespace) -> dict[str, object]:
         "generation_run": run.run_id,
         "judge_run": judged.run_id,
         # Ollama serves these models with a 4,096-token context and cuts longer prompts
-        # silently; the largest prompt + reply of each run shows how close it came
+        # silently; the largest prompt + reply of each run shows how close it came (per
+        # request: a judge that re-asked has the tokens of all its requests summed)
         "max_tokens_used": {
-            "generator": max((x.input_tokens or 0) + (x.output_tokens or 0) for x in run.records),
-            "judge": max((x.input_tokens or 0) + (x.output_tokens or 0) for x in judged.records),
+            "generator": max(
+                ((x.input_tokens or 0) + (x.output_tokens or 0)) // max(x.attempts, 1)
+                for x in run.records
+            ),
+            "judge": max(
+                ((x.input_tokens or 0) + (x.output_tokens or 0)) // max(x.requests, 1)
+                for x in judged.records
+            ),
         },
         "summary": summary,
         "questions": rows,

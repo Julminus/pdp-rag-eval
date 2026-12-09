@@ -21,7 +21,7 @@ evaluation gate come next (see [What's next](#whats-next)).
 
 Every chunking × retriever × reranker cell, measured twice: does retrieval put a gold
 article in the top 3, and does the generator then answer with valid citations that include
-a gold article ("correct": the share of the 60 golden questions). From
+a gold article (the share of the 60 golden questions). From
 [`docs/results/matrix-s22.json`](docs/results/matrix-s22.json) and
 [`docs/results/generation-s22/`](docs/results/generation-s22/) (qwen2.5:7b answering and
 qwen2.5:14b judging, both with an 8,192-token context, from
@@ -31,7 +31,7 @@ top 20; times on one RTX 5080):
 
 ![hit@3 for every chunking and retriever, without and with the reranker](docs/img/matrix-s22.png)
 
-| Chunks / retriever | Reranker | hit@3 | Words in the top 5 | ms per question | **Correct answers** | Refused (of 60) | Faithfulness |
+| Chunks / retriever | Reranker | hit@3 | Words in the top 5 | ms per question | **Valid gold citation**² | Refused (of 60) | Faithfulness |
 |---|---|---|---|---|---|---|---|
 | clause / dense |  | 0.83 | 343 | 11 | 0.73 | 6 | 4.74 |
 | **clause / dense** | **yes** | 0.88 | 339 | 72 | **0.75** | 9 | 4.76 |
@@ -54,24 +54,39 @@ top 20; times on one RTX 5080):
 
 Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
 question's embedding comes from a disk cache); with 11 windows of 512 words, the reranker
-reorders all of them whatever the retriever, so those reranked rows are the same ranking.
+reorders all of them after dense or hybrid retrieval, so those two reranked rows are the
+same ranking (59 of 60 questions; one fifth place differs), while BM25's list can be shorter
+(it drops windows with no word in common). The two reranked 256-word rows share their
+context on 60 of 70 questions, so they aren't independent results either.
 ¹ The answer run was stopped after 13 cells because the PC ran low on memory; the five
 512-word cells are still to run (`bash scripts/generation_matrix.sh` picks up from the
 reply cache).
+² Answered (not refused), every citation exists in the law, and one cites a gold article.
+It checks citations, not whether the rest of the answer is right; the judge's faithfulness
+covers that, as a cell average.
 
-**The pick: clause chunks, dense retrieval, reranker on**, by a rule
-([`scripts/generation_table.py`](scripts/generation_table.py)) committed while the answers
-were still being generated, before any were read: qualify by refusing at least 9 of the 10
-unanswerable questions and averaging at least 4.5 on faithfulness, rank by correct answers,
-and prefer fewer context words when the difference isn't significant. Over the 13 cells with
-answers (all qualify), clause/dense with the reranker answers 0.75 correctly with 339 words
-of context.
+**The rule's pick: clause chunks, dense retrieval, reranker on.** The rule
+([`scripts/generation_table.py`](scripts/generation_table.py)) was committed while the
+answers were being generated, before any cell's scores were printed: qualify by refusing at
+least 9 of the 10 unanswerable questions and averaging at least 4.5 on faithfulness, rank by
+valid gold citations, and prefer fewer context words when a paired test can't tell two
+cells apart (with 60 questions that test is weak, so "can't tell apart" can hide a real
+difference of several questions). Over the 13 cells with answers (all qualify), the pick
+answers 0.75 of the questions with a valid gold citation, with 339 words of context; that is
+the best of 13 on the same questions it was chosen on, so expect less on new ones.
+
+**What the project uses: the same without the reranker.** The pick beats plain clause/dense
+by one question (45 against 44 of 60; 5 against 4 discordant, p = 1.0) and 4 words. The rule
+counts context words as the cost and not the reranker's: about 60 ms a question, torch and a
+GPU. So the default stays clause/dense, a stated departure from the rule's letter on a
+difference the rule itself calls a tie; `--rerank` turns the reranker on.
 
 What the matrix says:
 
-- **Retrieval scores don't predict answers across chunkings.** 256- and 512-word windows put
-  a gold article in the top 3 as often as clauses or more (0.80 to 0.90), but answer worse:
-  0.62 to 0.68 for 256 words, 0.47 for 512 words with dense retrieval, where 9 of 47
+- **Retrieval scores don't predict answers across chunkings.** With dense retrieval or the
+  reranker, 256- and 512-word windows put a gold article in the top 3 as often as clauses or
+  more (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 for 512 words with
+  dense retrieval, where 9 of 47
   answers cite nothing and 0.64 of them cite a gold article (the pick: 0.94). A window is
   many articles under one label, and the model has to find and name the right one.
 - **The pick is not significantly better than its neighbours.** On the same 60 questions
@@ -81,17 +96,18 @@ What the matrix says:
   reranker costs about 60 ms per question and torch on a GPU; without it, clause/dense
   answers as well on this set.
 - **The reranker rescues weak retrievers.** It lifts BM25 most (256 words: hit@3 0.47 to
-  0.82, correct answers 0.32 to 0.62), because it reads the question and the chunk
+  0.82, valid gold citations 0.32 to 0.62), because it reads the question and the chunk
   together in both languages, which BM25's word matching can't. Hybrid with the reranker
   catches up with dense; dense itself gains little.
 - **Refusals follow retrieval.** The eight cells with hit@3 of 0.80 or more refuse 6 to 13
   of the 60 answerable questions, whatever the chunking; BM25 on its own refuses 28 to 38,
   and on clauses still 30 with the reranker, because its context often holds nothing
   relevant.
-- **Run-to-run drift is real.** Clause/dense here repeats S21's setup with an 8,192-token
-  context instead of 4,096: 58 of its 70 answers are word for word the same, and the
-  correct share moved from 0.72 to 0.73. Differences of a question or two between cells
-  are within that noise, which is why the pick is judged by a paired test.
+- **The context size alone changes the wording.** Clause/dense here repeats S21's setup
+  with an 8,192-token context instead of 4,096: 12 of its 70 answers changed, and one golden
+  question flipped (0.72 to 0.73). A difference of a question or two between cells is that
+  small, which is why cells are compared with a paired test. (A fresh rerun at the same
+  setting hasn't been measured; S21's reruns came from the cache.)
 
 ## Results
 
@@ -105,7 +121,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 67 (11 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 70 (11 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 

@@ -47,3 +47,26 @@ def test_evaluate_adds_a_reranked_run_of_each_retriever(empty_db: str, tmp_path:
     plain = report["results"]["structural/dense"]["questions"]
     reranked = report["results"]["structural/dense+rerank"]["questions"]
     assert any(plain[q]["top5"] != reranked[q]["top5"] for q in plain)
+
+
+class Ranked:
+    """A retriever stub: 25 chunks, the one about breaches at rank 15."""
+
+    def __init__(self) -> None:
+        self.asked: list[int] = []
+
+    def search(self, query: str, name: str, k: int) -> list[Hit]:
+        self.asked.append(k)
+        hits = [hit(f"Pasal {i}", f"filler {i}") for i in range(1, 26)]
+        hits[14] = hit("Pasal 15", "breach notice within three days")
+        return hits[:k]
+
+
+def test_the_reranker_reads_20_candidates_so_rank_15_can_reach_the_top() -> None:
+    r = Ranked()
+    out = cli._retrieve(r, rerank.OverlapReranker(), "breach notice", "dense", 5)  # type: ignore[arg-type]
+    assert r.asked == [rerank.CANDIDATES]
+    assert out[0].citation == "Pasal 15"
+    assert len(out) == 5
+    plain = cli._retrieve(r, None, "breach notice", "dense", 5)  # type: ignore[arg-type]
+    assert "Pasal 15" not in [h.citation for h in plain]
