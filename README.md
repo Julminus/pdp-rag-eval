@@ -26,9 +26,11 @@ chat page that trace every request, with an evaluation gate in CI.
 
 - With its default setup (one chunk per clause, dense retrieval, qwen2.5:7b), the assistant
   answers 0.72 of the 60 golden questions with citations that all exist in the law and
-  include a gold article, and refuses all 10 off-topic questions.
-- Eighteen setups (chunking × retriever × reranker) were measured; on 60 questions none is
-  significantly better than the default, and 512-word windows are significantly worse.
+  include a gold article (0.73 with the 8k context the matrix used), and refuses all 10
+  off-topic questions.
+- Eighteen setups (chunking × retriever × reranker) were measured on retrieval and 13 on
+  answers; on 60 questions none is significantly better than the default, and 512-word
+  windows with dense retrieval answer significantly worse (0.47).
 - Citation checks in code catch what the LLM judge misses (citations to clauses that don't
   exist), but not a real clause cited for the wrong point: see
   [the five worst answers](#where-it-goes-wrong-the-five-worst-answers).
@@ -380,7 +382,7 @@ What the five have in common:
   (id-12, id-17, en-07), one chose a wrong neighbour with the right clause in the context
   (en-29) and one is both (id-19). With the reranker, two became right, one an honest
   refusal, one found the right clause but still wrote no answer, and one dropped its
-  invented citation. Over all 60 questions the reranker still wasn't significantly better
+  wrong citation (already gone at 8k without the reranker, replaced by a real wrong one). Over all 60 questions the reranker still wasn't significantly better
   (45 against 44): it also turned 4 right answers wrong.
 - **A real clause for the wrong point passes every check.** id-17's Pasal 22 ayat (4) exists
   and was retrieved, so it shows ✅, and so does the 8k run's Pasal 33 for id-19. Only a
@@ -434,7 +436,7 @@ flowchart LR
     H --> G[generator via llm-evalkit<br/>answer + Pasal labels]
     G --> J[llm-evalkit judge<br/>+ language check]
     G --> K[citation checks<br/>exist, retrieved, gold]
-    H -.->|optional| RR[bge-reranker-v2-m3<br/>reorders the top 20] -.-> G
+    V -.->|optional| RR[bge-reranker-v2-m3<br/>reorders the top 20] -.-> H
     A[FastAPI /ask] --> E2
     K --> A
     A --> TR[(traces table)]
@@ -503,8 +505,8 @@ from Wikisource; the corrections then tell you if the transcription changed unde
 - **Not legal advice.** More than one golden answer in four misses a valid gold citation
   (17 of 60), and some wrong answers read as confident (see the five worst). Every citation
   should be checked against the law; the page marks the ones that don't exist or weren't
-  retrieved, but it can't tell a real clause cited for the wrong point (id-17 and id-19
-  there).
+  retrieved, but it can't tell a real clause cited for the wrong point (id-17, and the 8k
+  run's id-19, there).
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
