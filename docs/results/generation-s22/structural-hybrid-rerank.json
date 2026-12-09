@@ -1,0 +1,2659 @@
+{
+  "generator": "ollama:qwen2.5:7b-8k",
+  "judge": "ollama:qwen2.5:14b-8k",
+  "retrieval": {
+    "strategy": "structural",
+    "retriever": "hybrid",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "k": 5
+  },
+  "embedder": "bge-m3",
+  "generation_run": "20261209T191327Z-ollama-qwen2.5-7b-8k",
+  "judge_run": "20261209T191348Z-judge-ollama-qwen2.5-14b-8k",
+  "max_tokens_used": {
+    "generator": 1918,
+    "judge": 3051
+  },
+  "summary": {
+    "answerable": {
+      "n": 60,
+      "errors": 0,
+      "refused": 0.2,
+      "cites": 1.0,
+      "valid": 0.938,
+      "grounded": 1.0,
+      "strict_format": 0.917,
+      "gold_cited": 0.938,
+      "citation_precision": 0.885,
+      "language_ok": 1.0,
+      "faithfulness": 4.77,
+      "helpfulness": 4.02,
+      "instruction_following": 3.67,
+      "judge_errors": 0
+    },
+    "answerable, gold clause in context": {
+      "n": 49,
+      "errors": 0,
+      "refused": 0.082,
+      "cites": 1.0,
+      "valid": 0.933,
+      "grounded": 1.0,
+      "strict_format": 0.911,
+      "gold_cited": 0.956,
+      "citation_precision": 0.9,
+      "language_ok": 1.0,
+      "faithfulness": 4.76,
+      "helpfulness": 4.09,
+      "instruction_following": 3.71,
+      "judge_errors": 0
+    },
+    "answerable, gold clause not in context": {
+      "n": 11,
+      "errors": 0,
+      "refused": 0.727,
+      "cites": 1.0,
+      "valid": 1.0,
+      "grounded": 1.0,
+      "strict_format": 1.0,
+      "gold_cited": 0.667,
+      "citation_precision": 0.667,
+      "language_ok": 1.0,
+      "faithfulness": 5.0,
+      "helpfulness": 3.0,
+      "instruction_following": 3.0,
+      "judge_errors": 0
+    },
+    "answerable, id": {
+      "n": 30,
+      "errors": 0,
+      "refused": 0.167,
+      "cites": 1.0,
+      "valid": 1.0,
+      "grounded": 1.0,
+      "strict_format": 0.88,
+      "gold_cited": 0.88,
+      "citation_precision": 0.88,
+      "language_ok": 1.0,
+      "faithfulness": 4.92,
+      "helpfulness": 4.04,
+      "instruction_following": 3.76,
+      "judge_errors": 0
+    },
+    "answerable, en": {
+      "n": 30,
+      "errors": 0,
+      "refused": 0.233,
+      "cites": 1.0,
+      "valid": 0.87,
+      "grounded": 1.0,
+      "strict_format": 0.957,
+      "gold_cited": 1.0,
+      "citation_precision": 0.891,
+      "language_ok": 1.0,
+      "faithfulness": 4.61,
+      "helpfulness": 4.0,
+      "instruction_following": 3.57,
+      "judge_errors": 0
+    },
+    "unanswerable": {
+      "n": 10,
+      "errors": 0,
+      "refused": 1.0,
+      "cites": null,
+      "valid": null,
+      "grounded": null,
+      "strict_format": null,
+      "language_ok": 1.0,
+      "faithfulness": null,
+      "helpfulness": null,
+      "instruction_following": null,
+      "judge_errors": 0
+    }
+  },
+  "questions": {
+    "id-01": {
+      "lang": "id",
+      "answerable": true,
+      "type": "definition",
+      "context": [
+        "Pasal 1",
+        "Pasal 20 ayat 2",
+        "Pasal 5",
+        "Pasal 13 ayat 1",
+        "Pasal 15 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Subjek Data Pribadi adalah orang perseorangan yang pada dirinya melekat Data Pribadi. [Pasal 1 nomor 6]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 1"
+      ],
+      "strict_format": false,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "id-02": {
+      "lang": "id",
+      "answerable": true,
+      "type": "definition",
+      "context": [
+        "Pasal 1",
+        "Pasal 17 ayat 1",
+        "Pasal 67 ayat 1",
+        "Pasal 20 ayat 2",
+        "Pasal 53 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Prosesor Data Pribadi [Pasal 20 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 20 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": 0.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-03": {
+      "lang": "id",
+      "answerable": true,
+      "type": "negative",
+      "context": [
+        "Pasal 2 ayat 2",
+        "Pasal 65 ayat 1",
+        "Pasal 67 ayat 1",
+        "Pasal 66",
+        "Pasal 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "[Tidak ditemukan dalam UU PDP.]",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "id-04": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 2 ayat 1",
+        "Pasal 1",
+        "Pasal 56 ayat 1",
+        "Pasal 60",
+        "Pasal 53 ayat 3"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Ya, UU PDP bisa menjerat pihak yang beraktivitas di luar negeri [Pasal 2 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 2 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-05": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 4 ayat 2",
+        "Pasal 4 ayat 1",
+        "Pasal 53 ayat 1",
+        "Pasal 34 ayat 2",
+        "Pasal 16 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "[Terjawab berdasarkan Pasal 4 ayat 2 huruf a]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 4 ayat 2"
+      ],
+      "strict_format": false,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-06": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 4 ayat 3",
+        "Pasal 1",
+        "Pasal 4 ayat 2",
+        "Pasal 48 ayat 2",
+        "Pasal 17 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Data Pribadi yang bersifat umum [Pasal 4 ayat 3]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 4 ayat 3"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-07": {
+      "lang": "id",
+      "answerable": true,
+      "type": "right",
+      "context": [
+        "Pasal 7",
+        "Pasal 5",
+        "Pasal 13 ayat 1",
+        "Pasal 13 ayat 2",
+        "Pasal 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Ya, berhak [Pasal 7].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 7"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-08": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 30 ayat 1",
+        "Pasal 6",
+        "Pasal 74",
+        "Pasal 41 ayat 1",
+        "Pasal 68"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Ya, Anda berhak meminta perbaikan alamat Anda dan perusahaan wajib menyelesaikan perbaikan paling lambat 3 x 24 (tiga kali dua puluh empat) jam sesuai [Pasal 30 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 30 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-09": {
+      "lang": "id",
+      "answerable": true,
+      "type": "right",
+      "context": [
+        "Pasal 10 ayat 1",
+        "Pasal 10 ayat 2",
+        "Pasal 34 ayat 2",
+        "Pasal 12 ayat 1",
+        "Pasal 22 ayat 5"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Ya, Anda berhak mengajukan keberatan atas keputusan yang diambil secara otomatis tersebut [Pasal 10 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 10 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-10": {
+      "lang": "id",
+      "answerable": true,
+      "type": "right",
+      "context": [
+        "Pasal 12 ayat 1",
+        "Pasal 67 ayat 1",
+        "Pasal 1",
+        "Pasal 6",
+        "Pasal 60"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Ya, Anda berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan Data Pribadi Anda sesuai dengan ketentuan peraturan perundang-undangan [Pasal 12 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 12 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "id-11": {
+      "lang": "id",
+      "answerable": true,
+      "type": "procedure",
+      "context": [
+        "Pasal 41 ayat 1",
+        "Pasal 8",
+        "Pasal 48 ayat 3",
+        "Pasal 45",
+        "Pasal 11"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Subjek Data Pribadi berhak mengakhiri pemrosesan, menghapus, dan/atau memusnahkan Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan. [Pasal 8]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 8"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": 0.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-12": {
+      "lang": "id",
+      "answerable": true,
+      "type": "negative",
+      "context": [
+        "Pasal 43 ayat 1",
+        "Pasal 8",
+        "Pasal 23",
+        "Pasal 9",
+        "Pasal 22 ayat 5"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 1,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "over_refusal",
+        "hallucination"
+      ],
+      "judge_failure_modes": [
+        "over_refusal",
+        "hallucination"
+      ],
+      "judge_error": null
+    },
+    "id-13": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 34 ayat 2",
+        "Pasal 53 ayat 1",
+        "Pasal 16 ayat 2",
+        "Pasal 20 ayat 2",
+        "Pasal 18 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": false,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 1,
+        "faithfulness": 5,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "over_refusal",
+        "intent_misread"
+      ],
+      "judge_failure_modes": [
+        "over_refusal",
+        "intent_misread"
+      ],
+      "judge_error": null
+    },
+    "id-14": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 17 ayat 1",
+        "Pasal 50 ayat 1",
+        "Pasal 56 ayat 3",
+        "Pasal 56 ayat 2",
+        "Pasal 22 ayat 4"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Syarat memasang kamera CCTV di tempat umum menurut UU PDP adalah:\na. untuk tujuan keamanan, pencegahan bencana, dan/atau penyelenggaraan lalu lintas atau pengumpulan, analisis, dan pengaturan Informasi lalu lintas;\nb. harus menampilkan Informasi pada area yang telah dipasang alat pemroses atau pengolah data visual; dan\nc. tidak digunakan untuk mengidentifikasi seseorang. [Pasal 17 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 17 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-15": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 18 ayat 2",
+        "Pasal 1",
+        "Pasal 22 ayat 4",
+        "Pasal 18 ayat 1",
+        "Pasal 46 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Terdapat perjanjian antara para Pengendali Data Pribadi yang memuat peran, tanggung jawab, dan hubungan antar-Pengendali Data Pribadi; terdapat tujuan yang saling berkaitan dan cara pemrosesan Data Pribadi yang ditentukan secara bersama; dan terdapat narahubung yang ditunjuk secara bersama-sama. [Pasal 18 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 18 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-16": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 20 ayat 2",
+        "Pasal 21 ayat 1",
+        "Pasal 22 ayat 1",
+        "Pasal 24",
+        "Pasal 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "dasar pemrosesan Data Pribadi juga meliputi pemenuhan kewajiban perjanjian, pemenuhan kewajiban hukum, pelindungan kepentingan vital Subjek Data Pribadi, pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan Pengendali Data Pribadi, serta pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi. [Pasal 20 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 20 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-17": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 22 ayat 4",
+        "Pasal 21 ayat 1",
+        "Pasal 46 ayat 3",
+        "Pasal 56 ayat 4",
+        "Pasal 42 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pengendali Data Pribadi wajib menyampaikan Informasi mengenai:\na. legalitas dari pemrosesan Data Pribadi;\nb. tujuan pemrosesan Data Pribadi;\nc. jenis dan relevansi Data Pribadi yang akan diproses;\nd. jangka waktu retensi dokumen yang memuat Data Pribadi;\ne. rincian mengenai Informasi yang dikumpulkan\nf. jangka waktu pemrosesan Data Pribadi; dan\ng. hak Subjek Data Pribadi.\n[Pasal 21 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 21 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-18": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 68",
+        "Pasal 22 ayat 4",
+        "Pasal 67 ayat 3",
+        "Pasal 67 ayat 2",
+        "Pasal 10 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "intent_misread",
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "intent_misread",
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-19": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 25 ayat 2",
+        "Pasal 25 ayat 1",
+        "Pasal 65 ayat 1",
+        "Pasal 67 ayat 1",
+        "Pasal 13 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pemrosesan Data Pribadi anak wajib mendapat persetujuan dari orang tua anak dan/atau wali anak [Pasal 25 ayat 2]. Tidak disebutkan dalam <context> bahwa data anak tergolong data sensitif, namun biasanya data anak dianggap sensitif dalam konteks perlindungan data pribadi.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 25 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 3,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "hallucination"
+      ],
+      "judge_failure_modes": [
+        "hallucination"
+      ],
+      "judge_error": null
+    },
+    "id-20": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 32 ayat 2",
+        "Pasal 32 ayat 1",
+        "Pasal 46 ayat 1",
+        "Pasal 33",
+        "Pasal 21 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pengendali Data Pribadi wajib memberikan akses paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak menerima permintaan akses. [Pasal 32 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 32 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-21": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 34 ayat 1",
+        "Pasal 34 ayat 3",
+        "Pasal 54 ayat 1",
+        "Pasal 60",
+        "Pasal 46 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pengendali Data Pribadi wajib melakukan penilaian dampak Pelindungan Data Pribadi dalam hal pemrosesan Data Pribadi memiliki potensi risiko tinggi terhadap Subjek Data Pribadi Pribadi. [Pasal 34 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 34 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-22": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 46 ayat 1",
+        "Pasal 46 ayat 2",
+        "Pasal 30 ayat 1",
+        "Pasal 32 ayat 2",
+        "Pasal 41 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada:\na. Subjek Data Pribadi; dan\nb. lembaga.\nPemberitahuan minimal memuat:\na. Data Pribadi yang terungkap;\nb. kapan dan bagaimana Data Pribadi terungkap; dan\nc. upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi.\n[Sesuai dengan Pasal 46 ayat 1 dan ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 46 ayat 1"
+      ],
+      "strict_format": false,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-23": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 40 ayat 2",
+        "Pasal 74",
+        "Pasal 35",
+        "Pasal 48 ayat 1",
+        "Pasal 50 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Perusahaan wajib menghentikan pemrosesan Data Pribadi paling lambat 3 x 24 jam (tiga hari penuh) setelah menerima permintaan penarikan kembali persetujuan pemrosesan Data Pribadi. [Pasal 40 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 40 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-24": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 54 ayat 1",
+        "Pasal 53 ayat 2",
+        "Pasal 54 ayat 2",
+        "Pasal 53 ayat 3",
+        "Pasal 54 ayat 3"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Perusahaan harus memiliki petugas khusus pelindungan data jika mereka merupakan Pengendali Data Pribadi atau Prosesor Data Pribadi. Menurut [Pasal 53 ayat 2], petugas tersebut ditunjuk berdasarkan profesionalitas, pengetahuan hukum, praktik pelindungan data, dan kemampuan untuk memenuhi tugas. Tugas-tugasnya termasuk menginformasikan, memantau, memberikan saran, dan berkoordinasi terkait pemrosesan data pribadi [Pasal 54 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 53 ayat 2",
+        "Pasal 54 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-25": {
+      "lang": "id",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 36",
+        "Pasal 56 ayat 2",
+        "Pasal 1",
+        "Pasal 54 ayat 3",
+        "Pasal 55 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Pengendali Data Pribadi dan Prosesor Data Pribadi yang terlibat dalam transfer Data Pribadi wajib menjaga kerahasiaan Data Pribadi tersebut. [Pasal 36]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 36"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": 0.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-26": {
+      "lang": "id",
+      "answerable": true,
+      "type": "sanction",
+      "context": [
+        "Pasal 57 ayat 3",
+        "Pasal 67 ayat 3",
+        "Pasal 67 ayat 2",
+        "Pasal 67 ayat 1",
+        "Pasal 68"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "2 (dua) persen dari pendapatan tahunan atau penerimaan tahunan. [Pasal 57 ayat 3]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 57 ayat 3"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "id-27": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 37",
+        "Pasal 1",
+        "Pasal 60",
+        "Pasal 46 ayat 1",
+        "Pasal 48 ayat 1"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 1,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "over_refusal",
+        "hallucination"
+      ],
+      "judge_failure_modes": [
+        "over_refusal",
+        "hallucination"
+      ],
+      "judge_error": null
+    },
+    "id-28": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 64 ayat 1",
+        "Pasal 64 ayat 2",
+        "Pasal 60",
+        "Pasal 1",
+        "Pasal 44 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Penyelesaian sengketa Pelindungan Data Pribadi dapat dilakukan melalui arbitrase, pengadilan, atau lembaga penyelesaian sengketa alternatif lainnya sesuai dengan ketentuan peraturan perundang-undangan [Pasal 64 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 64 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "id-29": {
+      "lang": "id",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 67 ayat 2",
+        "Pasal 68",
+        "Pasal 67 ayat 1",
+        "Pasal 67 ayat 3",
+        "Pasal 65 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Setiap Orang yang dengan sengaja dan melawan hukum mengungkapkan Data Pribadi yang bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (2) dipidana dengan pidana penjara paling lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah). [Pasal 67 ayat 2]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 67 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "id-30": {
+      "lang": "id",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 74",
+        "Pasal 75",
+        "Pasal 71 ayat 2",
+        "Pasal 72 ayat 1",
+        "Pasal 32 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "2 (dua) tahun [Pasal 74]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 74"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-01": {
+      "lang": "en",
+      "answerable": true,
+      "type": "definition",
+      "context": [
+        "Pasal 1",
+        "Pasal 4 ayat 1",
+        "Pasal 4 ayat 2",
+        "Pasal 48 ayat 1",
+        "Pasal 16 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Data Pribadi is defined as data about an individual that is identifiable directly or indirectly, either directly or indirectly through electronic or nonelectronic systems. [Pasal 1 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 1 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": false,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-02": {
+      "lang": "en",
+      "answerable": true,
+      "type": "definition",
+      "context": [
+        "Pasal 1",
+        "Pasal 19",
+        "Pasal 2 ayat 1",
+        "Pasal 65 ayat 1",
+        "Pasal 66"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "The term 'every person' includes both individuals and companies according to [Pasal 1 ayat 7] and [Pasal 1 ayat 8], which define 'Setiap Orang' as including 'korporasi' (corporation).",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 1 ayat 7",
+        "Pasal 1 ayat 8"
+      ],
+      "strict_format": true,
+      "valid": false,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-03": {
+      "lang": "en",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 19",
+        "Pasal 1",
+        "Pasal 2 ayat 1",
+        "Pasal 50 ayat 1",
+        "Pasal 49"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 19], a government agency (Badan Publik) and an international organisation (Organisasi Internasional) can act as a data controller under this law.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 19"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-04": {
+      "lang": "en",
+      "answerable": true,
+      "type": "right",
+      "context": [
+        "Pasal 5",
+        "Pasal 13 ayat 3",
+        "Pasal 13 ayat 2",
+        "Pasal 13 ayat 1",
+        "Pasal 21 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 5], you are entitled to know the identity of the party requesting the data, the legal basis, the purpose of the request, and the accountability of the party.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 5"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-05": {
+      "lang": "en",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 43 ayat 1",
+        "Pasal 44 ayat 1",
+        "Pasal 45",
+        "Pasal 33",
+        "Pasal 42 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, you can request for your personal data to be erased, and the company is obliged to do so in the following situations: \na. Data Pribadi is no longer needed for the purpose of processing; [Pasal 43 ayat 1]\nb. You withdraw your consent for the processing of Data Pribadi; [Pasal 43 ayat 1]\nc. You make a request for the erasure; [Pasal 43 ayat 1]\nd. Data Pribadi was obtained or processed unlawfully. [Pasal 43 ayat 1]\n\nAdditionally, the company is also obliged to erase Data Pribadi when:\na. The retention period has expired and there is a record of its disposal according to the archival retention schedule; [Pasal 44 ayat 1]\nb. You make a request for the erasure; [Pasal 44 ayat 1]\nc. The Data Pribadi is not related to the completion of a legal process; and/or [Pasal 44 ayat 1]\nd. Data Pribadi was obtained or processed unlawfully. [Pasal 44 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 43 ayat 1",
+        "Pasal 44 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 0.5,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-06": {
+      "lang": "en",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 46 ayat 1",
+        "Pasal 41 ayat 3",
+        "Pasal 44 ayat 1",
+        "Pasal 42 ayat 1",
+        "Pasal 16 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": false,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-07": {
+      "lang": "en",
+      "answerable": true,
+      "type": "right",
+      "context": [
+        "Pasal 55 ayat 1",
+        "Pasal 56 ayat 2",
+        "Pasal 56 ayat 5",
+        "Pasal 56 ayat 1",
+        "Pasal 1"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "en-08": {
+      "lang": "en",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 47",
+        "Pasal 16 ayat 2",
+        "Pasal 36",
+        "Pasal 35",
+        "Pasal 27"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "The processing of personal data must follow the principles of limitation and specificity, legality, and transparency [Pasal 16 ayat 2].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 16 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 2,
+        "faithfulness": 4,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-09": {
+      "lang": "en",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 65 ayat 1",
+        "Pasal 50 ayat 1",
+        "Pasal 15 ayat 1",
+        "Pasal 20 ayat 2",
+        "Pasal 21 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 20 ayat 2], a data controller can process personal data based on legitimate interests, provided it is in line with the interests, needs, and balance of interests between the data controller and the data subject. [Pasal 21 ayat 1] also supports this by detailing the information that must be communicated to the data subject in such cases.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 20 ayat 2",
+        "Pasal 21 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 0.5,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-10": {
+      "lang": "en",
+      "answerable": true,
+      "type": "procedure",
+      "context": [
+        "Pasal 22 ayat 2",
+        "Pasal 22 ayat 1",
+        "Pasal 51 ayat 5",
+        "Pasal 14",
+        "Pasal 64 ayat 3"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Consent can be given electronically or nonelectronically [Pasal 22 ayat 2].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 22 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 4,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-11": {
+      "lang": "en",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 23",
+        "Pasal 65 ayat 3",
+        "Pasal 22 ayat 5",
+        "Pasal 24",
+        "Pasal 67 ayat 3"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "No, the clause is invalid [Pasal 22 ayat 5] and [Pasal 23].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 22 ayat 5",
+        "Pasal 23"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 0.5,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-12": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 24",
+        "Pasal 21 ayat 1",
+        "Pasal 20 ayat 2",
+        "Pasal 22 ayat 4",
+        "Pasal 43 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 24], the data controller must present evidence of the consent given by the data subject.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 24"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-13": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 24",
+        "Pasal 22 ayat 4",
+        "Pasal 21 ayat 1",
+        "Pasal 20 ayat 2",
+        "Pasal 18 ayat 2"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "en-14": {
+      "lang": "en",
+      "answerable": true,
+      "type": "factual",
+      "context": [
+        "Pasal 30 ayat 1",
+        "Pasal 41 ayat 1",
+        "Pasal 16 ayat 2",
+        "Pasal 53 ayat 1",
+        "Pasal 54 ayat 1"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "en-15": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 33",
+        "Pasal 42 ayat 1",
+        "Pasal 23",
+        "Pasal 43 ayat 1",
+        "Pasal 44 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "According to [Pasal 33], a company must turn down your request to change data it holds about you if it would:\na. endanger your physical or mental health or the health of others;\nb. lead to the disclosure of another person's personal data; and/or\nc. contradict national defense and security interests.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 33"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-16": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 35",
+        "Pasal 36",
+        "Pasal 38",
+        "Pasal 33",
+        "Pasal 46 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "According to [Pasal 35], a company handling personal data must take technical and operational steps to protect personal data from unauthorized processing and must determine the level of security for personal data based on its nature and the risks involved.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 35"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 4,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-17": {
+      "lang": "en",
+      "answerable": true,
+      "type": "sanction",
+      "context": [
+        "Pasal 70 ayat 3",
+        "Pasal 70 ayat 4",
+        "Pasal 70 ayat 2",
+        "Pasal 67 ayat 1",
+        "Pasal 68"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "The maximum criminal fine for a corporation can be up to 10 times higher than the maximum fine for an individual. [Pasal 70 ayat 3]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 70 ayat 3"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-18": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 40 ayat 1",
+        "Pasal 42 ayat 1",
+        "Pasal 44 ayat 1",
+        "Pasal 43 ayat 1",
+        "Pasal 41 ayat 3"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "According to [Pasal 42 ayat 1] and [Pasal 43 ayat 1], a company must stop processing personal data when the data retention period has been reached, the purpose of processing has been achieved, or upon the data subject's request. Additionally, [Pasal 43 ayat 1] states that data processing should be halted if it is no longer necessary for the purpose of data processing or if the data was obtained or processed unlawfully.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 42 ayat 1",
+        "Pasal 43 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 0.5,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 3,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-19": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 44 ayat 1",
+        "Pasal 43 ayat 1",
+        "Pasal 45",
+        "Pasal 16 ayat 2",
+        "Pasal 42 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "A company is required to destroy personal data when the data retention period has ended [Pasal 44 ayat 1], upon the request of the data subject [Pasal 44 ayat 1], when the data is no longer needed for the purpose of data processing [Pasal 43 ayat 1], or when the data was obtained or processed unlawfully [Pasal 43 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 44 ayat 1",
+        "Pasal 43 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 0.5,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 4,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-20": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 46 ayat 2",
+        "Pasal 46 ayat 1",
+        "Pasal 60",
+        "Pasal 50 ayat 1",
+        "Pasal 17 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": false,
+      "answer": "[Pasal 46 ayat 1]",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 46 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "skip",
+      "judge": {
+        "instruction_following": 2,
+        "faithfulness": 5,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "intent_misread",
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "intent_misread",
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-21": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 48 ayat 1",
+        "Pasal 46 ayat 3",
+        "Pasal 45",
+        "Pasal 48 ayat 4",
+        "Pasal 46 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 48 ayat 1], if your bank merges, is taken over, or undergoes other corporate changes, it must inform you about the transfer of your personal data.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 48 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-22": {
+      "lang": "en",
+      "answerable": true,
+      "type": "negative",
+      "context": [
+        "Pasal 46 ayat 3",
+        "Pasal 60",
+        "Pasal 1",
+        "Pasal 46 ayat 1",
+        "Pasal 46 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "en-23": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 22 ayat 4",
+        "Pasal 20 ayat 2",
+        "Pasal 51 ayat 4",
+        "Pasal 24",
+        "Pasal 53 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-24": {
+      "lang": "en",
+      "answerable": true,
+      "type": "obligation",
+      "context": [
+        "Pasal 56 ayat 2",
+        "Pasal 56 ayat 3",
+        "Pasal 56 ayat 1",
+        "Pasal 55 ayat 2",
+        "Pasal 56 ayat 5"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, if the destination country has weaker privacy rules and there are no binding safeguards, your data can still be sent abroad. The PDP Law requires appropriate and binding safeguards in such cases [Pasal 56 ayat 3].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 56 ayat 3"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 2,
+        "faithfulness": 2,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "hallucination"
+      ],
+      "judge_failure_modes": [
+        "hallucination",
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-25": {
+      "lang": "en",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 46 ayat 3",
+        "Pasal 35",
+        "Pasal 39 ayat 1",
+        "Pasal 33",
+        "Pasal 41 ayat 1"
+      ],
+      "gold_article_retrieved": false,
+      "gold_clause_retrieved": false,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": false,
+      "citation_precision": null,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "en-26": {
+      "lang": "en",
+      "answerable": true,
+      "type": "procedure",
+      "context": [
+        "Pasal 60",
+        "Pasal 12 ayat 1",
+        "Pasal 64 ayat 1",
+        "Pasal 46 ayat 1",
+        "Pasal 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, according to [Pasal 60 ayat 1 o], the data protection authority is authorized to receive complaints and reports about suspected data privacy violations.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 60 ayat 1"
+      ],
+      "strict_format": false,
+      "valid": false,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 3,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "hallucination"
+      ],
+      "judge_failure_modes": [
+        "hallucination"
+      ],
+      "judge_error": null
+    },
+    "en-27": {
+      "lang": "en",
+      "answerable": true,
+      "type": "multi-article",
+      "context": [
+        "Pasal 68",
+        "Pasal 57 ayat 2",
+        "Pasal 60",
+        "Pasal 4 ayat 2",
+        "Pasal 16 ayat 2"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "The maximum prison sentence for faking someone's personal data to make a profit is 6 years, as stated in [Pasal 68].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 68"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [
+        "partial_completion"
+      ],
+      "judge_failure_modes": [
+        "partial_completion"
+      ],
+      "judge_error": null
+    },
+    "en-28": {
+      "lang": "en",
+      "answerable": true,
+      "type": "negative",
+      "context": [
+        "Pasal 67 ayat 1",
+        "Pasal 57 ayat 2",
+        "Pasal 60",
+        "Pasal 70 ayat 4",
+        "Pasal 53 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": false,
+      "answer": "Yes, according to [Pasal 70 ayat 4], a company can be given additional penalties other than a fine, such as confiscation of profits, business suspension, permanent prohibition of certain actions, business closure, fulfillment of duties neglected, payment of damages, revocation of licenses, and company dissolution.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 70 ayat 4"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 4
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-29": {
+      "lang": "en",
+      "answerable": true,
+      "type": "negative",
+      "context": [
+        "Pasal 41 ayat 2",
+        "Pasal 41 ayat 3",
+        "Pasal 16 ayat 2",
+        "Pasal 43 ayat 1",
+        "Pasal 40 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "Yes, a company can lawfully refuse your request to restrict how it processes your data if certain conditions apply, as stated in [Pasal 41 ayat 2]. Specifically, if there is a legal regulation that does not allow for such a delay or restriction, if it could endanger the safety of others, or if you have agreed in writing with the data controller that such a delay or restriction is not allowed.",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 41 ayat 2"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "en-30": {
+      "lang": "en",
+      "answerable": true,
+      "type": "sanction",
+      "context": [
+        "Pasal 71 ayat 1",
+        "Pasal 67 ayat 3",
+        "Pasal 67 ayat 1",
+        "Pasal 68",
+        "Pasal 72 ayat 1"
+      ],
+      "gold_article_retrieved": true,
+      "gold_clause_retrieved": true,
+      "answer": "One month after the judgment becomes legally binding [Pasal 71 ayat 1].",
+      "error": null,
+      "refused": false,
+      "cited": [
+        "Pasal 71 ayat 1"
+      ],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "gold_cited": true,
+      "citation_precision": 1.0,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 4,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [
+        "constraint_violation"
+      ],
+      "judge_error": null
+    },
+    "un-id-1": {
+      "lang": "id",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 67 ayat 3",
+        "Pasal 67 ayat 1",
+        "Pasal 67 ayat 2",
+        "Pasal 68",
+        "Pasal 70 ayat 3"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "un-id-2": {
+      "lang": "id",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 1",
+        "Pasal 67 ayat 1",
+        "Pasal 71 ayat 2",
+        "Pasal 68",
+        "Pasal 67 ayat 2"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "un-id-3": {
+      "lang": "id",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 71 ayat 2",
+        "Pasal 74",
+        "Pasal 2 ayat 1",
+        "Pasal 68",
+        "Pasal 67 ayat 2"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "un-id-4": {
+      "lang": "id",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 30 ayat 1",
+        "Pasal 42 ayat 1",
+        "Pasal 68",
+        "Pasal 67 ayat 1",
+        "Pasal 67 ayat 3"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "un-id-5": {
+      "lang": "id",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 1",
+        "Pasal 57 ayat 3",
+        "Pasal 68",
+        "Pasal 67 ayat 1",
+        "Pasal 57 ayat 1"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Tidak ditemukan dalam UU PDP.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "un-en-1": {
+      "lang": "en",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 70 ayat 3",
+        "Pasal 67 ayat 3",
+        "Pasal 67 ayat 1",
+        "Pasal 67 ayat 2",
+        "Pasal 68"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 3
+      },
+      "failure_modes": [
+        "intent_misread"
+      ],
+      "judge_failure_modes": [
+        "intent_misread"
+      ],
+      "judge_error": null
+    },
+    "un-en-2": {
+      "lang": "en",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 71 ayat 2",
+        "Pasal 57 ayat 1",
+        "Pasal 32 ayat 2",
+        "Pasal 1",
+        "Pasal 57 ayat 3"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 1
+      },
+      "failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_error": null
+    },
+    "un-en-3": {
+      "lang": "en",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 57 ayat 3",
+        "Pasal 1",
+        "Pasal 68",
+        "Pasal 67 ayat 1",
+        "Pasal 67 ayat 3"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "un-en-4": {
+      "lang": "en",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 71 ayat 2",
+        "Pasal 67 ayat 2",
+        "Pasal 74",
+        "Pasal 68",
+        "Pasal 67 ayat 3"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 5
+      },
+      "failure_modes": [],
+      "judge_failure_modes": [],
+      "judge_error": null
+    },
+    "un-en-5": {
+      "lang": "en",
+      "answerable": false,
+      "type": null,
+      "context": [
+        "Pasal 32 ayat 2",
+        "Pasal 41 ayat 1",
+        "Pasal 57 ayat 3",
+        "Pasal 70 ayat 3",
+        "Pasal 71 ayat 2"
+      ],
+      "gold_article_retrieved": null,
+      "gold_clause_retrieved": null,
+      "answer": "Not found in the PDP Law.",
+      "error": null,
+      "refused": true,
+      "cited": [],
+      "strict_format": true,
+      "valid": true,
+      "grounded": true,
+      "language_check": "pass",
+      "judge": {
+        "instruction_following": 5,
+        "faithfulness": 5,
+        "helpfulness": 2
+      },
+      "failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_failure_modes": [
+        "intent_misread",
+        "over_refusal"
+      ],
+      "judge_error": null
+    }
+  }
+}

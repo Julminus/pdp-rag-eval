@@ -3,19 +3,95 @@
 A bilingual (Indonesian and English) question-answering assistant over Indonesia's Personal
 Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and generation
 measured, not assumed. So far: the law as clean, structured text, a pgvector index, three
-retrievers and a 60-question golden set that measures them, and answers that cite their
-articles, scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by
-deterministic citation checks; the experiment matrix and an evaluation gate come next (see
-[What's next](#whats-next)).
+retrievers and a reranker, a 60-question golden set, answers that cite their articles,
+scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic
+citation checks, and the experiment matrix below that picks the setup; an API, a UI and an
+evaluation gate come next (see [What's next](#whats-next)).
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** session 3 of 6 (the text and the index; retrieval and the golden set; cited
-> answers). Not legal advice, now or later: a model answering from a statute can be wrong,
+> **Status:** session 4 of 6 (the text and the index; retrieval and the golden set; cited
+> answers; the experiment matrix). Not legal advice, now or later: a model answering from a statute can be wrong,
 > and the numbers below say how often.
+
+## The experiment matrix
+
+Every chunking × retriever × reranker cell, measured twice: does retrieval put a gold
+article in the top 3, and does the generator then answer with valid citations that include
+a gold article ("correct": the share of the 60 golden questions). From
+[`docs/results/matrix-s22.json`](docs/results/matrix-s22.json) and
+[`docs/results/generation-s22/`](docs/results/generation-s22/) (qwen2.5:7b answering and
+qwen2.5:14b judging, both with an 8,192-token context, from
+[`ollama/`](ollama/); reranker
+[bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) over the retriever's
+top 20; times on one RTX 5080):
+
+![hit@3 for every chunking and retriever, without and with the reranker](docs/img/matrix-s22.png)
+
+| Chunks / retriever | Reranker | hit@3 | Words in the top 5 | ms per question | **Correct answers** | Refused (of 60) | Faithfulness |
+|---|---|---|---|---|---|---|---|
+| clause / dense |  | 0.83 | 343 | 11 | 0.73 | 6 | 4.74 |
+| **clause / dense** | **yes** | 0.88 | 339 | 72 | **0.75** | 9 | 4.76 |
+| clause / bm25 |  | 0.32 | 282 | 0 | 0.27 | 38 | 4.59 |
+| clause / bm25 | yes | 0.52 | 364 | 49 | 0.45 | 30 | 4.90 |
+| clause / hybrid |  | 0.65 | 380 | 11 | 0.57 | 17 | 4.81 |
+| clause / hybrid | yes | 0.83 | 406 | 78 | 0.70 | 12 | 4.77 |
+| 256 words / dense |  | 0.87 | 1,223 | 10 | 0.62 | 11 | 4.73 |
+| 256 words / dense | yes | 0.90 | 1,248 | 86 | 0.68 | 10 | 4.66 |
+| 256 words / bm25 |  | 0.47 | 1,216 | 0 | 0.32 | 28 | 4.56 |
+| 256 words / bm25 | yes | 0.82 | 1,202 | 70 | 0.62 | 11 | 4.63 |
+| 256 words / hybrid |  | 0.73 | 1,266 | 10 | 0.42 | 18 | 4.69 |
+| 256 words / hybrid | yes | 0.90 | 1,250 | 85 | 0.68 | 9 | 4.63 |
+| 512 words / dense |  | 0.80 | 2,542 | 10 | 0.47 | 13 | 4.77 |
+| 512 words / dense | yes | 0.90 | 2,553 | 96 | not run¹ | – | – |
+| 512 words / bm25 |  | 0.57 | 2,432 | 0 | not run¹ | – | – |
+| 512 words / bm25 | yes | 0.85 | 2,433 | 80 | not run¹ | – | – |
+| 512 words / hybrid |  | 0.87 | 2,549 | 10 | not run¹ | – | – |
+| 512 words / hybrid | yes | 0.90 | 2,552 | 96 | not run¹ | – | – |
+
+Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
+question's embedding comes from a disk cache); with 11 windows of 512 words, the reranker
+reorders all of them whatever the retriever, so those reranked rows are the same ranking.
+¹ The answer run was stopped after 13 cells because the PC ran low on memory; the five
+512-word cells are still to run (`bash scripts/generation_matrix.sh` picks up from the
+reply cache).
+
+**The pick: clause chunks, dense retrieval, reranker on**, by a rule
+([`scripts/generation_table.py`](scripts/generation_table.py)) committed while the answers
+were still being generated, before any were read: qualify by refusing at least 9 of the 10
+unanswerable questions and averaging at least 4.5 on faithfulness, rank by correct answers,
+and prefer fewer context words when the difference isn't significant. Over the 13 cells with
+answers (all qualify), clause/dense with the reranker answers 0.75 correctly with 339 words
+of context.
+
+What the matrix says:
+
+- **Retrieval scores don't predict answers across chunkings.** 256- and 512-word windows put
+  a gold article in the top 3 as often as clauses or more (0.80 to 0.90), but answer worse:
+  0.62 to 0.68 for 256 words, 0.47 for 512 words with dense retrieval, where 9 of 47
+  answers cite nothing and 0.64 of them cite a gold article (the pick: 0.94). A window is
+  many articles under one label, and the model has to find and name the right one.
+- **The pick is not significantly better than its neighbours.** On the same 60 questions
+  it differs from clause/dense without the reranker on 9 (5 against 4, exact McNemar
+  p = 1.0) and from 256-word windows with the reranker on 12 (8 against 4, p = 0.39). It
+  *is* better than 512-word windows with dense retrieval (19 against 2, p = 0.0002). The
+  reranker costs about 60 ms per question and torch on a GPU; without it, clause/dense
+  answers as well on this set.
+- **The reranker rescues weak retrievers.** It lifts BM25 most (256 words: hit@3 0.47 to
+  0.82, correct answers 0.32 to 0.62), because it reads the question and the chunk
+  together in both languages, which BM25's word matching can't. Hybrid with the reranker
+  catches up with dense; dense itself gains little.
+- **Refusals follow retrieval.** The eight cells with hit@3 of 0.80 or more refuse 6 to 13
+  of the 60 answerable questions, whatever the chunking; BM25 on its own refuses 28 to 38,
+  and on clauses still 30 with the reranker, because its context often holds nothing
+  relevant.
+- **Run-to-run drift is real.** Clause/dense here repeats S21's setup with an 8,192-token
+  context instead of 4,096: 58 of its 70 answers are word for word the same, and the
+  correct share moved from 0.72 to 0.73. Differences of a question or two between cells
+  are within that noise, which is why the pick is judged by a paired test.
 
 ## Results
 
@@ -29,7 +105,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 64 (10 of them against a real pgvector), 99% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 67 (11 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -236,6 +312,9 @@ uv run pdp-rag search "Berapa denda maksimal untuk mengumpulkan data pribadi sec
 uv run pdp-rag search "Can I ask a company to delete my data?" --strategy fixed-512
 uv run pdp-rag evaluate                   # retrieval over the golden set
 uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b qwen2.5:14b)
+uv sync --extra rerank                    # torch + bge-reranker-v2-m3, for --rerank
+uv run pdp-rag evaluate --rerank BAAI/bge-reranker-v2-m3   # the retrieval matrix
+bash scripts/generation_matrix.sh         # answers for every cell (8k models from ollama/)
 ```
 
 `make test` runs the tests with a fake embedder (no Ollama needed; CI does the same);
@@ -251,10 +330,13 @@ from Wikisource; the corrections then tell you if the transcription changed unde
 - **Corrections as data, not edits.** The committed text is exactly what Wikisource
   serves; the fixes sit in their own file with the reason for each. Re-fetching can't
   silently undo them, and anyone can audit them.
-- **One clause per chunk.** A clause is the unit a lawyer cites, and the answers will cite
-  it. Clauses are short (median 22 words), so a question can match a clause that only makes
-  sense with its article; the next sessions measure whether the fixed windows' extra
-  context does better.
+- **One clause per chunk.** A clause is the unit a lawyer cites, and the answers cite it.
+  Clauses are short (median 22 words), so a question can match a clause that only makes
+  sense with its article; the matrix measured the alternative, and 256- and 512-word
+  windows retrieved as well but answered worse.
+- **A reranker as an optional extra.** It needs torch and a GPU for 60 ms a question, and on
+  this set it doesn't significantly improve the answers of the pick, so the project runs
+  without it (`uv sync --extra rerank` adds it).
 - **pgvector, not a separate vector database.** 191 vectors fit anywhere; Postgres keeps the
   chunks, their metadata and the vectors in one place, and the later evaluation gate can
   query them with SQL.
@@ -289,11 +371,11 @@ checked).
 
 ## What's next
 
-1. The experiment matrix (chunking × retriever × reranker, with the answers scored too), and
-   a hybrid that weighs BM25 by the question's language.
-2. Unanswerable questions *inside* the law's topic (written before looking at answers), and
-   a prompt that asks for full sentences, tested on its own.
-3. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
+1. The five 512-word answer cells the matrix couldn't finish.
+2. An API and UI, and a CI gate that fails a change that lowers retrieval or faithfulness.
+3. Unanswerable questions *inside* the law's topic (written before looking at answers), a
+   prompt that asks for full sentences, and a hybrid that weighs BM25 by the question's
+   language, each tested on its own.
 
 ## License
 

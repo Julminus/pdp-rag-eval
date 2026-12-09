@@ -1,0 +1,203 @@
+{
+  "rule": "1. A cell qualifies if it refuses at least 9 of the 10 unanswerable questions and its\n   answers average at least 4.5 on the judge's faithfulness.\n2. The primary measure is `correct`: the share of the 60 golden questions answered (not\n   refused) with citations that all exist in the law and include a gold article.\n3. The winner is the qualifying cell with the highest `correct`, except that a cell whose\n   difference from it is not significant (exact paired McNemar test on the same 60\n   questions, p >= 0.05) and needs fewer context words wins instead: equal quality for\n   less context is cheaper and faster.",
+  "winner": "structural/dense+rerank",
+  "reason": "the highest share correct",
+  "best_by_correct": "structural/dense+rerank",
+  "cells": {
+    "fixed-256/bm25+rerank": {
+      "hit@3": 0.8167,
+      "words@5": 1202,
+      "correct": 0.617,
+      "refused": 0.183,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.857,
+      "valid": 0.896,
+      "faithfulness": 4.63,
+      "helpfulness": 3.96,
+      "max_tokens": {
+        "generator": 3757,
+        "judge": 4888
+      }
+    },
+    "fixed-256/bm25": {
+      "hit@3": 0.4667,
+      "words@5": 1216,
+      "correct": 0.317,
+      "refused": 0.467,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.594,
+      "valid": 1.0,
+      "faithfulness": 4.56,
+      "helpfulness": 4.03,
+      "max_tokens": {
+        "generator": 3626,
+        "judge": 4727
+      }
+    },
+    "fixed-256/dense+rerank": {
+      "hit@3": 0.9,
+      "words@5": 1248,
+      "correct": 0.683,
+      "refused": 0.167,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.88,
+      "valid": 0.94,
+      "faithfulness": 4.66,
+      "helpfulness": 3.92,
+      "max_tokens": {
+        "generator": 3757,
+        "judge": 4888
+      }
+    },
+    "fixed-256/dense": {
+      "hit@3": 0.8667,
+      "words@5": 1223,
+      "correct": 0.617,
+      "refused": 0.183,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.857,
+      "valid": 0.898,
+      "faithfulness": 4.73,
+      "helpfulness": 4.1,
+      "max_tokens": {
+        "generator": 3638,
+        "judge": 9284
+      }
+    },
+    "fixed-256/hybrid+rerank": {
+      "hit@3": 0.9,
+      "words@5": 1250,
+      "correct": 0.683,
+      "refused": 0.15,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.863,
+      "valid": 0.941,
+      "faithfulness": 4.63,
+      "helpfulness": 3.9,
+      "max_tokens": {
+        "generator": 3757,
+        "judge": 4888
+      }
+    },
+    "fixed-256/hybrid": {
+      "hit@3": 0.7333,
+      "words@5": 1266,
+      "correct": 0.417,
+      "refused": 0.3,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.738,
+      "valid": 0.85,
+      "faithfulness": 4.69,
+      "helpfulness": 4.02,
+      "max_tokens": {
+        "generator": 3679,
+        "judge": 4788
+      }
+    },
+    "fixed-512/dense": {
+      "hit@3": 0.8,
+      "words@5": 2542,
+      "correct": 0.467,
+      "refused": 0.217,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.638,
+      "valid": 0.921,
+      "faithfulness": 4.77,
+      "helpfulness": 3.89,
+      "max_tokens": {
+        "generator": 6816,
+        "judge": 7932
+      }
+    },
+    "structural/bm25+rerank": {
+      "hit@3": 0.5167,
+      "words@5": 364,
+      "correct": 0.45,
+      "refused": 0.5,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.933,
+      "valid": 0.967,
+      "faithfulness": 4.9,
+      "helpfulness": 4.1,
+      "max_tokens": {
+        "generator": 1880,
+        "judge": 2997
+      }
+    },
+    "structural/bm25": {
+      "hit@3": 0.3167,
+      "words@5": 282,
+      "correct": 0.267,
+      "refused": 0.633,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.727,
+      "valid": 1.0,
+      "faithfulness": 4.59,
+      "helpfulness": 3.86,
+      "max_tokens": {
+        "generator": 1783,
+        "judge": 2873
+      }
+    },
+    "structural/dense+rerank": {
+      "hit@3": 0.8833,
+      "words@5": 339,
+      "correct": 0.75,
+      "refused": 0.15,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.941,
+      "valid": 0.941,
+      "faithfulness": 4.76,
+      "helpfulness": 4.24,
+      "max_tokens": {
+        "generator": 1984,
+        "judge": 3099
+      }
+    },
+    "structural/dense": {
+      "hit@3": 0.8333,
+      "words@5": 343,
+      "correct": 0.733,
+      "refused": 0.1,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.87,
+      "valid": 0.943,
+      "faithfulness": 4.74,
+      "helpfulness": 4.22,
+      "max_tokens": {
+        "generator": 1923,
+        "judge": 3035
+      }
+    },
+    "structural/hybrid+rerank": {
+      "hit@3": 0.8333,
+      "words@5": 406,
+      "correct": 0.7,
+      "refused": 0.2,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.938,
+      "valid": 0.938,
+      "faithfulness": 4.77,
+      "helpfulness": 4.02,
+      "max_tokens": {
+        "generator": 1918,
+        "judge": 3051
+      }
+    },
+    "structural/hybrid": {
+      "hit@3": 0.65,
+      "words@5": 380,
+      "correct": 0.567,
+      "refused": 0.283,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.86,
+      "valid": 0.929,
+      "faithfulness": 4.81,
+      "helpfulness": 4.07,
+      "max_tokens": {
+        "generator": 1961,
+        "judge": 3071
+      }
+    }
+  }
+}
