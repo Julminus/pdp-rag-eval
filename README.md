@@ -13,12 +13,27 @@ chat page that trace every request, with an evaluation gate in CI.
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+> **Not legal advice.** A model answering from a statute can be wrong; the numbers below say
+> how often.
+>
 > **Status:** the six planned sessions are done (the text and the index; retrieval and the
 > golden set; cited answers; the experiment matrix; the API, the UI and the gate; this
-> write-up), except five answer cells of the matrix. Not legal advice: a model answering
-> from a statute can be wrong, and the numbers below say how often.
+> write-up), except five answer cells of the matrix.
 
 ![The chat page: an English question, the answer citing Pasal 8, the citation checked](docs/img/ui-s23.png)
+
+**In brief:**
+
+- With its default setup (one chunk per clause, dense retrieval, qwen2.5:7b), the assistant
+  answers 0.72 of the 60 golden questions with citations that all exist in the law and
+  include a gold article, and refuses all 10 off-topic questions.
+- Eighteen setups (chunking × retriever × reranker) were measured; on 60 questions none is
+  significantly better than the default, and 512-word windows are significantly worse.
+- Citation checks in code catch what the LLM judge misses (citations to clauses that don't
+  exist), but not a real clause cited for the wrong point: see
+  [the five worst answers](#where-it-goes-wrong-the-five-worst-answers).
+- Every push re-scores a regression subset in CI from recorded model calls; the
+  [diagram](#how-it-works) shows the pieces.
 
 ## The experiment matrix
 
@@ -56,14 +71,7 @@ top 20; times on one RTX 5080):
 | 512 words / hybrid | yes | 0.90 | 2,552 | 96 | not run¹ | – | – |
 
 Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
-question's embedding comes from a disk cache); with 11 windows of 512 words, the reranker
-reorders all of them after dense or hybrid retrieval, so those two reranked rows are the
-same ranking (59 of 60 questions; one fifth place differs), while BM25's list can be shorter
-(it drops windows with no word in common). The two reranked 256-word rows share their
-context on 50 of the 60 golden questions (and all 10 unanswerable), so they aren't
-independent results either. The `max_tokens_used` figures in these files add up the tokens
-of a judge's re-ask (they were written before that was fixed), so a figure above 8,192 is
-two requests, not one cut prompt.
+question's embedding comes from a disk cache).
 ¹ The answer run was stopped after 13 cells because the PC ran low on memory; the five
 512-word cells are still to run (`bash scripts/generation_matrix.sh` picks up from the
 reply cache).
@@ -116,6 +124,14 @@ What the matrix says:
   small, which is why cells are compared with a paired test. (A fresh rerun at the same
   setting hasn't been measured; S21's reruns came from the cache.)
 
+Notes on the table: with 11 windows of 512 words, the reranker reorders all of them after
+dense or hybrid retrieval, so those two reranked rows are the same ranking (59 of 60
+questions; one fifth place differs), while BM25's list can be shorter (it drops windows with
+no word in common). The two reranked 256-word rows share their context on 50 of the 60
+golden questions (and all 10 unanswerable), so they aren't independent results either. The
+`max_tokens_used` figures in these files add up the tokens of a judge's re-ask (they were
+written before that was fixed), so a figure above 8,192 is two requests, not one cut prompt.
+
 ## Use it
 
 ```bash
@@ -126,7 +142,7 @@ make app                                  # or both in Docker (compose profile "
 ```
 
 `POST /ask {"question": "...", "lang": "id" | "en" | null}` retrieves the top 5 clauses
-(dense, the matrix's default), answers through llm-evalkit's Ollama provider with the
+(dense, the project's default), answers through llm-evalkit's Ollama provider with the
 evaluation's prompts, and returns the answer, each citation checked (does it exist in the
 law, was it retrieved), the clauses with their similarity, latency and tokens. The
 language is detected from the question when not given. Every request, failed ones
@@ -136,7 +152,7 @@ citations, latency per stage, tokens, error), readable at `GET /traces`; `GET /h
 message, which can name hosts, goes only to the server log, and the trace keeps the kind.
 `GET /traces` has no authentication and shows every question asked, so it stays on
 127.0.0.1 (as compose publishes it). Measured by hand on one RTX 5080 with the models warm: 13 to 67 ms to
-retrieve and 0.25 to 0.4 s to answer; the first request after a model load took 3.8 to 5.2 s.
+retrieve and 0.25 to 0.41 s to answer; the first request after a model load took 3.8 to 5.2 s.
 
 The chat page shows the answer with each citation marked ✅ (in the law and retrieved),
 ⚠️ (in the law, not retrieved) or ❌ (not in the law), the retrieved clauses, and the
@@ -193,7 +209,9 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 94 (24 against a real pgvector; 5 of the chat page, which CI skips without the ui extra), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
+
+The tests today: 94 (24 against a real pgvector; 5 of the chat page, which CI skips without
+the ui extra), 97% branch coverage, and 3 more with bge-m3 itself (opt-in).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -247,7 +265,8 @@ What the table says, and what it doesn't:
 - **The top setups are not distinguishable on 60 questions.** Clause/dense and
   512-word/hybrid each find a gold article in the top 3 where the other doesn't on 4 and 6
   questions; an exact paired (McNemar) test gives p = 0.75. What does differ is the context
-  each needs; the next sessions measure what that context does to the answers.
+  each needs; [the experiment matrix](#the-experiment-matrix) measures what that context
+  does to the answers.
 - Run it yourself: `uv run pdp-rag evaluate --out results.json` (about 10 s once the
   index exists). The JSON has every question's top 5, the chance baselines, and scores by
   language, question type and difficulty.
@@ -310,7 +329,7 @@ What that says:
   citing a gold article. They average 3.5 on helpfulness against 4.25 for the others, but one
   of them (en-07) is also a retrieval miss scored 1; without it, 4.0. The prompt's
   "briefly" may cause this; changing the prompt after reading these answers would tune it
-  on the test set, so the next session tests it on its own.
+  on the test set, so it is left for [What's next](#whats-next).
 - **The judge is not a refusal grader.** llm-evalkit's rubric was written for chat: its
   lowest anchors name "a refusal" as a failure. Here the judge scored the 15 refusals
   anywhere from 1 to 5 on helpfulness, and gave a correct one (id-27, no gold in the
@@ -323,7 +342,8 @@ What that says:
   forms after the answers were read, which changes what the checks read, not what the model
   wrote.
 
-One generator, one prompt and one retrieval setup: the next session varies them. Run it
+One generator, one prompt and one retrieval setup; the experiment matrix varies the
+retrieval (not the generator or the prompt). Run it
 yourself with `uv run pdp-rag generate --out results.json` (Ollama with qwen2.5:7b and
 qwen2.5:14b pulled). Replies are cached in `data/cache` (not committed), so a second run on
 the same machine gives the same numbers in seconds; a fresh run elsewhere may differ
@@ -334,34 +354,40 @@ slightly, as Ollama's outputs do across machines and model loads.
 Of the 60 golden questions in
 [`docs/results/generation-s21.json`](docs/results/generation-s21.json) (the default setup),
 17 miss a valid gold citation. Some are honest refusals: the clause with the answer wasn't
-retrieved, and the model said so. The five below are the ones that would mislead a reader,
-picked by reading all 17 against the law: answers that give a wrong legal basis, cite
-something that doesn't exist, or don't answer. Each is tagged with
-[llm-evalkit's failure modes](https://github.com/Julminus/llm-evalkit), next to the tags its
-judge gave.
+retrieved, and the model said so. Five of the rest, picked by reading all 17 against the
+law, are the ones most likely to mislead a reader: answers that give a wrong legal basis,
+cite a real clause for the wrong point, cite something that doesn't exist, or don't answer.
+Two more come close: id-25 (applies the rule for transfers abroad to a transfer inside
+Indonesia) and id-11 (lists the rights instead of how to ask for them). Each is tagged with
+[llm-evalkit's failure modes](https://github.com/Julminus/llm-evalkit), next to its judge's
+tags; the last column is the same question in the matrix's reranked clause/dense run.
 
-| Question | What the model said | What the law says | Cause | Failure mode (judge's tags, faithfulness) |
-|---|---|---|---|---|
-| id-12: when can the rights to erasure or to withdraw consent not be used? | The grounds on which a controller must refuse *access to change* data [Pasal 33] | The exceptions are in Pasal 15 ayat (1): defence, law enforcement, public interest, financial supervision, statistics and research | Retrieval: Pasal 15 wasn't in the top 5, and the model answered the nearest question instead of refusing | intent_misread (partial_completion; 5) |
-| en-29: can a company refuse my request to restrict processing? | Yes, on Pasal 33's grounds (safety, others' data, national security) | Pasal 41 ayat (2): another law forbids it, it endangers others' safety, or a written agreement rules it out | Generation: Pasal 41 ayat (2) was in the context, third; the model used the second clause instead | hallucination (partial_completion; 5) |
-| id-25: data handed to another company in Indonesia: who must protect it? | Both parties, at a level "equal to or higher than this law" [Pasal 56 ayat 2] | Pasal 55 ayat (2): both controllers must protect it under this law. Pasal 56 is the rule for transfers *abroad* | Generation: Pasal 55 ayat (2) was in the context; the cross-border rule was applied to a domestic transfer | hallucination (partial_completion; 4) |
-| id-19: an app for primary-school pupils: whose consent, and is children's data sensitive? | Parents' or guardians' consent [Pasal 25 ayat 2], correct; children's data is sensitive [Pasal 23 ayat 1 huruf b] | True (Pasal 4 ayat (2) letter e), but Pasal 23 is about void contract clauses and has no clauses at all | Generation: the right article wasn't retrieved; the model kept a true fact and invented its source | hallucination (hallucination; 3) |
-| en-07: can I take my data to a new provider? | `[Pasal 56 ayat 1] [Pasal 55 ayat 1]`, nothing else | Pasal 13 ayat (1) and (2): the right to get your data in a usable format and send it to another controller | Retrieval brought cross-border *transfer* clauses for a question about *portability*; the model cited them without a word | partial_completion, format_error (intent_misread, partial_completion, over_refusal; 5) |
+| Question | What the model said | What the law says | Cause | Failure mode (judge's tags; faithfulness) | With the reranker |
+|---|---|---|---|---|---|
+| id-12: when can the rights to erasure or to withdraw consent not be used? | The grounds on which a controller must refuse *access to change* data [Pasal 33] | The exceptions are in Pasal 15 ayat (1): defence, law enforcement, public interest, financial supervision, statistics and research | Retrieval: Pasal 15 wasn't in the top 5, and the model answered the nearest question instead of refusing | intent_misread (partial_completion; 5) | Refused, which is right for its context |
+| en-29: can a company refuse my request to restrict processing? | Yes, on Pasal 33's grounds (safety, others' data, national security) | Pasal 41 ayat (2): another law forbids it, it endangers others' safety, or a written agreement rules it out | Generation: Pasal 41 ayat (2) was the third chunk; the model used the second (Pasal 33) | hallucination (partial_completion; 5) | Right: all three clauses of Pasal 41 in the context, cites ayat (2) |
+| id-17: when asking for consent, what must a company tell people? | That it must be explained clearly, in simple language, other purposes included [Pasal 22 ayat 4] | Pasal 21 ayat (1): seven items (legal basis, purpose, kind of data, retention, details, processing period, the person's rights). Pasal 22 ayat (4) is about the request's form | Retrieval: Pasal 21 ayat (1) wasn't in the context; a real clause was cited for the wrong point, so the citation check passes it | intent_misread (partial_completion; 4) | Right: lists the seven items from Pasal 21 ayat (1) |
+| id-19: an app for primary-school pupils: whose consent, and is children's data sensitive? | Parents' or guardians' consent [Pasal 25 ayat 2], correct; children's data is sensitive [Pasal 23 ayat 1 huruf b] | True in substance (Pasal 4 ayat (2) letter e lists children's data as *specific* data), but Pasal 23 is about void contract clauses and has no clauses at all | Both: the right article wasn't retrieved, and the model invented a source for a true fact | hallucination (hallucination; 3) | No invented citation, but hedged ("may be sensitive"). Without the reranker, the 8k run cites Pasal 33 instead: real, wrong, and passed by the check |
+| en-07: can I take my data to a new provider? | `[Pasal 56 ayat 1] [Pasal 55 ayat 1]`, nothing else | Pasal 13 ayat (1) and (2): the right to get your data in a usable format and send it to another controller | Retrieval brought cross-border *transfer* clauses for a question about *portability*; the model cited them without a word | intent_misread, partial_completion (intent_misread, partial_completion, over_refusal; 5) | The right clause, `[Pasal 13 ayat 2]`, but still nothing else |
 
 What the five have in common:
 
 - **Faithful to the context is not right about the law.** The judge gave four of the five a
   faithfulness of 4 or 5: each answer does repeat something in its context. The context was
-  the wrong part of the law, or the model picked the wrong clause in it. Faithfulness
-  scores can't replace a check against the gold clause.
-- **Two of five are retrieval, three are generation.** Better retrieval (the reranker, a
-  clause's neighbours in the context) would help id-12 and en-07; en-29 and id-25 had the
-  right clause and chose a nearby wrong one, which is a generator's error a bigger model or
-  a prompt asking it to compare clauses might fix; id-19's invented citation is caught by
-  the deterministic check, and the API marks it ❌ for the reader.
-- **Refusing would have been better in at least two.** id-12 and en-07 had no relevant
-  clause in the context, and the system prompt says to refuse then; the model answered
-  anyway. The unanswerable set (all off-topic) never tested that.
+  the wrong part of the law, or the model picked the wrong chunk in it. Faithfulness scores
+  can't replace a check against the gold clause.
+- **Mostly retrieval, and the reranker helped every one.** Three are retrieval misses
+  (id-12, id-17, en-07), one chose a wrong neighbour with the right clause in the context
+  (en-29) and one is both (id-19). With the reranker, two became right, one an honest
+  refusal, one found the right clause but still wrote no answer, and one dropped its
+  invented citation. Over all 60 questions the reranker still wasn't significantly better
+  (45 against 44): it also turned 4 right answers wrong.
+- **A real clause for the wrong point passes every check.** id-17's Pasal 22 ayat (4) exists
+  and was retrieved, so it shows ✅, and so does the 8k run's Pasal 33 for id-19. Only a
+  reader with the law, or a gold label, catches it.
+- **Refusing would have been better in all four retrieval misses that were answered**
+  (id-11, id-12, id-17, en-07): no relevant clause was in the context, and the system prompt
+  says to refuse then. The unanswerable set (all off-topic) never tested that.
 
 ## The text, and the six corrections
 
@@ -408,17 +434,19 @@ flowchart LR
     H --> G[generator via llm-evalkit<br/>answer + Pasal labels]
     G --> J[llm-evalkit judge<br/>+ language check]
     G --> K[citation checks<br/>exist, retrieved, gold]
+    H -.->|optional| RR[bge-reranker-v2-m3<br/>reorders the top 20] -.-> G
     A[FastAPI /ask] --> E2
     K --> A
     A --> TR[(traces table)]
     U[Streamlit page] --> A
+    R[(gate/: recorded<br/>vectors and replies)] -->|replayed in CI| GT[pdp-rag gate]
 ```
 
 - **Structural chunks** are one clause each, with a first line naming it and its chapter
   ("UU PDP Pasal 20 ayat (2) (BAB VI Kewajiban Pengendali ...)"), so whatever is retrieved
   is one citable unit. An article without numbered clauses is one chunk.
 - **Fixed windows** cut the same text every 256 or 512 words, overlapping by 32, blind to
-  the structure: the baseline the next sessions compare against. A window records every
+  the structure: the baseline the matrix compares against. A window records every
   article it touches, so it can still be scored against gold articles.
 - **Embeddings** are bge-m3 (multilingual, so an English question can find Indonesian
   text) through Ollama's `/api/embed`, cached on disk by model and text.
@@ -427,7 +455,8 @@ flowchart LR
 
 ## Quickstart
 
-Needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com) with
+The commands below build and measure everything; [Use it](#use-it) is the short way to the
+API and the page. Needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com) with
 `ollama pull bge-m3`.
 
 ```bash
@@ -465,23 +494,23 @@ from Wikisource; the corrections then tell you if the transcription changed unde
   p = 1.0), so the project runs without it, a stated departure from the rule's pick (see the
   matrix); `uv sync --extra rerank` adds it.
 - **pgvector, not a separate vector database.** 191 vectors fit anywhere; Postgres keeps the
-  chunks, their metadata and the vectors in one place, and the later evaluation gate can
-  query them with SQL.
+  chunks, their metadata, the vectors and the API's traces in one place.
 - **Sizes in words.** bge-m3 splits Indonesian words into more than one token each, so a
   512-word window is several hundred tokens more than 512, still well inside its 8,192.
 
 ## Limits
 
-- **Not legal advice.** About one golden answer in four misses a valid gold citation, and
-  some wrong answers read as confident (see the five above). Every citation should be
-  checked against the law; the page marks the ones that don't exist or weren't retrieved,
-  but it can't tell a real clause cited for the wrong point.
+- **Not legal advice.** More than one golden answer in four misses a valid gold citation
+  (17 of 60), and some wrong answers read as confident (see the five worst). Every citation
+  should be checked against the law; the page marks the ones that don't exist or weren't
+  retrieved, but it can't tell a real clause cited for the wrong point (id-17 and id-19
+  there).
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
   unanswerable questions are all off-topic.
 - **One small local generator and judge.** qwen2.5:7b answers and qwen2.5:14b grades, both
-  through Ollama on one GPU. The judge misses half the invalid citations and scores
+  through Ollama on one GPU. The judge flagged only 2 of the 4 invalid citations and scores
   refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
 - **The law as enacted.** The Constitutional Court has ruled on UU PDP
@@ -518,9 +547,10 @@ checked).
 1. The five 512-word answer cells the matrix couldn't finish.
 2. The failures above: unanswerable questions *inside* the law's topic, a prompt that asks
    the model to compare the retrieved clauses before citing one, and a clause's neighbours
-   (the rest of its article) in the context, each measured on its own against the gate
-   (questions written before looking at answers).
-3. A prompt that asks for full sentences (6 answers were a bare citation), and a hybrid that
+   (the rest of its article) in the context, each measured on its own on the full golden
+   set (with new questions written before looking at answers).
+3. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
+   citations), and a hybrid that
    weighs BM25 by the question's language, each tested on its own.
 4. A lawyer's and a native speaker's read of the golden set.
 
