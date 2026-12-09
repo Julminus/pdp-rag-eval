@@ -9,7 +9,11 @@ many words of context the top 5 chunks cost. For clause chunks the clause-level 
 - hit@k: some gold article is in the top k
 - recall@k: the share of the question's gold articles covered by the top k
 - MRR: 1 / the rank of the first relevant chunk (0 if none in the top 10)
-- nDCG@10: binary relevance by rank, against the best ranking the index allows
+- nDCG@10: each gold article earns credit once, at the first rank that covers it, against
+  one new gold article per rank (so a clause retriever isn't asked to also return every
+  other clause of a gold article, and a window holding two gold articles can't exceed 1)
+- hit@k by chance: what a random ranking of the same chunks would score, the floor that
+  big windows start from (a top 3 of 11 windows is a quarter of the law)
 """
 
 from __future__ import annotations
@@ -51,6 +55,20 @@ class Question:
         return {g.pasal for g in self.gold}
 
 
+LANGS = {"id", "en"}
+TYPES = {
+    "factual",
+    "definition",
+    "right",
+    "obligation",
+    "sanction",
+    "procedure",
+    "multi-article",
+    "negative",
+}
+DIFFICULTIES = {"", "easy", "paraphrased", "multi", "negative"}
+
+
 def load_questions(path: Path, pasals: Sequence[Pasal]) -> list[Question]:
     """Read the golden set and check it against the law: every gold clause exists, and each
     question's `support` quote is in its first gold clause, word for word."""
@@ -58,6 +76,11 @@ def load_questions(path: Path, pasals: Sequence[Pasal]) -> list[Question]:
     by_number = {p.number: p for p in pasals}
     out = []
     for row in data["questions"]:
+        for field, allowed in (("lang", LANGS), ("type", TYPES), ("difficulty", DIFFICULTIES)):
+            if row.get(field, "") not in allowed:
+                raise ValueError(
+                    f"{row['id']}: {field} {row.get(field)!r} not in {sorted(allowed)}"
+                )
         gold = tuple(Gold(int(g["pasal"]), g.get("ayat")) for g in row["gold"])
         for g in gold:
             p = by_number.get(g.pasal)
@@ -88,9 +111,7 @@ def relevant(hit: Hit, q: Question) -> bool:
     return bool(set(hit.pasals) & q.articles)
 
 
-def score(
-    q: Question, hits: Sequence[Hit], relevant_in_index: int, clauses: bool = False
-) -> dict[str, float]:
+def score(q: Question, hits: Sequence[Hit], clauses: bool = False) -> dict[str, float]:
     """The metrics for one question. `clauses`: the hits are clause chunks, so the
     clause-level hit rate means something (a window is never one clause)."""
     rel = [relevant(h, q) for h in hits[:10]]
@@ -102,9 +123,14 @@ def score(
         out[f"recall@{k}"] = len(covered) / len(q.articles)
     first = next((i for i, r in enumerate(rel, start=1) if r), None)
     out["mrr"] = 1 / first if first else 0.0
-    dcg = sum(1 / math.log2(i + 2) for i, r in enumerate(rel) if r)
-    ideal = sum(1 / math.log2(i + 2) for i in range(min(relevant_in_index, 10)))
-    out["ndcg@10"] = dcg / ideal if ideal else 0.0
+    seen: set[int] = set()
+    dcg = 0.0
+    for i, h in enumerate(hits[:10]):
+        new = (set(h.pasals) & q.articles) - seen
+        seen |= new
+        dcg += len(new) / math.log2(i + 2)
+    ideal = sum(1 / math.log2(i + 2) for i in range(min(len(q.articles), 10)))
+    out["ndcg@10"] = min(dcg / ideal, 1.0)
     out["context_words@5"] = float(sum(len(h.text.split()) for h in hits[:5]))
     if clauses:
         gold = {(g.pasal, g.ayat) for g in q.gold}
@@ -112,8 +138,11 @@ def score(
     return out
 
 
-def relevant_chunks(q: Question, chunks: Sequence[Chunk]) -> int:
-    return sum(1 for c in chunks if set(c.pasals) & q.articles)
+def chance_hit(q: Question, chunks: Sequence[Chunk], k: int) -> float:
+    """P(some relevant chunk is in the top k) for a random ranking of the chunks."""
+    n = len(chunks)
+    misses = n - sum(1 for c in chunks if set(c.pasals) & q.articles)
+    return 1 - math.comb(misses, min(k, n)) / math.comb(n, min(k, n))
 
 
 def summarize(rows: Sequence[dict[str, float]]) -> dict[str, float]:

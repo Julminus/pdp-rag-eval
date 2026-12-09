@@ -2,7 +2,9 @@
 #
 # Written by Claude (an AI model, Anthropic) on 2026-12-10 from data/uu-27-2022.txt with the
 # six corrections in src/pdp_rag_eval/corrections.json applied. No native speaker or lawyer
-# has reviewed it yet: treat gold labels as a first draft until someone has.
+# has reviewed it yet: treat gold labels as a first draft until someone has. A fresh Claude
+# reviewer then read all 60 against the law and added second gold articles to en-03, en-14,
+# en-16, id-07 and id-23, and relabelled id-06 and id-15 easy (they reuse the law's words).
 #
 # Fields:
 #   id          id-01..id-30 (Indonesian), en-01..en-30 (English).
@@ -62,7 +64,7 @@ questions:
     lang: id
     question: "Kalau nama, agama, dan kewarganegaraan seseorang digabung sampai orangnya bisa dikenali, gabungan itu masuk golongan data apa?"
     type: factual
-    difficulty: paraphrased
+    difficulty: easy
     gold: [{pasal: 4, ayat: 3}]
     support: "f. Data Pribadi yang dikombinasikan untuk mengidentifikasi seseorang."
 
@@ -71,7 +73,7 @@ questions:
     question: "Apakah saya berhak meminta salinan data pribadi saya yang disimpan sebuah perusahaan?"
     type: right
     difficulty: easy
-    gold: [{pasal: 7, ayat: null}]
+    gold: [{pasal: 7, ayat: null}, {pasal: 32, ayat: 1}]
     support: "berhak mendapatkan akses dan memperoleh salinan Data Pribadi tentang dirinya"
 
   - id: id-08
@@ -134,7 +136,7 @@ questions:
     lang: id
     question: "Dua perusahaan ingin mengelola data pelanggan bersama-sama. Apa yang minimal harus mereka sepakati?"
     type: obligation
-    difficulty: paraphrased
+    difficulty: easy
     gold: [{pasal: 18, ayat: 2}]
     support: "terdapat perjanjian antara para Pengendali Data Pribadi yang memuat peran, tanggung jawab, dan hubungan antar-Pengendali Data Pribadi"
 
@@ -199,7 +201,7 @@ questions:
     question: "Kalau saya mencabut izin penggunaan data saya, apa yang wajib dilakukan perusahaan dan seberapa cepat?"
     type: multi-article
     difficulty: multi
-    gold: [{pasal: 40, ayat: 1}, {pasal: 40, ayat: 2}, {pasal: 9, ayat: null}]
+    gold: [{pasal: 40, ayat: 1}, {pasal: 40, ayat: 2}, {pasal: 9, ayat: null}, {pasal: 43, ayat: 1}]
     support: "wajib menghentikan pemrosesan Data Pribadi dalam hal Subjek Data Pribadi menarik kembali persetujuan"
 
   - id: id-24
@@ -279,7 +281,7 @@ questions:
     question: "Can a government agency or an international organisation act as a data controller under this law?"
     type: factual
     difficulty: paraphrased
-    gold: [{pasal: 19, ayat: null}]
+    gold: [{pasal: 19, ayat: null}, {pasal: 1, ayat: null}]
     support: "Pengendali Data Pribadi dan Prosesor Data Pribadi meliputi:"
 
   - id: en-04
@@ -367,7 +369,7 @@ questions:
     question: "When does the personal data protection law come into force?"
     type: factual
     difficulty: easy
-    gold: [{pasal: 76, ayat: null}]
+    gold: [{pasal: 76, ayat: null}, {pasal: 74, ayat: null}]
     support: "Undang-Undang ini mulai berlaku pada tanggal diundangkan."
 
   - id: en-15
@@ -383,7 +385,7 @@ questions:
     question: "What does a company have to do to keep the personal data it handles secure?"
     type: obligation
     difficulty: paraphrased
-    gold: [{pasal: 35, ayat: null}]
+    gold: [{pasal: 35, ayat: null}, {pasal: 39, ayat: 1}, {pasal: 39, ayat: 2}]
     support: "penyusunan dan penerapan langkah teknis operasional untuk melindungi Data Pribadi"
 
   - id: en-17

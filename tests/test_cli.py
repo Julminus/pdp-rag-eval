@@ -74,4 +74,9 @@ def test_evaluate(empty_db: str, tmp_path: Path, capsys: pytest.CaptureFixture[s
     row = report["results"]["structural/bm25"]
     assert set(row) >= {"overall", "lang=id", "lang=en", "questions"}
     assert len(row["questions"]) == 60
-    assert 0 <= row["overall"]["hit@3"] <= 1
+    per_question = [r["hit@3"] for r in row["questions"].values()]
+    assert row["overall"]["hit@3"] == round(sum(per_question) / 60, 4)  # the summary is their mean
+    assert all(len(r["top5"]) <= 5 for r in row["questions"].values())
+    assert (
+        0 < report["chance"]["structural"]["hit@3"] < report["chance"]["structural"]["hit@10"] < 1
+    )

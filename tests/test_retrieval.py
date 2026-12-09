@@ -49,25 +49,26 @@ def hit(*pasals: int, ayat: int | None = None, words: int = 10) -> Hit:
 def test_metrics_by_hand() -> None:
     question = q([(5, None), (30, 1)])  # two gold articles
     hits = [hit(9), hit(30, ayat=1), hit(12), hit(5), hit(30, ayat=2)]
-    s = evaluate.score(question, hits, relevant_in_index=4, clauses=True)
+    s = evaluate.score(question, hits, clauses=True)
     assert (s["hit@1"], s["hit@3"]) == (0.0, 1.0)
     assert (s["recall@3"], s["recall@5"]) == (0.5, 1.0)
     assert s["mrr"] == 0.5
-    dcg = 1 / math.log2(3) + 1 / math.log2(5) + 1 / math.log2(6)
-    ideal = sum(1 / math.log2(i + 2) for i in range(4))
+    # Pasal 30 first at rank 2, Pasal 5 at rank 4; the second Pasal 30 clause earns nothing.
+    dcg = 1 / math.log2(3) + 1 / math.log2(5)
+    ideal = 1 + 1 / math.log2(3)
     assert s["ndcg@10"] == pytest.approx(dcg / ideal)
     assert s["context_words@5"] == 50
     assert s["clause_hit@3"] == 1.0  # Pasal 30 ayat (1) at rank 2
 
 
 def test_a_window_counts_for_every_article_it_holds() -> None:
-    s = evaluate.score(q([(5, None)]), [hit(4, 5, 6)], relevant_in_index=1)
+    s = evaluate.score(q([(5, None)]), [hit(4, 5, 6)])
     assert (s["hit@1"], s["mrr"], s["ndcg@10"]) == (1.0, 1.0, 1.0)
     assert "clause_hit@3" not in s  # a window is never one clause
 
 
 def test_nothing_found() -> None:
-    s = evaluate.score(q([(5, None)]), [], relevant_in_index=3)
+    s = evaluate.score(q([(5, None)]), [])
     assert s["mrr"] == s["ndcg@10"] == s["recall@10"] == 0.0
 
 
@@ -114,3 +115,24 @@ def test_the_golden_set_is_valid(pasals: list[law.Pasal]) -> None:
     assert {q.difficulty for q in questions} == {"easy", "paraphrased", "multi", "negative"}
     for q in questions:  # the question never names its article
         assert not any(f"pasal {a}" in q.question.lower() for a in q.articles), q.id
+
+
+def test_ndcg_never_exceeds_one_for_a_window_with_two_gold_articles() -> None:
+    s = evaluate.score(q([(5, None), (6, None)]), [hit(5, 6), hit(9)])
+    assert s["ndcg@10"] == 1.0
+
+
+def test_chance_hit_by_hand() -> None:
+    chunks = [chunk(i, "x", (i,)) for i in range(1, 11)]  # ten one-article chunks
+    question = q([(3, None)])
+    assert evaluate.chance_hit(question, chunks, 1) == pytest.approx(0.1)
+    assert evaluate.chance_hit(question, chunks, 3) == pytest.approx(
+        1 - math.comb(9, 3) / math.comb(10, 3)
+    )
+    assert evaluate.chance_hit(question, chunks, 20) == 1.0
+
+
+def test_the_loader_rejects_unknown_labels(tmp_path: Path, pasals: list[law.Pasal]) -> None:
+    row = '  - {id: a, lang: en, question: "breach?", type: obligaton, gold: [{pasal: 46, ayat: 1}], support: "paling lambat 3 x 24"}\n'
+    with pytest.raises(ValueError, match="a: type 'obligaton' not in"):
+        evaluate.load_questions(write(tmp_path, row), pasals)

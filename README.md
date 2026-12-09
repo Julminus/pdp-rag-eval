@@ -26,7 +26,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 48 (6 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 51 (6 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -43,40 +43,46 @@ Four questions are an anecdote; the golden set below is the measurement.
 
 Three chunkings × three retrievers, each asked all 60 golden questions
 ([`data/golden/questions.yaml`](data/golden/questions.yaml): 30 Indonesian, 30 English,
-56 different articles, every gold clause and quote checked against the law when the file
-loads). From [`docs/results/retrieval-s20.json`](docs/results/retrieval-s20.json), with
-bge-m3 for dense retrieval:
+56 different articles; every gold clause and quote is checked against the law when the
+file loads). From [`docs/results/retrieval-s20.json`](docs/results/retrieval-s20.json),
+with bge-m3 for dense retrieval:
 
-| Chunks / retriever | hit@1 | hit@3 | recall@5 | MRR | nDCG@10 | words in the top 5 |
-|---|---|---|---|---|---|---|
-| **clause / dense** | **0.75** | **0.83** | 0.85 | **0.81** | 0.70 | **343** |
-| clause / BM25 | 0.25 | 0.32 | 0.33 | 0.29 | 0.26 | 282 |
-| clause / hybrid | 0.43 | 0.65 | 0.69 | 0.55 | 0.48 | 380 |
-| 256 words / dense | 0.70 | 0.83 | 0.91 | 0.79 | 0.75 | 1,223 |
-| 256 words / BM25 | 0.30 | 0.47 | 0.50 | 0.41 | 0.41 | 1,216 |
-| 256 words / hybrid | 0.50 | 0.72 | 0.80 | 0.65 | 0.68 | 1,266 |
-| 512 words / dense | 0.55 | 0.78 | 0.89 | 0.70 | 0.75 | 2,542 |
-| 512 words / BM25 | 0.35 | 0.57 | 0.65 | 0.51 | 0.61 | 2,432 |
-| 512 words / hybrid | 0.52 | **0.87** | **0.93** | 0.70 | **0.76** | 2,549 |
+| Chunks / retriever | hit@1 | hit@3 | hit@3 by chance | recall@5 | MRR | nDCG@10 | words in the top 5 |
+|---|---|---|---|---|---|---|---|
+| **clause / dense** | **0.78** | 0.85 | 0.06 | 0.85 | **0.83** | 0.82 | **343** |
+| clause / BM25 | 0.25 | 0.32 | 0.06 | 0.32 | 0.29 | 0.31 | 282¹ |
+| clause / hybrid | 0.45 | 0.65 | 0.06 | 0.67 | 0.56 | 0.58 | 380 |
+| 256 words / dense | 0.72 | **0.87** | 0.23 | 0.91 | 0.81 | **0.83** | 1,223 |
+| 256 words / BM25 | 0.32 | 0.47 | 0.23 | 0.49 | 0.42 | 0.47 | 1,216 |
+| 256 words / hybrid | 0.52 | 0.73 | 0.23 | 0.80 | 0.66 | 0.73 | 1,266 |
+| 512 words / dense | 0.57 | 0.80 | 0.37 | 0.90 | 0.71 | 0.77 | 2,542 |
+| 512 words / BM25 | 0.35 | 0.57 | 0.37 | 0.65 | 0.51 | 0.61 | 2,432 |
+| 512 words / hybrid | 0.53 | **0.87** | 0.37 | **0.94** | 0.70 | 0.77 | 2,549 |
 
-A chunk counts as relevant if it contains a gold article. For clause chunks, the exact gold
-clause is in the top 3 for 0.82 of the questions.
+A chunk counts as relevant if it contains a gold article; nDCG gives each gold article
+credit once, at the first rank that covers it. "By chance" is what a random ranking of the
+same chunks scores: there are only 11 windows of 512 words, so any three of them hold a
+quarter of the law. For clause chunks, the exact gold clause is in the top 3 for 0.83 of
+the questions. ¹ BM25 returns fewer than 5 chunks for 3 questions (no word in common).
 
 What the table says, and what it doesn't:
 
+- **Dense retrieval over clauses is the efficient choice so far:** the first result is right
+  for 78% of the questions, with a seventh of the context of 512-word windows, from a chance
+  floor of 6%. 256-word windows score about the same (0.87 at hit@3) at 3.6 times the context.
 - **BM25 can't cross languages.** On the 30 English questions it finds a gold article in
-  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 and 0.83).
+  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 and 0.87).
 - **Hybrid isn't free.** Fusing BM25 with equal weight (reciprocal rank fusion) drags clause
-  retrieval from 0.83 to 0.65 (English: 0.83 to 0.57), because BM25's English rankings are
-  noise. With 512-word windows it helps (0.78 to 0.87), but those windows hold several
-  articles each, so a "hit" costs 7 times the context (2,549 words against 343).
-- **The best clause setup and the best window setup are not distinguishable here.** With
-  60 questions, hit@3 of 0.83 has a 95% interval of about 0.72 to 0.91, and 0.87 one of
-  0.76 to 0.93. What does differ is the context each needs; the next sessions measure what
-  that context does to the answers.
+  retrieval from 0.85 to 0.65 (English: 0.87 to 0.57), because BM25's English rankings are
+  noise. With 512-word windows it helps (0.80 to 0.87), from a chance floor of 0.37 and at
+  7.4 times the context of clauses.
+- **The top setups are not distinguishable on 60 questions.** Clause/dense and
+  512-word/hybrid each find a gold article in the top 3 where the other doesn't on 5 and 6
+  questions; a paired (McNemar) test puts that far from significant. What does differ is the
+  context each needs; the next sessions measure what that context does to the answers.
 - Run it yourself: `uv run pdp-rag evaluate --out results.json` (about 10 s once the
-  index exists). The JSON has every question's top 5 and scores by language, question type
-  and difficulty.
+  index exists). The JSON has every question's top 5, the chance baselines, and scores by
+  language, question type and difficulty.
 
 ## The text, and the six corrections
 
@@ -191,8 +197,9 @@ one correction that adds a word (Pasal 4) was then checked by eye on the scanned
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
-checked against the law by code; whether the gold is the *right* answer is a legal reading
-no one has checked).
+checked against the law by code, and a second subagent read all 60 and added five missing
+gold articles; whether each gold is the *right* answer is a legal reading no person has
+checked).
 
 ## What's next
 

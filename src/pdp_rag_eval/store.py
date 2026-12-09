@@ -94,7 +94,13 @@ def search(
     vector: Sequence[float], strategy: str, embedder: str, k: int = 5, url: str | None = None
 ) -> list[Hit]:
     """The k chunks nearest to the vector, among the strategy's chunks embedded by the same
-    model (vectors from two models aren't comparable)."""
+    model (vectors from two models aren't comparable).
+
+    shortcut: at this size Postgres scans and sorts exactly instead of using the HNSW index.
+    On a table big enough for the planner to pick HNSW, the strategy filter would apply after
+    the index scan (capped by hnsw.ef_search, 40) and could return fewer than k rows; then
+    `set hnsw.iterative_scan = relaxed_order` or one index per strategy.
+    """
     with psycopg.connect(url or database_url()) as conn:
         indexed = {
             r[0]

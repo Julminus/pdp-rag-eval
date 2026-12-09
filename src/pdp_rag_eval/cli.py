@@ -110,10 +110,6 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(main())
-
-
 def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     """Scores for every strategy x retriever: overall, by language, by question type, and
     per question (its top-5 citations), so a regression can be traced to its questions."""
@@ -128,8 +124,7 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
             rows, per_question = [], {}
             for q in questions:
                 hits = r.search(q.question, name, 10)
-                n_relevant = evaluate.relevant_chunks(q, chunks)
-                row = evaluate.score(q, hits, n_relevant, clauses=strategy == "structural")
+                row = evaluate.score(q, hits, clauses=strategy == "structural")
                 rows.append((q, row))
                 per_question[q.id] = {"top5": [h.citation for h in hits[:5]], **row}
             groups: dict[str, list[dict[str, float]]] = {}
@@ -141,9 +136,25 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
                 **{g: evaluate.summarize(v) for g, v in sorted(groups.items())},
                 "questions": per_question,
             }
+    chance = {
+        strategy: {
+            f"hit@{k}": round(
+                sum(evaluate.chance_hit(q, chunking.chunk(pasals, strategy), k) for q in questions)
+                / len(questions),
+                4,
+            )
+            for k in evaluate.KS
+        }
+        for strategy in args.strategies
+    }
     return {
         "golden": str(args.golden).replace("\\", "/"),
+        "chance": chance,
         "questions": len(questions),
         "embedder": embedder.name,
         "results": results,
     }
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
