@@ -36,7 +36,8 @@ def test_ingest_and_search(
     )
     out = capsys.readouterr().out.splitlines()
     assert len(out) == 2
-    assert "Pasal" in out[0]
+    assert " Pasal " in out[0]
+    assert "UU PDP" not in out[0]  # the clause's text, not the chunk's header line
 
 
 def test_errors_exit_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

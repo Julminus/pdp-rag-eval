@@ -77,3 +77,26 @@ def test_make(tmp_path: Path) -> None:
     assert isinstance(embed.make("fake-hash", tmp_path), embed.FakeEmbedder)
     assert isinstance(embed.make("bge-m3", tmp_path), embed.CachedEmbedder)
     assert isinstance(embed.make("bge-m3"), embed.OllamaEmbedder)
+
+
+def test_a_cut_off_cache_line_is_skipped(tmp_path: Path) -> None:
+    path = tmp_path / "c.jsonl"
+    cached = embed.CachedEmbedder(Counting(), path)
+    cached.embed(["a", "bb"])
+    path.write_text(path.read_text(encoding="utf-8") + '{"key": "trunc', encoding="utf-8")
+    again = embed.CachedEmbedder(Counting(), path)
+    assert again.embed(["a", "bb"])[1][0] == 2.0  # both still served, nothing re-embedded
+    assert again.inner.calls == []  # type: ignore[attr-defined]
+
+
+def test_the_cache_keeps_finished_batches_when_one_fails(tmp_path: Path) -> None:
+    class FailsSecond(Counting):
+        def embed(self, texts: Any) -> list[list[float]]:
+            if self.calls:
+                raise OSError("Ollama went away")
+            return super().embed(texts)
+
+    cached = embed.CachedEmbedder(FailsSecond(), tmp_path / "c.jsonl")
+    with pytest.raises(OSError, match="went away"):
+        cached.embed([str(i) for i in range(40)])  # 2 batches: 32, then 8
+    assert len(embed.CachedEmbedder(Counting(), tmp_path / "c.jsonl").cache) == 32

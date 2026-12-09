@@ -1,18 +1,5 @@
 [
  {
-  "pasal": 1,
-  "problem": "Point 9 (Badan Publik) is broken across two lines; the second line has no number and reads as a stray paragraph. Officially it is one point.",
-  "wikisource_lines": [
-   "9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau",
-   "Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri."
-  ],
-  "corrected_lines": [
-   "9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri."
-  ],
-  "confidence": "high",
-  "evidence": "PDF p.3: '9. Badan Publik adalah lembaga eksekutif, legislatif, ... Anggaran Pendapatan dan Belanja Negara dan/ atau / Anggaran Pendapatan dan Belanja Daerah, atau / organisasi nonpemerintah ... masyarakat, dan/atau luar negeri. / 1O. Organisasi Internasional' - one continuous point between 9 and 10."
- },
- {
   "pasal": 4,
   "problem": "Ayat (3) is missing point c (kewarganegaraan). The official ayat (3) has six points a-f; the transcription has five, so official d, e, f appear as c, d, e.",
   "wikisource_lines": [

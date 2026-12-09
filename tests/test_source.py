@@ -51,3 +51,36 @@ def test_save_writes_the_text(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None
     assert out.read_text(encoding="utf-8").startswith(
         "UNDANG-UNDANG REPUBLIK INDONESIA\nPasal 20\n"
     )
+
+
+def test_a_newline_inside_text_is_a_space() -> None:
+    # Pasal 1 point 9 has one inside its <li>; a browser shows one line, and so must we.
+    html = '<p>UNDANG-UNDANG REPUBLIK INDONESIA</p><ol class="PUU-nomor" type="1" start="9"><li>first half\nsecond half</li></ol>'
+    assert source.html_to_text(html).splitlines()[1] == "9. first half second half"
+
+
+@pytest.mark.parametrize(
+    "hidden",
+    [
+        '<span class="ws-noexport">11<wbr>12</span>',  # a void tag inside a hidden element
+        '<span class="ws-noexport"><span>nested</span>11</span>',  # a nested same tag
+        '<div class="ws-noexport">a</p>11</div>',  # a stray end tag inside it
+    ],
+)
+def test_hidden_elements_hide_exactly_themselves(hidden: str) -> None:
+    html = f"<p>UNDANG-UNDANG REPUBLIK INDONESIA</p>{hidden}<p>Pasal 1</p>"
+    assert source.html_to_text(html).splitlines() == ["UNDANG-UNDANG REPUBLIK INDONESIA", "Pasal 1"]
+
+
+def test_ayat_lists_use_start_without_a_counter_and_bullets_stay_bullets() -> None:
+    html = (
+        "<p>UNDANG-UNDANG REPUBLIK INDONESIA</p>"
+        '<ol class="parentheses-number" start="3"><li>third clause</li></ol>'
+        '<ol class="PUU-nomor" type="a"><li>x<ul><li>bullet</li></ul></li><li>y</li></ol>'
+    )
+    assert source.html_to_text(html).splitlines()[1:] == [
+        "(3) third clause",
+        "a. x",
+        "- bullet",
+        "b. y",
+    ]

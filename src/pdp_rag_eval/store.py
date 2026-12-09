@@ -40,7 +40,7 @@ def database_url() -> str:
 
 
 def _vector(v: Sequence[float]) -> str:
-    return "[" + ",".join(f"{x:.7g}" for x in v) + "]"
+    return "[" + ",".join(f"{x:.9g}" for x in v) + "]"  # float4 round-trips at 9 digits
 
 
 @dataclass(frozen=True)
@@ -90,12 +90,28 @@ def write(
     return len(chunks)
 
 
-def search(vector: Sequence[float], strategy: str, k: int = 5, url: str | None = None) -> list[Hit]:
+def search(
+    vector: Sequence[float], strategy: str, embedder: str, k: int = 5, url: str | None = None
+) -> list[Hit]:
+    """The k chunks nearest to the vector, among the strategy's chunks embedded by the same
+    model (vectors from two models aren't comparable)."""
     with psycopg.connect(url or database_url()) as conn:
+        indexed = {
+            r[0]
+            for r in conn.execute(
+                "select distinct embedder from chunks where strategy = %s", (strategy,)
+            )
+        }
+        if indexed and embedder not in indexed:
+            raise ValueError(
+                f"{strategy!r} was indexed with {', '.join(sorted(indexed))}, not {embedder}; "
+                "search with that embedder or re-ingest"
+            )
         rows = conn.execute(
             "select citation, pasals, ayat, text, 1 - (embedding <=> %s::vector) as score "
-            "from chunks where strategy = %s order by embedding <=> %s::vector limit %s",
-            (_vector(vector), strategy, _vector(vector), k),
+            "from chunks where strategy = %s and embedder = %s "
+            "order by embedding <=> %s::vector limit %s",
+            (_vector(vector), strategy, embedder, _vector(vector), k),
         ).fetchall()
     return [Hit(r[0], tuple(r[1]), r[2], r[3], float(r[4])) for r in rows]
 

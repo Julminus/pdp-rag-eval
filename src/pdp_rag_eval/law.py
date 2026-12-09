@@ -3,7 +3,7 @@ clauses (ayat), parsed from the text `source.html_to_text` writes.
 
 The text is one heading, ayat or point per line:
 
-    BAB III
+    BAB IV
     HAK SUBJEK DATA PRIBADI
     Pasal 5
     Subjek Data Pribadi berhak ...
@@ -27,9 +27,7 @@ from pathlib import Path
 
 PASAL = re.compile(r"^Pasal (\d+)$")
 BAB = re.compile(r"^BAB ([IVXL]+)$")
-BAGIAN = re.compile(
-    r"^Bagian (Kesatu|Kedua|Ketiga|Keempat|Kelima|Keenam|Ketujuh|Kedelapan|Kesembilan|Kesepuluh)$"
-)
+BAGIAN = re.compile(r"^Bagian Ke[a-z]+$")  # Kesatu, Kedua, ... Kesebelas, ...
 PARAGRAF = re.compile(r"^Paragraf \d+$")
 AYAT = re.compile(r"^\((\d+)\) ")
 CLOSING = ("Agar setiap orang mengetahuinya", "Disahkan di")
@@ -84,6 +82,9 @@ def parse(text: str) -> list[Pasal]:
     def close() -> None:
         nonlocal current, clauses
         if current is not None:
+            numbers = [n for n, _ in clauses]
+            if numbers != [None] and numbers != list(range(1, len(numbers) + 1)):
+                raise ValueError(f"Pasal {current['number']}: clauses numbered {numbers}, not 1..n")
             ayat = tuple(Ayat(n, "\n".join(body)) for n, body in clauses)
             pasals.append(Pasal(ayat=ayat, **current))  # type: ignore[arg-type]
         current, clauses = None, []

@@ -73,8 +73,11 @@ class CachedEmbedder:
         self.cache: dict[str, list[float]] = {}
         if path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
-                row = json.loads(line)
-                self.cache[row["key"]] = row["vector"]
+                try:
+                    row = json.loads(line)
+                    self.cache[row["key"]] = row["vector"]
+                except (ValueError, KeyError, TypeError):
+                    continue  # a line cut off by a killed run: re-embed that text
 
     def key(self, text: str) -> str:
         return hashlib.sha256(f"{self.name}\0{text}".encode()).hexdigest()
@@ -82,10 +85,12 @@ class CachedEmbedder:
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         missing = list(dict.fromkeys(t for t in texts if self.key(t) not in self.cache))
         if missing:
-            vectors = self.inner.embed(missing)
             self.path.parent.mkdir(parents=True, exist_ok=True)
+        for i in range(0, len(missing), BATCH):  # saved batch by batch: a failure keeps the rest
+            batch = missing[i : i + BATCH]
+            vectors = self.inner.embed(batch)
             with self.path.open("a", encoding="utf-8", newline="\n") as f:
-                for text, vector in zip(missing, vectors, strict=True):
+                for text, vector in zip(batch, vectors, strict=True):
                     self.cache[self.key(text)] = vector
                     f.write(json.dumps({"key": self.key(text), "vector": vector}) + "\n")
         return [self.cache[self.key(t)] for t in texts]

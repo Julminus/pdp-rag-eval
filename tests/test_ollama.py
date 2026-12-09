@@ -32,5 +32,5 @@ def test_bge_m3_finds_the_article(
     chunks = chunking.chunk(pasals, "structural")
     store.init(empty_db)
     store.write(chunks, e.embed([c.text for c in chunks]), e.name, empty_db)
-    hits = store.search(e.embed([question])[0], "structural", 3, empty_db)
+    hits = store.search(e.embed([question])[0], "structural", e.name, 3, empty_db)
     assert pasal in {n for h in hits for n in h.pasals}

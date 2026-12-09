@@ -21,12 +21,12 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 
 | What | Number |
 |---|---|
-| The law, parsed | **76 articles (Pasal), 156 clauses (ayat)**, 16 chapters (BAB), in order, checked on every load |
-| Errors found in the transcription and corrected | **7**: 3 that change the numbering a citation relies on, 4 in the wording (below) |
-| Structural chunks (one per clause) | 156, 15 to 312 words (median 37), embedded in **1.82 s** (85.7 chunks/s) |
-| Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.35 s and 0.23 s |
+| The law, parsed | **76 articles (Pasal), 156 clauses (ayat)**, 16 chapters (BAB); every load checks the articles run 1 to 76 and each article's clauses 1 to n |
+| Errors found in the transcription and corrected | **6**: 2 that change the numbering a citation relies on, 4 in the wording (below) |
+| Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
+| Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 23 against a real pgvector, 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 33 (4 of them against a real pgvector), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -40,7 +40,7 @@ What it finds, before any tuning (`pdp-rag search`, structural chunks):
 Four questions are an anecdote, not a measurement; the next session builds a 60-question
 golden set to measure retrieval properly (recall@k, MRR, nDCG).
 
-## The text, and the seven corrections
+## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
 OCR full of errors ("pernmsesan", "pedanjian", "Pasa722"). Indonesian Wikisource has a
@@ -49,13 +49,14 @@ proofread transcription of the same scan, so `pdp-rag fetch` takes the text from
 the "(2)" of an ayat and the "a." of a point live in HTML list counters, not in the text.
 
 A cross-check of every article against the official scan's OCR, counting clauses and
-points, found where the transcription differs from the law. The fixes are data, in
+points, found where the transcription differs from the law. (A seventh suspect, Pasal 1
+point 9 split over two lines, turned out to be this project's converter keeping a newline
+inside one list item; the converter was fixed instead.) The fixes are data, in
 [`src/pdp_rag_eval/corrections.json`](src/pdp_rag_eval/corrections.json), each with its
 evidence; each must match exactly once, or loading fails.
 
 | Pasal | The transcription | The official text |
 |---|---|---|
-| 1 | point 9 (Badan Publik) split over two lines | one point |
 | 4 ayat (3) | points a-e, "kewarganegaraan" missing | a-f, c is "kewarganegaraan" (checked on the scan's image: the OCR had dropped the word too) |
 | 20 ayat (2) | points c and d merged, so d-f read as c-e | a-f |
 | 10 ayat (1) | "mengajukan pengambilan keberatan atas tindakan keputusan" | "mengajukan keberatan atas tindakan pengambilan keputusan" |
@@ -63,7 +64,7 @@ evidence; each must match exactly once, or loading fails.
 | 21 ayat (1) | point f without "; dan" | "...; dan" |
 | 33 | "kesehatan, fisik" | "kesehatan fisik" |
 
-The three structural ones would have made an answer cite the wrong point: Wikisource's
+The two structural ones would have made an answer cite the wrong point: Wikisource's
 "Pasal 20 ayat (2) huruf d" is the law's huruf e. Two more possible slips (Pasal 16 ayat
 (2) huruf a, Pasal 21 ayat (1) huruf e) could not be read in the OCR and are left as they
 are. Statutes are not copyrighted in Indonesia (UU No. 28 Tahun 2014, Pasal 42), so the
@@ -121,7 +122,7 @@ from Wikisource; the corrections then tell you if the transcription changed unde
   serves; the fixes sit in their own file with the reason for each. Re-fetching can't
   silently undo them, and anyone can audit them.
 - **One clause per chunk.** A clause is the unit a lawyer cites, and the answers will cite
-  it. Clauses are short (median 37 words), so a question can match a clause that only makes
+  it. Clauses are short (median 22 words), so a question can match a clause that only makes
   sense with its article; the next sessions measure whether the fixed windows' extra
   context does better.
 - **pgvector, not a separate vector database.** 191 vectors fit anywhere; Postgres keeps the

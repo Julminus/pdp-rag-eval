@@ -9,9 +9,9 @@
       "words_median": 37.0,
       "words_max": 312,
       "words_total": 7295,
-      "embed_s": 1.82,
-      "chunks_per_s": 85.7,
-      "write_s": 0.154
+      "embed_s": 1.45,
+      "chunks_per_s": 107.7,
+      "write_s": 0.121
     },
     "fixed-256": {
       "chunks": 24,
@@ -19,9 +19,9 @@
       "words_median": 256.0,
       "words_max": 256,
       "words_total": 6007,
-      "embed_s": 0.35,
-      "chunks_per_s": 68.3,
-      "write_s": 0.042
+      "embed_s": 0.29,
+      "chunks_per_s": 82.3,
+      "write_s": 0.036
     },
     "fixed-512": {
       "chunks": 11,
@@ -29,9 +29,9 @@
       "words_median": 512,
       "words_max": 512,
       "words_total": 5591,
-      "embed_s": 0.23,
-      "chunks_per_s": 47.9,
-      "write_s": 0.036
+      "embed_s": 0.2,
+      "chunks_per_s": 55.5,
+      "write_s": 0.027
     }
   },
   "table_and_index_mb": 2.85,

@@ -47,9 +47,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "search":
             embedder = embed.make(args.embedder, args.cache)
             [vector] = embedder.embed([args.query])
-            for hit in store.search(vector, args.strategy, args.k, args.database_url):
-                first = hit.text.splitlines()[-1] if hit.text else ""
-                print(f"{hit.score:.3f}  {hit.citation:<22} {first[:90]}")
+            hits = store.search(vector, args.strategy, embedder.name, args.k, args.database_url)
+            for hit in hits:
+                lines = hit.text.splitlines()
+                body = (lines[1:2] or lines or [""])[0]  # the clause, not the header line
+                print(f"{hit.score:.3f}  {hit.citation:<22} {body[:90]}")
     except (OSError, ValueError, psycopg.Error) as exc:
         hint = " (is Postgres up? `make db`)" if isinstance(exc, psycopg.OperationalError) else ""
         print(f"error: {exc}{hint}", file=sys.stderr)

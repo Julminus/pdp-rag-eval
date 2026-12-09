@@ -45,16 +45,25 @@ class _Converter(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.out: list[str] = []
-        self.lists: list[dict[str, int | str]] = []  # one per open <ol>
-        self.skip = 0  # depth inside elements whose text isn't part of the law
+        self.lists: list[dict[str, int | str]] = []  # one per open <ol> or <ul>
+        # Inside an element whose text isn't part of the law: its tag, and how deep in
+        # nested elements of that same tag we are (only that tag is counted, so void and
+        # implicitly closed tags inside it can't throw the count off).
+        self.skip_tag: str | None = None
+        self.skip_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = {k: v or "" for k, v in attrs}
-        if self.skip or tag in ("style", "script") or "ws-noexport" in a.get("class", ""):
-            self.skip += tag not in ("br", "link", "img")  # void elements have no end tag
+        if self.skip_tag is not None:
+            self.skip_depth += tag == self.skip_tag
+            return
+        if tag in ("style", "script") or "ws-noexport" in a.get("class", ""):
+            self.skip_tag, self.skip_depth = tag, 1
             return
         if tag == "ol":
             self.lists.append(self._list_kind(a))
+        elif tag == "ul":
+            self.lists.append({"kind": "bullet", "next": 1})
         elif tag == "li" and self.lists:
             current = self.lists[-1]
             n = int(current["next"])
@@ -65,25 +74,29 @@ class _Converter(HTMLParser):
             self.out.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if self.skip:
-            if tag not in ("br", "link", "img"):
-                self.skip -= 1
+        if self.skip_tag is not None:
+            if tag == self.skip_tag:
+                self.skip_depth -= 1
+                if self.skip_depth == 0:
+                    self.skip_tag = None
             return
-        if tag == "ol" and self.lists:
+        if tag in ("ol", "ul") and self.lists:
             self.lists.pop()
         if tag in self.BLOCK:
             self.out.append("\n")
 
     def handle_data(self, data: str) -> None:
-        if not self.skip:
-            self.out.append(data)
+        # A newline inside an element's text is just whitespace in HTML (Pasal 1 point 9
+        # has one); lines come from the tags.
+        if self.skip_tag is None:
+            self.out.append(data.replace("\n", " "))
 
     @staticmethod
     def _list_kind(a: dict[str, str]) -> dict[str, int | str]:
         cls, typ = a.get("class", ""), a.get("type", "")
         if "parentheses-number" in cls:
             m = re.search(r"counter-set:\s*list\s+(\d+)", a.get("style", ""))
-            return {"kind": "ayat", "next": int(m[1]) + 1 if m else 1}
+            return {"kind": "ayat", "next": int(m[1]) + 1 if m else int(a.get("start") or 1)}
         start = int(a.get("start") or 1)
         if typ == "a" or "lower-alpha" in a.get("style", ""):
             return {"kind": "alpha", "next": start}
@@ -95,6 +108,8 @@ class _Converter(HTMLParser):
             return f"({n})"
         if kind == "alpha":
             return f"{chr(ord('a') + n - 1)}."
+        if kind == "bullet":
+            return "-"
         return f"{n}."
 
 

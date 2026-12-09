@@ -51,7 +51,8 @@ def test_a_stale_correction_is_an_error() -> None:
 
 
 def test_missing_articles_are_an_error() -> None:
-    text = TEXT.read_text(encoding="utf-8").replace("\nPasal 40\n", "\nPasal empat puluh\n")
+    # Pasal 5 has no numbered clauses, so Pasal 6's lines join it without breaking that check.
+    text = TEXT.read_text(encoding="utf-8").replace("\nPasal 6\n", "\nPasal enam\n")
     with pytest.raises(ValueError, match="expected Pasal 1-76 in order"):
         law.parse(text)
 
@@ -60,3 +61,17 @@ def test_the_closing_formula_is_not_an_article(pasals: list[law.Pasal]) -> None:
     words = Counter(w for p in pasals for a in p.ayat for w in a.text.split())
     assert words["Disahkan"] == 0
     assert "Agar setiap orang" not in pasals[-1].ayat[0].text
+
+
+def test_clause_numbers_must_run_from_one() -> None:
+    text = TEXT.read_text(encoding="utf-8").replace(
+        "\n(2) Dasar pemrosesan", "\n(3) Dasar pemrosesan"
+    )
+    with pytest.raises(ValueError, match=r"Pasal 20: clauses numbered \[1, 3\], not 1..n"):
+        law.parse(text)
+
+
+def test_point_9_of_pasal_1_is_one_line_without_a_correction() -> None:
+    assert all(fix["pasal"] != 1 for fix in law.corrections())
+    text = TEXT.read_text(encoding="utf-8")
+    assert "dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi" in text
