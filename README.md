@@ -198,8 +198,8 @@ one correction that adds a word (Pasal 4) was then checked by eye on the scanned
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
-checked against the law by code, and two more subagents read all 60 and corrected five
-gold labels; whether each gold is the *right* answer is a legal reading no person has
+checked against the law by code, and two more subagents read all 60 and added gold
+articles to four questions; whether each gold is the *right* answer is a legal reading no person has
 checked).
 
 ## What's next
