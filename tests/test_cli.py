@@ -49,3 +49,29 @@ def test_errors_exit_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     url = "postgresql://nobody:x@127.0.0.1:1/none?connect_timeout=2"
     assert cli.main(["search", "x", "--embedder", "fake-hash", "--database-url", url]) == 1
     assert "is Postgres up?" in capsys.readouterr().err
+
+
+@pytest.mark.postgres
+def test_evaluate(empty_db: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    common = ["--embedder", "fake-hash", "--database-url", empty_db]
+    assert cli.main(["ingest", "--text", str(TEXT), "--strategies", "structural", *common]) == 0
+    out = tmp_path / "r.json"
+    args = [
+        "evaluate",
+        "--strategies",
+        "structural",
+        "--retrievers",
+        "dense",
+        "bm25",
+        "--out",
+        str(out),
+    ]
+    assert cli.main([*args, *common]) == 0
+    printed = capsys.readouterr().out
+    assert "structural/bm25" in printed
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["questions"] == 60
+    row = report["results"]["structural/bm25"]
+    assert set(row) >= {"overall", "lang=id", "lang=en", "questions"}
+    assert len(row["questions"]) == 60
+    assert 0 <= row["overall"]["hit@3"] <= 1

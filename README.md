@@ -2,16 +2,16 @@
 
 A bilingual (Indonesian and English) question-answering assistant over Indonesia's Personal
 Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and generation
-measured, not assumed. This first part turns the law into a clean, structured text and a
-pgvector index; retrieval experiments, cited answers and an evaluation gate come next (see
-[What's next](#whats-next)).
+measured, not assumed. So far: the law as clean, structured text, a pgvector index, three
+retrievers and a 60-question golden set that measures them; cited answers and an evaluation
+gate come next (see [What's next](#whats-next)).
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![pgvector](https://img.shields.io/badge/postgres-17%20%2B%20pgvector-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** session 1 of 6 (the text and the index). Not legal advice, now or later: a
+> **Status:** session 2 of 6 (the text and the index, then retrieval and the golden set). Not legal advice, now or later: a
 > retrieval system over a statute can be wrong.
 
 ## Results
@@ -26,7 +26,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
-| Tests | 33 (4 of them against a real pgvector), 97% branch coverage; 3 more with bge-m3 itself (opt-in) |
+| Tests | 48 (6 of them against a real pgvector), 98% branch coverage; 3 more with bge-m3 itself (opt-in) |
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -37,8 +37,46 @@ What it finds, before any tuning (`pdp-rag search`, structural chunks):
 | "What is the maximum fine for unlawfully collecting personal data?" (EN) | Pasal 67 ayat (1) | yes |
 | "Apa saja hak subjek data pribadi?" | Pasal 8, then 6, then 15 ayat (1) | partly: the rights are Pasal 5 to 13; 8 and 6 are two of them, and 15 lists the exceptions to them |
 
-Four questions are an anecdote, not a measurement; the next session builds a 60-question
-golden set to measure retrieval properly (recall@k, MRR, nDCG).
+Four questions are an anecdote; the golden set below is the measurement.
+
+## Retrieval, measured on 60 questions
+
+Three chunkings × three retrievers, each asked all 60 golden questions
+([`data/golden/questions.yaml`](data/golden/questions.yaml): 30 Indonesian, 30 English,
+56 different articles, every gold clause and quote checked against the law when the file
+loads). From [`docs/results/retrieval-s20.json`](docs/results/retrieval-s20.json), with
+bge-m3 for dense retrieval:
+
+| Chunks / retriever | hit@1 | hit@3 | recall@5 | MRR | nDCG@10 | words in the top 5 |
+|---|---|---|---|---|---|---|
+| **clause / dense** | **0.75** | **0.83** | 0.85 | **0.81** | 0.70 | **343** |
+| clause / BM25 | 0.25 | 0.32 | 0.33 | 0.29 | 0.26 | 282 |
+| clause / hybrid | 0.43 | 0.65 | 0.69 | 0.55 | 0.48 | 380 |
+| 256 words / dense | 0.70 | 0.83 | 0.91 | 0.79 | 0.75 | 1,223 |
+| 256 words / BM25 | 0.30 | 0.47 | 0.50 | 0.41 | 0.41 | 1,216 |
+| 256 words / hybrid | 0.50 | 0.72 | 0.80 | 0.65 | 0.68 | 1,266 |
+| 512 words / dense | 0.55 | 0.78 | 0.89 | 0.70 | 0.75 | 2,542 |
+| 512 words / BM25 | 0.35 | 0.57 | 0.65 | 0.51 | 0.61 | 2,432 |
+| 512 words / hybrid | 0.52 | **0.87** | **0.93** | 0.70 | **0.76** | 2,549 |
+
+A chunk counts as relevant if it contains a gold article. For clause chunks, the exact gold
+clause is in the top 3 for 0.82 of the questions.
+
+What the table says, and what it doesn't:
+
+- **BM25 can't cross languages.** On the 30 English questions it finds a gold article in
+  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 and 0.83).
+- **Hybrid isn't free.** Fusing BM25 with equal weight (reciprocal rank fusion) drags clause
+  retrieval from 0.83 to 0.65 (English: 0.83 to 0.57), because BM25's English rankings are
+  noise. With 512-word windows it helps (0.78 to 0.87), but those windows hold several
+  articles each, so a "hit" costs 7 times the context (2,549 words against 343).
+- **The best clause setup and the best window setup are not distinguishable here.** With
+  60 questions, hit@3 of 0.83 has a 95% interval of about 0.72 to 0.91, and 0.87 one of
+  0.76 to 0.93. What does differ is the context each needs; the next sessions measure what
+  that context does to the answers.
+- Run it yourself: `uv run pdp-rag evaluate --out results.json` (about 10 s once the
+  index exists). The JSON has every question's top 5 and scores by language, question type
+  and difficulty.
 
 ## The text, and the six corrections
 
@@ -152,12 +190,13 @@ transcription was done by a Claude subagent reading the OCR against the transcri
 one correction that adds a word (Pasal 4) was then checked by eye on the scanned page.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
-and of the golden questions the next session writes.
+and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
+checked against the law by code; whether the gold is the *right* answer is a legal reading
+no one has checked).
 
 ## What's next
 
-1. Dense, BM25 and hybrid (reciprocal rank fusion) retrieval, and a golden set of 60
-   questions (30 Indonesian, 30 English) with their gold articles: recall@k, MRR, nDCG.
+1. A reranker, and a hybrid that weighs BM25 by the question's language.
 2. Answers that cite their articles ("[Pasal 20 ayat (2)]") and refuse when the context
    doesn't support an answer, scored with llm-evalkit.
 3. The experiment matrix (chunking × retriever × reranker), an API and UI, and a CI gate
