@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: ruff check
+        run: uv run ruff check .
+      - name: ruff format
+        run: uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_USER: pdp
+          POSTGRES_PASSWORD: pdp
+          POSTGRES_DB: pdp_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U pdp -d pdp_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      PDP_REQUIRE_POSTGRES: "1"  # a broken service fails the tests instead of skipping them
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked
+      - name: pytest (pgvector; a fake embedder, no Ollama)
+        run: uv run pytest --cov --cov-report=term-missing
+      - name: CLI smoke test, and the committed text parses into 76 articles
+        run: |
+          uv run pdp-rag --help
+          uv run pdp-rag ingest --embedder fake-hash --database-url postgresql://pdp:pdp@127.0.0.1:5434/pdp_test | tee ingest.json
+          grep -q '"strategy": "structural", "chunks": 156' ingest.json

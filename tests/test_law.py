@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+from collections import Counter
+
+import pytest
+
+from pdp_rag_eval import law
+
+from .conftest import TEXT
+
+
+def test_all_76_articles_in_16_chapters(pasals: list[law.Pasal]) -> None:
+    assert [p.number for p in pasals] == list(range(1, 77))
+    assert len({p.bab for p in pasals}) == 16
+    assert sum(len(p.ayat) for p in pasals) == 156
+    assert pasals[0].bab_title == "KETENTUAN UMUM"
+    assert pasals[75].ayat[0].text == "Undang-Undang ini mulai berlaku pada tanggal diundangkan."
+
+
+def test_clauses_and_points(pasals: list[law.Pasal]) -> None:
+    p20 = pasals[19]
+    assert [a.number for a in p20.ayat] == [1, 2]
+    assert p20.bagian == "Bagian Kedua Kewajiban Pengendali Data Pribadi"
+    letters = [line[:2] for line in p20.ayat[1].text.splitlines()[1:]]
+    assert letters == ["a.", "b.", "c.", "d.", "e.", "f."]  # the corrected numbering
+    assert p20.citation(2) == "Pasal 20 ayat (2)"
+    assert pasals[4].ayat[0].number is None  # Pasal 5 has no numbered clauses
+
+
+def test_the_corrections_are_applied(pasals: list[law.Pasal]) -> None:
+    assert (
+        "c. kewarganegaraan;" in pasals[3].ayat[2].text
+    )  # Pasal 4 ayat (3), missing on Wikisource
+    assert "d. pemenuhan pelindungan kepentingan vital" in pasals[19].ayat[1].text
+    [point9] = [line for line in pasals[0].ayat[0].text.splitlines() if line.startswith("9. ")]
+    assert point9.endswith("dan/atau luar negeri.")  # one point again, not two lines
+    assert "mengajukan keberatan atas tindakan pengambilan keputusan" in pasals[9].ayat[0].text
+
+
+def test_every_correction_matches_exactly_once() -> None:
+    text = TEXT.read_text(encoding="utf-8")
+    for fix in law.corrections():
+        old = "\n".join(map(str, fix["wikisource_lines"])) + "\n"  # type: ignore[call-overload]
+        assert text.count("\n" + old) == 1, fix["pasal"]
+
+
+def test_a_stale_correction_is_an_error() -> None:
+    fix = {"pasal": 99, "wikisource_lines": ["not in the text"], "corrected_lines": ["x"]}
+    with pytest.raises(ValueError, match="Pasal 99 matches 0 times"):
+        law.apply_corrections("Pasal 1\nsomething\n", [fix])
+
+
+def test_missing_articles_are_an_error() -> None:
+    text = TEXT.read_text(encoding="utf-8").replace("\nPasal 40\n", "\nPasal empat puluh\n")
+    with pytest.raises(ValueError, match="expected Pasal 1-76 in order"):
+        law.parse(text)
+
+
+def test_the_closing_formula_is_not_an_article(pasals: list[law.Pasal]) -> None:
+    words = Counter(w for p in pasals for a in p.ayat for w in a.text.split())
+    assert words["Disahkan"] == 0
+    assert "Agar setiap orang" not in pasals[-1].ayat[0].text

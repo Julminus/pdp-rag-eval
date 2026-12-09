@@ -1,0 +1,78 @@
+[project]
+name = "pdp-rag-eval"
+version = "0.1.0"
+description = "A bilingual (ID/EN) question-answering assistant over Indonesia's Personal Data Protection Law (UU PDP No. 27/2022), with retrieval and generation measured."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ahmad Dzulfikar" }]
+requires-python = ">=3.11"
+keywords = ["rag", "retrieval", "pgvector", "evaluation", "indonesia", "data-protection", "bge-m3"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "psycopg[binary]>=3.2",
+]
+
+[project.scripts]
+pdp-rag = "pdp_rag_eval.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Julminus/pdp-rag-eval"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdp_rag_eval"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+strict = true
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+markers = [
+    "postgres: needs the pgvector Postgres from compose.yaml (or PDP_TEST_DATABASE_URL)",
+    "ollama: needs Ollama with bge-m3 (opt-in: PDP_OLLAMA=1)",
+]
+
+[tool.coverage.run]
+source = ["pdp_rag_eval"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

@@ -1,0 +1,22 @@
+# Postgres with pgvector, the vector store. Host port 5434 (rift-analytics uses 5433).
+# The tests use a second database, pdp_test, created on first start.
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: pdp
+      POSTGRES_PASSWORD: pdp  # local only; published on 127.0.0.1
+      POSTGRES_DB: pdp
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdp -d pdp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

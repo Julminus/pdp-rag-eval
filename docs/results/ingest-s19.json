@@ -1,0 +1,43 @@
+{
+  "what": "UU PDP (data/uu-27-2022.txt, with the corrections) chunked three ways, embedded with bge-m3 through Ollama from an empty cache, written to pgvector",
+  "articles": 76,
+  "clauses": 156,
+  "strategies": {
+    "structural": {
+      "chunks": 156,
+      "words_min": 15,
+      "words_median": 37.0,
+      "words_max": 312,
+      "words_total": 7295,
+      "embed_s": 1.82,
+      "chunks_per_s": 85.7,
+      "write_s": 0.154
+    },
+    "fixed-256": {
+      "chunks": 24,
+      "words_min": 119,
+      "words_median": 256.0,
+      "words_max": 256,
+      "words_total": 6007,
+      "embed_s": 0.35,
+      "chunks_per_s": 68.3,
+      "write_s": 0.042
+    },
+    "fixed-512": {
+      "chunks": 11,
+      "words_min": 471,
+      "words_median": 512,
+      "words_max": 512,
+      "words_total": 5591,
+      "embed_s": 0.23,
+      "chunks_per_s": 47.9,
+      "write_s": 0.036
+    }
+  },
+  "table_and_index_mb": 2.85,
+  "machine": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "postgres": "17.8 (Debian 17.8-1.pgdg12+1)",
+    "embedder": "bge-m3"
+  }
+}

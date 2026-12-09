@@ -1,0 +1,97 @@
+[
+ {
+  "pasal": 1,
+  "problem": "Point 9 (Badan Publik) is broken across two lines; the second line has no number and reads as a stray paragraph. Officially it is one point.",
+  "wikisource_lines": [
+   "9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau",
+   "Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri."
+  ],
+  "corrected_lines": [
+   "9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, atau organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri."
+  ],
+  "confidence": "high",
+  "evidence": "PDF p.3: '9. Badan Publik adalah lembaga eksekutif, legislatif, ... Anggaran Pendapatan dan Belanja Negara dan/ atau / Anggaran Pendapatan dan Belanja Daerah, atau / organisasi nonpemerintah ... masyarakat, dan/atau luar negeri. / 1O. Organisasi Internasional' - one continuous point between 9 and 10."
+ },
+ {
+  "pasal": 4,
+  "problem": "Ayat (3) is missing point c (kewarganegaraan). The official ayat (3) has six points a-f; the transcription has five, so official d, e, f appear as c, d, e.",
+  "wikisource_lines": [
+   "c. agama;",
+   "d. status perkawinan; dan/atau",
+   "e. Data Pribadi yang dikombinasikan untuk mengidentifikasi seseorang."
+  ],
+  "corrected_lines": [
+   "c. kewarganegaraan;",
+   "d. agama;",
+   "e. status perkawinan; dan/atau",
+   "f. Data Pribadi yang dikombinasikan untuk mengidentifikasi seseorang."
+  ],
+  "confidence": "high (checked on the scan)",
+  "evidence": "PDF p.5, after 'b. jenis kelamin;' the OCR shows four point labels 'c. / d. / e. / f.' followed by only three texts 'agama; / status perkawinan; dan/ atau / Data Pribadi yang dikombinasikan ... untuk mengidentifikasi seseorang.' (the OCR dropped the word of point c, as it drops other words on these pages). Four labels after b = six points; the official text of Pasal 4 ayat (3) huruf c is 'kewarganegaraan'. Checked by eye on the scan's page 5 image: 'c. kewarganegaraan;'."
+ },
+ {
+  "pasal": 20,
+  "problem": "Ayat (2): points c and d are merged into one line, so official d, e, f appear as c, d, e (already known).",
+  "wikisource_lines": [
+   "c. pemenuhan kewajiban hukum dari Pengendali Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan; pemenuhan pelindungan kepentingan vital Subjek Data Pribadi;",
+   "d. pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan Pengendali Data Pribadi berdasarkan peraturan perundang-undangan; dan/atau",
+   "e. pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi."
+  ],
+  "corrected_lines": [
+   "c. pemenuhan kewajiban hukum dari Pengendali Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan;",
+   "d. pemenuhan pelindungan kepentingan vital Subjek Data Pribadi;",
+   "e. pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan Pengendali Data Pribadi berdasarkan peraturan perundang-undangan; dan/atau",
+   "f. pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi."
+  ],
+  "confidence": "high",
+  "evidence": "PDF p.11: 'c. pemenuhan kewajiban hukum dari Pengendali Data / Pribadi sesuai dengan ketentuan peraturan / perundang-undangan; / d. pemenuhan pelindungan kepentingan vital Subjek / Data Pribadi; / e. pelaksanaan tugas ... / f. pemenuhan kepentingan yang sah lainnya'"
+ },
+ {
+  "pasal": 10,
+  "problem": "wording: 'mengajukan pengambilan keberatan atas tindakan keputusan' where the official text has 'mengajukan keberatan atas tindakan pengambilan keputusan'",
+  "wikisource_lines": [
+   "(1) Subjek Data Pribadi berhak untuk mengajukan pengambilan keberatan atas tindakan keputusan yang hanya didasarkan pada pemrosesan secara otomatis, termasuk pemrofilan, yang menimbulkan akibat hukum atau berdampak signifikan pada Subjek Data Pribadi."
+  ],
+  "corrected_lines": [
+   "(1) Subjek Data Pribadi berhak untuk mengajukan keberatan atas tindakan pengambilan keputusan yang hanya didasarkan pada pemrosesan secara otomatis, termasuk pemrofilan, yang menimbulkan akibat hukum atau berdampak signifikan pada Subjek Data Pribadi."
+  ],
+  "confidence": "high",
+  "evidence": "OCR of the official PDF: 'keberatan atas tindakan pengambilan keputusan'"
+ },
+ {
+  "pasal": 16,
+  "problem": "wording: 'penyebarluasan, pengungkapan' where the official text has 'penyebarluasan, atau pengungkapan'",
+  "wikisource_lines": [
+   "e. penampilan, pengumuman, transfer, penyebarluasan, pengungkapan; dan/atau"
+  ],
+  "corrected_lines": [
+   "e. penampilan, pengumuman, transfer, penyebarluasan, atau pengungkapan; dan/atau"
+  ],
+  "confidence": "high",
+  "evidence": "OCR of the official PDF: 'penyebarluasan, atau pengungkapan'"
+ },
+ {
+  "pasal": 33,
+  "problem": "wording: 'kesehatan, fisik' where the official text has 'kesehatan fisik'",
+  "wikisource_lines": [
+   "a. membahayakan keamanan, kesehatan, fisik, atau kesehatan mental Subjek Data Pribadi dan/atau orang lain;"
+  ],
+  "corrected_lines": [
+   "a. membahayakan keamanan, kesehatan fisik, atau kesehatan mental Subjek Data Pribadi dan/atau orang lain;"
+  ],
+  "confidence": "high",
+  "evidence": "OCR of the official PDF: 'kesehatan fisik'"
+ },
+ {
+  "pasal": 21,
+  "problem": "wording: point f lacks the '; dan' before the last point",
+  "wikisource_lines": [
+   "f. jangka waktu pemrosesan Data Pribadi;"
+  ],
+  "corrected_lines": [
+   "f. jangka waktu pemrosesan Data Pribadi; dan"
+  ],
+  "confidence": "high",
+  "evidence": "OCR of the official PDF: 'f. jangka waktu pemrosesan Data Pribadi; dan'"
+ }
+]
