@@ -75,7 +75,7 @@ top 20; times on one RTX 5080):
 
 Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
 question's embedding comes from a disk cache).
-¹ Over 59 answers: the judge gave no usable grade for en-15 (an empty failure mode, three
+¹ Without en-15: the judge gave no usable grade for it (an empty failure mode, three
 times) in these three cells. Its valid-gold-citation check is code, so that column still
 counts all 60. The last five cells ran on 2026-12-11, after the first run was stopped for
 memory; their answer and judge calls ran in a second process with the retrieval results
