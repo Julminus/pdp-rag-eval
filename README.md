@@ -400,8 +400,9 @@ What the five have in common:
   says to refuse then. The unanswerable set (all off-topic) never tested that.
 
 Two fixes for a real clause cited for the wrong point were then
-[measured](#two-fixes-for-the-wrong-point-citations-measured): id-17 is right once the rest
-of its article is in the context; id-19 isn't fixed by either.
+[measured](#two-fixes-for-the-wrong-point-citations-measured): neither passed the rule set
+before the runs; id-17 was answered right in the one run with the rest of its article in
+the context; id-19 isn't fixed by either.
 
 ## Two fixes for the wrong-point citations, measured
 
@@ -418,24 +419,29 @@ models: [`structural-dense.json`](docs/results/generation-s22/structural-dense.j
 **The rule, committed before either ran**
 ([`scripts/variants_table.py`](scripts/variants_table.py), commit `646b625`): the measure is
 valid gold citation on the 60 golden questions, compared with the baseline question by
-question by the exact McNemar test; a variant is "better" only if p < 0.05 and it still
-refuses at least 9 of the 10 unanswerable questions and averages at least 4.5 on
-faithfulness; otherwise "no detectable difference". From
+question by the exact McNemar test; a variant is "better" only if p < 0.05 with more
+questions right only in the variant, and it still refuses at least 9 of the 10 unanswerable
+questions and averages at least 4.5 on faithfulness; "worse" if p < 0.05 the other way;
+otherwise "no detectable difference". From
 [`docs/results/variants/`](docs/results/variants/):
 
-| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown¹ | Verdict |
+| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness² | Helpfulness² | Clauses / words shown¹ | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | Baseline | 44 of 60 (0.73) | – | – | 6 | 10/10 | 4.74 | 4.22 | 5 / 274 | – |
 | `--compare` | 41 of 60 (0.68) | 1 / 4 | 0.375 | 9 | 10/10 | 4.88 | 3.80 | 5 / 274 | no detectable difference |
-| `--neighbours` | **49 of 60 (0.82)** | 6 / 1 | 0.125 | 6 | 10/10 | 4.81 | 4.24 | 9.4 / 385 | no detectable difference |
+| `--neighbours` | 49 of 60 (0.82) | 6 / 1 | 0.125 | 6 | 10/10 | 4.81 | 4.24 | 9.4 / 385 | no detectable difference |
 
 ¹ Means over all 70 questions, of the words the model sees (a clause's text, without the
 header line that the matrix's "words in the top 5" counts, so 274 here and 343 there for the
 same context).
+² The judge's grades. The variants' came from a judge unloaded and reloaded between
+questions for memory (see "How it ran" below), and the judge reads each
+run's own system prompt and context, so these can move a little; valid gold citation is
+computed by code and can't.
 
 Neither passes the rule, so the default stays as it is. What happened:
 
-- **The compare prompt made things slightly worse, not better** (not significantly). It
+- **The compare prompt scored lower, not higher** (41 against 44, not significant). It
   changed 43 of the 70 answers, and 14 of its answers have fewer than 5 words outside their
   citations against the baseline's 6 (helpfulness 4.22 to 3.80): "reply only with the
   answer" seems to read as "only the citation". It gained en-18 (it no longer adds the
@@ -449,7 +455,10 @@ Neither passes the rule, so the default stays as it is. What happened:
   near miss above: it now cites Pasal 55 ayat (2), on transfers inside Indonesia), id-24 (it
   now cites in brackets), en-02 (it now cites Pasal 1 by its definition numbers, which the
   check reads as Pasal 1) and en-18 (no stray refusal line). Lost: en-15, which cited "Pasal
-  33 ayat 1" (Pasal 33 has no clauses). The cost is context: 9.4 clauses and 385 words a
+  33 ayat 1" (Pasal 33 has no clauses). Three of the six gains (id-24, en-02, en-18) and the
+  loss are the form of a reply, not which article it cites; of the other three, only id-17
+  cites a clause the baseline didn't show (en-29's Pasal 41 ayat (2) and id-25's Pasal 55
+  ayat (2) were in the baseline's top 5 too). The cost is context: 9.4 clauses and 385 words a
   question instead of 5 and 274, and a largest prompt plus reply of 2,553 tokens instead of
   1,923.
 - **id-17** (which items a consent request must explain): with `--compare`, the same wrong
