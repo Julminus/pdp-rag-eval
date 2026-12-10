@@ -1,0 +1,80 @@
+{
+  "rule": "1. The baseline is docs/results/generation-s22/structural-dense.json: clause chunks, dense\n   retrieval, no reranker, qwen2.5:7b-8k answering and qwen2.5:14b-8k judging at an\n   8,192-token context (44 of the 60 golden questions with a valid gold citation, 10 of\n   10 unanswerable refused). Both models are unloaded before each variant's run.\n2. The measure is valid gold citation (`generate.valid_gold_citation`) on the 60 golden\n   questions, compared with the baseline question by question by the exact two-sided\n   McNemar test (`generation_table.mcnemar`).\n3. A variant is \"better\" only if p < 0.05 with more questions right only in the variant\n   than only in the baseline, AND it still refuses at least 9 of the 10 unanswerable\n   questions AND its answers average at least 4.5 on the judge's faithfulness. It is\n   \"worse\" if p < 0.05 the other way. Anything else is \"no detectable difference\"; a\n   variant below either floor is reported as failing it, whatever the test says.\n4. Each variant is tested on its own against the baseline: two tests, each at 0.05, no\n   correction for the pair.\n5. The result is reported whatever it shows. id-17 and id-19 are read by hand.",
+  "baseline": {
+    "valid_gold_citation": 44,
+    "of": 60,
+    "unanswerable_refused": 10,
+    "golden_refused": 6,
+    "faithfulness": 4.74,
+    "helpfulness": 4.22,
+    "citation_precision": 0.862,
+    "clauses_shown": 5.0,
+    "words_shown": 274,
+    "max_tokens": {
+      "generator": 1923,
+      "judge": 3035
+    }
+  },
+  "compare": {
+    "valid_gold_citation": 41,
+    "of": 60,
+    "unanswerable_refused": 10,
+    "golden_refused": 9,
+    "faithfulness": 4.88,
+    "helpfulness": 3.8,
+    "citation_precision": 0.893,
+    "clauses_shown": 5.0,
+    "words_shown": 274,
+    "max_tokens": {
+      "generator": 1992,
+      "judge": 3104
+    },
+    "mcnemar": {
+      "only_variant": 1,
+      "only_baseline": 4,
+      "p": 0.375
+    },
+    "right_only_in_variant": [
+      "en-18"
+    ],
+    "right_only_in_baseline": [
+      "en-03",
+      "en-17",
+      "en-28",
+      "id-16"
+    ],
+    "verdict": "no detectable difference"
+  },
+  "neighbours": {
+    "valid_gold_citation": 49,
+    "of": 60,
+    "unanswerable_refused": 10,
+    "golden_refused": 6,
+    "faithfulness": 4.81,
+    "helpfulness": 4.24,
+    "citation_precision": 0.917,
+    "clauses_shown": 9.4,
+    "words_shown": 385,
+    "max_tokens": {
+      "generator": 2553,
+      "judge": 3681
+    },
+    "mcnemar": {
+      "only_variant": 6,
+      "only_baseline": 1,
+      "p": 0.125
+    },
+    "right_only_in_variant": [
+      "en-02",
+      "en-18",
+      "en-29",
+      "id-17",
+      "id-24",
+      "id-25"
+    ],
+    "right_only_in_baseline": [
+      "en-15"
+    ],
+    "verdict": "no detectable difference"
+  }
+}

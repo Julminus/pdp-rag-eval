@@ -399,6 +399,78 @@ What the five have in common:
   (id-11, id-12, id-17, en-07): no relevant clause was in the context, and the system prompt
   says to refuse then. The unanswerable set (all off-topic) never tested that.
 
+Two fixes for a real clause cited for the wrong point were then
+[measured](#two-fixes-for-the-wrong-point-citations-measured): id-17 is right once the rest
+of its article is in the context; id-19 isn't fixed by either.
+
+## Two fixes for the wrong-point citations, measured
+
+Two changes aimed at id-17 and id-19 above, each an opt-in flag on `pdp-rag generate` and
+each measured on its own against the default setup (clause/dense, no reranker, the 8k
+models: [`structural-dense.json`](docs/results/generation-s22/structural-dense.json)):
+
+- `--compare`: one more sentence in the system prompt: compare the excerpts and pick the one
+  that answers the question before citing it, without writing the comparison out (so the
+  reply keeps the form the citation checks read).
+- `--neighbours`: each retrieved clause shown with the rest of its article (every ayat, each
+  article once, in rank order). Retrieval is unchanged.
+
+**The rule, committed before either ran**
+([`scripts/variants_table.py`](scripts/variants_table.py), commit `646b625`): the measure is
+valid gold citation on the 60 golden questions, compared with the baseline question by
+question by the exact McNemar test; a variant is "better" only if p < 0.05 and it still
+refuses at least 9 of the 10 unanswerable questions and averages at least 4.5 on
+faithfulness; otherwise "no detectable difference". From
+[`docs/results/variants/`](docs/results/variants/):
+
+| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 44 of 60 (0.73) | – | – | 6 | 10/10 | 4.74 | 4.22 | 5 / 274 | – |
+| `--compare` | 41 of 60 (0.68) | 1 / 4 | 0.375 | 9 | 10/10 | 4.88 | 3.80 | 5 / 274 | no detectable difference |
+| `--neighbours` | **49 of 60 (0.82)** | 6 / 1 | 0.125 | 6 | 10/10 | 4.81 | 4.24 | 9.4 / 385 | no detectable difference |
+
+Neither passes the rule, so the default stays as it is. What happened:
+
+- **The compare prompt made things slightly worse, not better** (not significantly). It
+  changed 43 of the 70 answers. It gained en-18 (it no longer adds the refusal line after
+  answering, though its answer is now only `[Pasal 42 ayat 1]`) and lost four: en-28
+  refused, en-17 cited a clause and then refused, id-16 listed the legal bases with no
+  citation, and en-03 cited "Pasal 19 ayat 1" (Pasal 19 has no clauses).
+- **Neighbours gave the highest share of any setup measured here** (0.82; the matrix's best
+  was 0.75), but 6 against 1 on 60 questions is p = 0.125, so by the rule it is not a
+  detectable difference. It changed 39 of 70 answers. Gained: id-17 (below), en-29 (one of
+  the five worst: it now cites Pasal 41 ayat (2) too, though it still leads with Pasal 33's
+  grounds), id-25 (the near miss above: it now cites Pasal 55 ayat (2), on transfers inside
+  Indonesia), id-24 (it now cites in brackets), en-02 (its citations now exist) and en-18
+  (no stray refusal line). Lost: en-15, which cited "Pasal 33 ayat 1" (Pasal 33 has no
+  clauses). The cost is context: 9.4 clauses and 385 words a question instead of 5 and
+  274, and a largest prompt plus reply of 2,553 tokens instead of 1,923.
+- **id-17** (which items a consent request must explain): with `--compare`, the same wrong
+  point from the same clause, Pasal 22 ayat (4), reworded; the right clause wasn't in its
+  context, so no wording of the prompt could have led to it. With `--neighbours` it is
+  right: its context had Pasal 21 ayat (2), so the whole of Pasal 21 was shown, and it lists
+  the seven items of Pasal 21 ayat (1) and cites that clause.
+- **id-19** (whose consent for a primary-school app, and is children's data sensitive): the
+  right article for the second half, Pasal 4, isn't retrieved, and neither fix brings it
+  in. With `--compare` it drops the wrong Pasal 33 citation but now says the law doesn't
+  call children's data sensitive, which is false (Pasal 4 ayat (2) letter e lists it as
+  specific data); with `--neighbours` it still cites Pasal 33, now for "children's data is
+  personal data", and says the law doesn't call it sensitive "specifically". Both still
+  count as a valid gold citation (Pasal 25 ayat (2), on the parents' consent), as the
+  baseline did: the measure can't see the false half.
+
+How it ran: Ollama 0.40's llama-server keeps up to 8 GB of prompt cache in memory for the
+14B judge, which took the PC's committed memory past the 41 GB at which a watchdog stops the
+run, on the first attempt. So retrieval ran first in its own process (with Postgres up,
+saved), and the answers and grades in a second one, with the judge unloaded whenever
+committed memory passed 38.5 GB and reloaded fresh for the next question (the compare grades
+came from 5 loads, two of them in attempts stopped for memory; the neighbours grades from
+4; the peak was 39.2 GB). Each variant's answers came from one fresh load of the generator,
+as the baseline's did. The plain `pdp-rag generate --compare` (or `--neighbours`) then
+re-made each report from the cached replies, identical apart from the run ids;
+`bash scripts/variants.sh compare neighbours` runs both in one go where memory allows. The
+judge's reloads can move faithfulness a little, not the measure, which is code.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -554,10 +626,12 @@ checked).
 
 ## What's next
 
-1. The failures above: unanswerable questions *inside* the law's topic, a prompt that asks
-   the model to compare the retrieved clauses before citing one, and a clause's neighbours
-   (the rest of its article) in the context, each measured on its own on the full golden
-   set (with new questions written before looking at answers).
+1. The failures above: unanswerable questions *inside* the law's topic, written and
+   reviewed by a person before looking at answers. The other two parts are
+   [measured](#two-fixes-for-the-wrong-point-citations-measured): the compare prompt didn't
+   help; neighbour context answered 49 of 60 against 44, not significant on 60 questions, so
+   it needs new questions, written before any answers are read, before it can be the
+   default.
 2. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
    citations), and a hybrid that
    weighs BM25 by the question's language, each tested on its own.

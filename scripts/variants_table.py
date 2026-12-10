@@ -112,7 +112,7 @@ def main() -> None:
             out["right_only_in_variant"] = [i for i, a, b in pair if a and not b]
             out["right_only_in_baseline"] = [i for i, a, b in pair if b and not a]
             out["verdict"] = v
-        test = "- | -" if name == "baseline" else f"{x} / {y} | {p:.2f}"
+        test = "- | -" if name == "baseline" else f"{x} / {y} | {p:.3f}"
         print(
             f"| {name} | {c['valid_gold_citation']}/{c['of']} | {test} | {c['golden_refused']} "
             f"| {c['unanswerable_refused']}/10 | {c['faithfulness']} | {c['helpfulness']} "
