@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from evalkit.prompts import Prompt
@@ -88,6 +89,37 @@ def test_cases_are_valid_evalkit_cases_in_the_questions_language() -> None:
     assert generate.REFUSAL["en"] in c.system
     assert c.expected_language == "en"  # evalkit adds the language check by itself
     assert c.context == "[Pasal 76]\nisi"
+
+
+def test_compare_adds_one_instruction_and_keeps_the_reply_form() -> None:
+    for lang in ("id", "en"):
+        default, compare = generate.SYSTEM[lang], generate.SYSTEM_COMPARE[lang]
+        assert compare.replace(f" {generate.COMPARE[lang]}", "") == default
+        assert compare.endswith(generate.REFUSAL[lang])  # the refusal line stays last
+        assert "[Pasal 20 ayat 2]" in compare
+    c = generate.case("en-1", "en", "When?", [hit(76, None)], ["a"], compare=True)
+    assert c["system"] == generate.SYSTEM_COMPARE["en"]
+    assert (
+        generate.case("en-1", "en", "When?", [hit(76, None)], ["a"])["system"]
+        == (generate.SYSTEM["en"])
+    )
+
+
+def test_neighbours_show_each_article_once_in_rank_order(pasals: list[law.Pasal]) -> None:
+    clauses = chunking.structural(pasals)
+    top = [hit(46, 2), hit(5, None), hit(46, 1)]
+    shown = generate.with_neighbours(top, clauses)
+    assert [generate.label(h) for h in shown] == [
+        "Pasal 46 ayat 1",
+        "Pasal 46 ayat 2",
+        "Pasal 46 ayat 3",
+        "Pasal 5",
+    ]
+    assert shown[1] is top[0]  # a retrieved clause keeps its hit (and score)
+    assert shown[0] is top[2]
+    assert shown[2].score == 0.0  # a neighbour only fills in the article
+    assert shown[2].text == next(c.text for c in clauses if c.citation == "Pasal 46 ayat (3)")
+    assert generate.with_neighbours([], clauses) == []
 
 
 def test_the_unanswerable_set_loads_and_none_of_its_topics_is_in_the_law(
@@ -193,6 +225,56 @@ def test_generate_end_to_end(
     ]
     assert report["questions"]["en-1"]["context"] == expected
     assert expected != [generate.label(h) for h in top20[:5]]  # so the check can tell them apart
+
+
+class Recording(Scripted):
+    """Scripted, and keeps the generator's system prompts."""
+
+    systems: ClassVar[list[str]] = []
+
+    async def generate(self, prompt: Prompt, params: GenerationParams) -> Completion:
+        if prompt.system and "impartial evaluator" not in prompt.system:
+            Recording.systems.append(prompt.system)
+        return await super().generate(prompt, params)
+
+
+@pytest.mark.postgres
+def test_generate_variants_end_to_end(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
+    assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
+    unanswerable = tmp_path / "u.yaml"
+    unanswerable.write_text(
+        'questions:\n  - {id: un-1, lang: en, question: "GDPR fine?"}\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(cli, "make_provider", lambda spec: Recording(spec))
+    monkeypatch.setattr(Recording, "systems", [])
+    args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
+    plain, compared, widened = (tmp_path / f"{n}.json" for n in ("p", "c", "n"))
+    assert cli.main([*args, *common, "--out", str(plain)]) == 0
+    assert set(Recording.systems) == set(generate.SYSTEM.values())  # every golden question
+    Recording.systems.clear()
+    assert cli.main([*args, *common, "--out", str(compared), "--compare"]) == 0
+    assert set(Recording.systems) == set(generate.SYSTEM_COMPARE.values())
+    assert cli.main([*args, *common, "--out", str(widened), "--neighbours"]) == 0
+    p, c, n = (json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened))
+    assert "variants" not in p  # the default report is as before
+    assert c["variants"] == ["compare"]
+    assert n["variants"] == ["neighbours"]
+    # the same retrieval; the neighbours run shows every clause of each retrieved article
+    clauses = chunking.structural(law.load(TEXT))
+    article = {generate.label(x): x.pasals[0] for x in clauses}
+    for i, row in n["questions"].items():
+        top = p["questions"][i]["context"]
+        assert row["gold_clause_retrieved"] == p["questions"][i]["gold_clause_retrieved"]
+        assert set(top) <= set(row["context"])
+        wanted = {article[t] for t in top}
+        assert sorted(row["context"]) == sorted(c for c, a in article.items() if a in wanted)
+        assert row["grounded"]  # the cited first label is in what the model was shown
+    assert any(len(r["context"]) > 5 for r in n["questions"].values())
+    # windows have no articles to fill in
+    assert cli.main([*args, *common, "--neighbours", "--strategy", "fixed-256"]) == 1
 
 
 class Failing(Scripted):

@@ -188,6 +188,16 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("-k", type=int, default=5, help="chunks in the context")
     p.add_argument("--rerank", metavar="MODEL", help=rerank_help)
     p.add_argument(
+        "--compare",
+        action="store_true",
+        help="ask the model to compare the excerpts and pick the one that answers before citing it",
+    )
+    p.add_argument(
+        "--neighbours",
+        action="store_true",
+        help="show each retrieved clause with the rest of its article (clause chunks only)",
+    )
+    p.add_argument(
         "--num-ctx",
         type=int,
         default=4096,
@@ -395,22 +405,28 @@ def run_generation(
         questions = evaluate.load_questions(args.golden, pasals)
     if unanswerable is None:
         unanswerable = generate.load_unanswerable(args.unanswerable)
+    compare, neighbours = getattr(args, "compare", False), getattr(args, "neighbours", False)
+    if neighbours and args.strategy != "structural":
+        raise ValueError("--neighbours needs clause chunks (--strategy structural)")
     if embedder is None:
         embedder = embed.make(args.embedder, args.cache)
-    r = retrieval.Retriever(
-        args.strategy, chunking.chunk(pasals, args.strategy), embedder, args.database_url
-    )
+    chunks = chunking.chunk(pasals, args.strategy)
+    r = retrieval.Retriever(args.strategy, chunks, embedder, args.database_url)
     asked: list[tuple[str, str, str, evaluate.Question | None]] = [
         (q.id, q.lang, q.question, q) for q in questions
     ] + [(u.id, u.lang, u.question, None) for u in unanswerable]
     reranker = rerank.make(args.rerank) if args.rerank else None
     hits = {i: _retrieve(r, reranker, text, args.retriever, args.k) for i, _, text, _ in asked}
+    # what the model is shown: the retrieved clauses, or with --neighbours their articles
+    shown = {i: generate.with_neighbours(h, chunks) if neighbours else h for i, h in hits.items()}
     suite = Suite.model_validate(
         {
             "name": "pdp-rag-eval",
             "version": "s21",
             "cases": [
-                generate.case(i, lang, text, hits[i], ["answerable" if q else "unanswerable"])
+                generate.case(
+                    i, lang, text, shown[i], ["answerable" if q else "unanswerable"], compare
+                )
                 for i, lang, text, q in asked
             ],
         }
@@ -427,7 +443,7 @@ def run_generation(
             "lang": lang,
             "answerable": q is not None,
             "type": q.type if q else None,
-            "context": [generate.label(h) for h in hits[i]],
+            "context": [generate.label(h) for h in shown[i]],
             # article level, as in `evaluate`; and clause level: a gold clause itself was in
             # the context (an article without clauses, or a window, covers all of its text)
             "gold_article_retrieved": any(set(h.pasals) & q.articles for h in hits[i])
@@ -444,7 +460,7 @@ def run_generation(
             "error": rec.error,
         }
         if rec.response is not None:
-            row.update(generate.check(rec.response, hits[i], index, q.articles if q else None))
+            row.update(generate.check(rec.response, shown[i], index, q.articles if q else None))
         if grade is not None:
             row["language_check"] = grade.check_status.value
             row["judge"] = {d.value: s for d, s in grade.scores.items()} if grade.ok else None
@@ -470,7 +486,9 @@ def run_generation(
         "answerable, en": _summarize(pick(answerable=True, lang="en")),
         "unanswerable": _summarize(pick(answerable=False)),
     }
+    variants = [name for name, on in (("compare", compare), ("neighbours", neighbours)) if on]
     return {
+        **({"variants": variants} if variants else {}),  # absent by default, as before
         "generator": args.model,
         "judge": args.judge,
         "retrieval": {

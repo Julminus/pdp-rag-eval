@@ -18,29 +18,48 @@ from typing import Any
 
 import yaml
 
+from pdp_rag_eval.chunking import Chunk
 from pdp_rag_eval.law import Pasal
 from pdp_rag_eval.store import Hit
 
 REFUSAL = {"id": "Tidak ditemukan dalam UU PDP.", "en": "Not found in the PDP Law."}
 
-SYSTEM = {
+_RULES = {
     "id": (
         "Anda menjawab pertanyaan tentang Undang-Undang Nomor 27 Tahun 2022 tentang "
         "Pelindungan Data Pribadi (UU PDP), hanya berdasarkan kutipan di dalam <context>. "
         "Jawab dalam bahasa Indonesia, singkat dan langsung. Beri setiap pernyataan sitasi "
         "berupa label kutipan yang mendukungnya, persis dalam bentuk [Pasal 20 ayat 2] atau "
-        "[Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>. Jika <context> "
-        f"tidak menjawab pertanyaan, balas hanya dengan: {REFUSAL['id']}"
+        "[Pasal 5]. Jangan menyebut pasal yang tidak ada di dalam <context>."
     ),
     "en": (
         "You answer questions about Indonesia's Law No. 27 of 2022 on Personal Data "
         "Protection (the PDP Law), using only the excerpts inside <context>, which are in "
         "Indonesian. Answer in English, briefly and directly. Cite every statement with the "
         "label of the excerpt that supports it, exactly in the form [Pasal 20 ayat 2] or "
-        "[Pasal 5]. Don't cite articles that aren't in <context>. If <context> doesn't "
-        f"answer the question, reply only with: {REFUSAL['en']}"
+        "[Pasal 5]. Don't cite articles that aren't in <context>."
     ),
 }
+_REFUSE = {
+    "id": f"Jika <context> tidak menjawab pertanyaan, balas hanya dengan: {REFUSAL['id']}",
+    "en": f"If <context> doesn't answer the question, reply only with: {REFUSAL['en']}",
+}
+# `generate --compare` (opt-in): pick the excerpt that answers the question before citing
+# it, for a real clause cited for the wrong point; the reply keeps the same form
+COMPARE = {
+    "id": (
+        "Sebelum memberi sitasi, bandingkan kutipan-kutipan di dalam <context> dan pilih "
+        "kutipan yang benar-benar menjawab pertanyaan, bukan yang hanya membahas hal yang "
+        "mirip. Jangan tuliskan perbandingannya; tulis hanya jawabannya."
+    ),
+    "en": (
+        "Before citing, compare the excerpts in <context> and pick the one that actually "
+        "answers the question, not one that only covers a related point. Don't write out "
+        "the comparison; reply only with the answer."
+    ),
+}
+SYSTEM = {lang: f"{_RULES[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
+SYSTEM_COMPARE = {lang: f"{_RULES[lang]} {COMPARE[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
 
 # The judge sees the system prompt too; these say what a good answer is, for both kinds of
 # question (it isn't told which questions the law can answer).
@@ -96,15 +115,35 @@ def context(hits: Sequence[Hit]) -> str:
     return "\n\n".join(parts)
 
 
+def with_neighbours(hits: Sequence[Hit], clauses: Sequence[Chunk]) -> list[Hit]:
+    """`generate --neighbours` (opt-in): every clause of each retrieved clause's article,
+    each article once, in the order of its best-ranked hit, its clauses in the law's order.
+    A clause that wasn't retrieved gets score 0 (only the order is used)."""
+    retrieved = {(h.pasals, h.ayat): h for h in hits}
+    out: list[Hit] = []
+    for pasal in dict.fromkeys(p for h in hits for p in h.pasals):
+        out += [
+            retrieved.get((c.pasals, c.ayat)) or Hit(c.citation, c.pasals, c.ayat, c.text, 0.0)
+            for c in clauses
+            if c.pasals == (pasal,)
+        ]
+    return out
+
+
 def case(
-    id_: str, lang: str, question: str, hits: Sequence[Hit], tags: list[str]
+    id_: str,
+    lang: str,
+    question: str,
+    hits: Sequence[Hit],
+    tags: list[str],
+    compare: bool = False,
 ) -> dict[str, Any]:
     """One llm-evalkit case. Its automatic language check covers the answer's language."""
     return {
         "id": id_,
         "prompt": question,
         "language": lang,
-        "system": SYSTEM[lang],
+        "system": (SYSTEM_COMPARE if compare else SYSTEM)[lang],
         "context": context(hits),
         "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
         "tags": tags,
