@@ -18,7 +18,7 @@ chat page that trace every request, with an evaluation gate in CI.
 >
 > **Status:** the six planned sessions are done (the text and the index; retrieval and the
 > golden set; cited answers; the experiment matrix; the API, the UI and the gate; this
-> write-up), except five answer cells of the matrix.
+> write-up), and all 18 answer cells of the matrix have run.
 
 ![The chat page: an English question, the answer citing Pasal 8, the citation checked](docs/img/ui-s23.png)
 
@@ -28,9 +28,10 @@ chat page that trace every request, with an evaluation gate in CI.
   answers 0.72 of the 60 golden questions with citations that all exist in the law and
   include a gold article (0.73 with the 8k context the matrix used), and refuses all 10
   off-topic questions.
-- Eighteen setups (chunking × retriever × reranker) were measured on retrieval and 13 on
-  answers; on 60 questions none is significantly better than the default, and 512-word
-  windows with dense retrieval answer significantly worse (0.47).
+- Eighteen setups (chunking × retriever × reranker) were measured on retrieval and on
+  answers; on 60 questions none is significantly better than the default, and all six
+  512-word-window setups answer significantly worse (0.40 to 0.55), even those that
+  retrieve as well as the default.
 - Citation checks in code catch what the LLM judge misses (citations to clauses that don't
   exist), but not a real clause cited for the wrong point: see
   [the five worst answers](#where-it-goes-wrong-the-five-worst-answers).
@@ -66,17 +67,21 @@ top 20; times on one RTX 5080):
 | 256 words / hybrid |  | 0.73 | 1,266 | 10 | 0.42 | 18 | 4.69 |
 | 256 words / hybrid | yes | 0.90 | 1,250 | 85 | 0.68 | 9 | 4.63 |
 | 512 words / dense |  | 0.80 | 2,542 | 10 | 0.47 | 13 | 4.77 |
-| 512 words / dense | yes | 0.90 | 2,553 | 96 | not run¹ | – | – |
-| 512 words / bm25 |  | 0.57 | 2,432 | 0 | not run¹ | – | – |
-| 512 words / bm25 | yes | 0.85 | 2,433 | 80 | not run¹ | – | – |
-| 512 words / hybrid |  | 0.87 | 2,549 | 10 | not run¹ | – | – |
-| 512 words / hybrid | yes | 0.90 | 2,552 | 96 | not run¹ | – | – |
+| 512 words / dense | yes | 0.90 | 2,553 | 96 | 0.52 | 8 | 4.86¹ |
+| 512 words / bm25 |  | 0.57 | 2,432 | 0 | 0.40 | 22 | 4.76 |
+| 512 words / bm25 | yes | 0.85 | 2,433 | 80 | 0.50 | 11 | 4.88¹ |
+| 512 words / hybrid |  | 0.87 | 2,549 | 10 | 0.55 | 10 | 4.70 |
+| 512 words / hybrid | yes | 0.90 | 2,552 | 96 | 0.52 | 8 | 4.86¹ |
 
 Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
 question's embedding comes from a disk cache).
-¹ The answer run was stopped after 13 cells because the PC ran low on memory; the five
-512-word cells are still to run (`bash scripts/generation_matrix.sh` picks up from the
-reply cache).
+¹ Over 59 answers: the judge gave no usable grade for en-15 (an empty failure mode, three
+times) in these three cells. Its valid-gold-citation check is code, so that column still
+counts all 60. The last five cells ran on 2026-12-11, after the first run was stopped for
+memory; their answer and judge calls ran in a second process with the retrieval results
+saved from the first, so the 14B judge never shared memory with the reranker (checked to
+give a byte-identical report on an earlier cell). The reranked 512-word dense and hybrid
+cells retrieved the same windows and gave the same 70 answers.
 ² Answered (not refused), every citation exists in the law, and one cites a gold article.
 It checks citations, not whether the rest of the answer is right; the judge's faithfulness
 covers that, as a cell average.
@@ -87,9 +92,10 @@ answers were being generated, before any cell's scores were printed: qualify by 
 least 9 of the 10 unanswerable questions and averaging at least 4.5 on faithfulness, rank by
 valid gold citations, and prefer fewer context words when a paired test can't tell two
 cells apart (with 60 questions that test is weak, so "can't tell apart" can hide a real
-difference of several questions). Over the 13 cells with answers (all qualify), the pick
+difference of several questions). Over the 18 cells (all qualify), the pick
 answers 0.75 of the questions with a valid gold citation, with 339 words of context; that is
-the best of 13 on the same questions it was chosen on, so expect less on new ones.
+the best of 18 on the same questions it was chosen on, so expect less on new ones. The last
+five cells, added a day later, didn't change the pick.
 
 **What the project uses: the same without the reranker.** The pick beats plain clause/dense
 by one question (45 against 44 of 60; 5 against 4 discordant, p = 1.0) and 4 words. The rule
@@ -102,22 +108,24 @@ What the matrix says:
 
 - **Retrieval scores don't predict answers across chunkings.** With dense retrieval or the
   reranker, 256- and 512-word windows put a gold article in the top 3 about as often as
-  clauses (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 for 512 words with
-  dense retrieval, where 9 of 47
+  clauses (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 to 0.55 for
+  512 words. With 512-word windows and dense retrieval, 9 of 47
   answers cite nothing and 0.64 of them cite a gold article (the pick: 0.94). A window is
   many articles under one label, and the model has to find and name the right one.
 - **The pick is not significantly better than its neighbours.** On the same 60 questions
   it differs from clause/dense without the reranker on 9 (5 against 4, exact McNemar
   p = 1.0) and from 256-word windows with the reranker on 12 (8 against 4, p = 0.39). It
-  *is* better than 512-word windows with dense retrieval (19 against 2, p = 0.0002). The
+  *is* better than every 512-word cell: against dense, 19 against 2 (p = 0.0002); against
+  the best of them, hybrid without the reranker, 17 against 5 (p = 0.017); the default
+  clause/dense beats all six too (p ≤ 0.027). The
   reranker costs about 60 ms per question and torch on a GPU; without it, clause/dense
   answers as well on this set.
 - **The reranker rescues weak retrievers.** It lifts BM25 most (256 words: hit@3 0.47 to
   0.82, valid gold citations 0.32 to 0.62), because it reads the question and the chunk
   together in both languages, which BM25's word matching can't. Hybrid with the reranker
   catches up with dense; dense itself gains little.
-- **Refusals follow retrieval.** The eight cells with hit@3 of 0.80 or more refuse 6 to 13
-  of the 60 answerable questions, whatever the chunking; BM25 on its own refuses 28 to 38,
+- **Refusals follow retrieval.** The twelve cells with hit@3 of 0.80 or more refuse 6 to 13
+  of the 60 answerable questions, whatever the chunking; BM25 on its own refuses 22 to 38,
   and on clauses still 30 with the reranker, because its context often holds nothing
   relevant.
 - **The context size alone changes the wording.** Clause/dense here repeats S21's setup
@@ -546,15 +554,14 @@ checked).
 
 ## What's next
 
-1. The five 512-word answer cells the matrix couldn't finish.
-2. The failures above: unanswerable questions *inside* the law's topic, a prompt that asks
+1. The failures above: unanswerable questions *inside* the law's topic, a prompt that asks
    the model to compare the retrieved clauses before citing one, and a clause's neighbours
    (the rest of its article) in the context, each measured on its own on the full golden
    set (with new questions written before looking at answers).
-3. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
+2. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
    citations), and a hybrid that
    weighs BM25 by the question's language, each tested on its own.
-4. A lawyer's and a native speaker's read of the golden set.
+3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
 

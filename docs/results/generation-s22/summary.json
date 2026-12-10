@@ -94,6 +94,51 @@
         "judge": 4788
       }
     },
+    "fixed-512/bm25+rerank": {
+      "hit@3": 0.85,
+      "words@5": 2433,
+      "correct": 0.5,
+      "refused": 0.183,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.633,
+      "valid": 0.951,
+      "faithfulness": 4.88,
+      "helpfulness": 3.94,
+      "max_tokens": {
+        "generator": 6949,
+        "judge": 8049
+      }
+    },
+    "fixed-512/bm25": {
+      "hit@3": 0.5667,
+      "words@5": 2432,
+      "correct": 0.4,
+      "refused": 0.367,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.684,
+      "valid": 0.935,
+      "faithfulness": 4.76,
+      "helpfulness": 4.16,
+      "max_tokens": {
+        "generator": 6881,
+        "judge": 7984
+      }
+    },
+    "fixed-512/dense+rerank": {
+      "hit@3": 0.9,
+      "words@5": 2553,
+      "correct": 0.517,
+      "refused": 0.133,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.615,
+      "valid": 0.953,
+      "faithfulness": 4.86,
+      "helpfulness": 3.94,
+      "max_tokens": {
+        "generator": 6949,
+        "judge": 8049
+      }
+    },
     "fixed-512/dense": {
       "hit@3": 0.8,
       "words@5": 2542,
@@ -107,6 +152,36 @@
       "max_tokens": {
         "generator": 6816,
         "judge": 7932
+      }
+    },
+    "fixed-512/hybrid+rerank": {
+      "hit@3": 0.9,
+      "words@5": 2552,
+      "correct": 0.517,
+      "refused": 0.133,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.615,
+      "valid": 0.953,
+      "faithfulness": 4.86,
+      "helpfulness": 3.94,
+      "max_tokens": {
+        "generator": 6949,
+        "judge": 8049
+      }
+    },
+    "fixed-512/hybrid": {
+      "hit@3": 0.8667,
+      "words@5": 2549,
+      "correct": 0.55,
+      "refused": 0.167,
+      "unanswerable_refused": 10,
+      "gold_cited": 0.72,
+      "valid": 0.909,
+      "faithfulness": 4.7,
+      "helpfulness": 3.86,
+      "max_tokens": {
+        "generator": 6882,
+        "judge": 8028
       }
     },
     "structural/bm25+rerank": {
