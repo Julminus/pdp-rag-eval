@@ -240,7 +240,10 @@ class Recording(Scripted):
 
 @pytest.mark.postgres
 def test_generate_variants_end_to_end(
-    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    empty_db: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
     assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
@@ -253,11 +256,13 @@ def test_generate_variants_end_to_end(
     args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
     plain, compared, widened = (tmp_path / f"{n}.json" for n in ("p", "c", "n"))
     assert cli.main([*args, *common, "--out", str(plain)]) == 0
-    assert set(Recording.systems) == set(generate.SYSTEM.values())  # every golden question
+    assert set(Recording.systems) == set(generate.SYSTEM.values())  # both languages' prompts
     Recording.systems.clear()
     assert cli.main([*args, *common, "--out", str(compared), "--compare"]) == 0
     assert set(Recording.systems) == set(generate.SYSTEM_COMPARE.values())
+    Recording.systems.clear()
     assert cli.main([*args, *common, "--out", str(widened), "--neighbours"]) == 0
+    assert set(Recording.systems) == set(generate.SYSTEM.values())  # the default prompt
     p, c, n = (json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened))
     assert "variants" not in p  # the default report is as before
     assert c["variants"] == ["compare"]
@@ -272,9 +277,24 @@ def test_generate_variants_end_to_end(
         wanted = {article[t] for t in top}
         assert sorted(row["context"]) == sorted(c for c, a in article.items() if a in wanted)
         assert row["grounded"]  # the cited first label is in what the model was shown
-    assert any(len(r["context"]) > 5 for r in n["questions"].values())
+        if row["answerable"]:  # the summary splits on what was shown, not retrieved
+            assert row["gold_clause_shown"] >= row["gold_clause_retrieved"]
+    # some first shown label (the one cited) wasn't retrieved, so "grounded" counts neighbours
+    assert any(
+        row["context"][0] not in p["questions"][i]["context"] for i, row in n["questions"].items()
+    )
+    assert any(
+        r["gold_clause_shown"] and not r["gold_clause_retrieved"]
+        for r in n["questions"].values()
+        if r["answerable"]
+    )
+    shown = sum(bool(r["gold_clause_shown"]) for r in n["questions"].values() if r["answerable"])
+    assert n["summary"]["answerable, gold clause in context"]["n"] == shown
+    assert "gold_clause_shown" not in p["questions"]["un-1"]
     # windows have no articles to fill in
+    capsys.readouterr()
     assert cli.main([*args, *common, "--neighbours", "--strategy", "fixed-256"]) == 1
+    assert "--neighbours needs clause chunks" in capsys.readouterr().err
 
 
 class Failing(Scripted):

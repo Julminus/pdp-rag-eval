@@ -423,39 +423,46 @@ refuses at least 9 of the 10 unanswerable questions and averages at least 4.5 on
 faithfulness; otherwise "no detectable difference". From
 [`docs/results/variants/`](docs/results/variants/):
 
-| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown | Verdict |
+| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown¹ | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | Baseline | 44 of 60 (0.73) | – | – | 6 | 10/10 | 4.74 | 4.22 | 5 / 274 | – |
 | `--compare` | 41 of 60 (0.68) | 1 / 4 | 0.375 | 9 | 10/10 | 4.88 | 3.80 | 5 / 274 | no detectable difference |
 | `--neighbours` | **49 of 60 (0.82)** | 6 / 1 | 0.125 | 6 | 10/10 | 4.81 | 4.24 | 9.4 / 385 | no detectable difference |
 
+¹ Means over all 70 questions, of the words the model sees (a clause's text, without the
+header line that the matrix's "words in the top 5" counts, so 274 here and 343 there for the
+same context).
+
 Neither passes the rule, so the default stays as it is. What happened:
 
 - **The compare prompt made things slightly worse, not better** (not significantly). It
-  changed 43 of the 70 answers. It gained en-18 (it no longer adds the refusal line after
-  answering, though its answer is now only `[Pasal 42 ayat 1]`) and lost four: en-28
-  refused, en-17 cited a clause and then refused, id-16 listed the legal bases with no
-  citation, and en-03 cited "Pasal 19 ayat 1" (Pasal 19 has no clauses).
-- **Neighbours gave the highest share of any setup measured here** (0.82; the matrix's best
-  was 0.75), but 6 against 1 on 60 questions is p = 0.125, so by the rule it is not a
-  detectable difference. It changed 39 of 70 answers. Gained: id-17 (below), en-29 (one of
-  the five worst: it now cites Pasal 41 ayat (2) too, though it still leads with Pasal 33's
-  grounds), id-25 (the near miss above: it now cites Pasal 55 ayat (2), on transfers inside
-  Indonesia), id-24 (it now cites in brackets), en-02 (its citations now exist) and en-18
-  (no stray refusal line). Lost: en-15, which cited "Pasal 33 ayat 1" (Pasal 33 has no
-  clauses). The cost is context: 9.4 clauses and 385 words a question instead of 5 and
-  274, and a largest prompt plus reply of 2,553 tokens instead of 1,923.
+  changed 43 of the 70 answers, and 14 of its answers have fewer than 5 words outside their
+  citations against the baseline's 6 (helpfulness 4.22 to 3.80): "reply only with the
+  answer" seems to read as "only the citation". It gained en-18 (it no longer adds the
+  refusal line after answering, though its answer is now only `[Pasal 42 ayat 1]`) and lost
+  four: en-28 refused, en-17 cited a clause and then refused, id-16 listed the legal bases
+  with no citation, and en-03 cited "Pasal 19 ayat 1" (Pasal 19 has no clauses).
+- **Neighbours gave the highest count so far** (0.82; the matrix's best was 0.75), but 6
+  against 1 on 60 questions is p = 0.125, so by the rule it is not a detectable difference.
+  It changed 39 of 70 answers. Gained: id-17 (below), en-29 (one of the five worst: it now
+  cites Pasal 41 ayat (2) too, though it still leads with Pasal 33's grounds), id-25 (the
+  near miss above: it now cites Pasal 55 ayat (2), on transfers inside Indonesia), id-24 (it
+  now cites in brackets), en-02 (it now cites Pasal 1 by its definition numbers, which the
+  check reads as Pasal 1) and en-18 (no stray refusal line). Lost: en-15, which cited "Pasal
+  33 ayat 1" (Pasal 33 has no clauses). The cost is context: 9.4 clauses and 385 words a
+  question instead of 5 and 274, and a largest prompt plus reply of 2,553 tokens instead of
+  1,923.
 - **id-17** (which items a consent request must explain): with `--compare`, the same wrong
   point from the same clause, Pasal 22 ayat (4), reworded; the right clause wasn't in its
   context, so no wording of the prompt could have led to it. With `--neighbours` it is
   right: its context had Pasal 21 ayat (2), so the whole of Pasal 21 was shown, and it lists
   the seven items of Pasal 21 ayat (1) and cites that clause.
 - **id-19** (whose consent for a primary-school app, and is children's data sensitive): the
-  right article for the second half, Pasal 4, isn't retrieved, and neither fix brings it
-  in. With `--compare` it drops the wrong Pasal 33 citation but now says the law doesn't
-  call children's data sensitive, which is false (Pasal 4 ayat (2) letter e lists it as
-  specific data); with `--neighbours` it still cites Pasal 33, now for "children's data is
-  personal data", and says the law doesn't call it sensitive "specifically". Both still
+  right article for the second half, Pasal 4, isn't retrieved, and neither fix brings it in.
+  With `--compare` it drops the wrong Pasal 33 citation but now says the law doesn't call
+  children's data sensitive, which is false in substance (Pasal 4 ayat (2) letter e lists it
+  as specific data); with `--neighbours` it still cites Pasal 33, now for "children's data
+  is personal data", and says the law doesn't call it sensitive "specifically". Both still
   count as a valid gold citation (Pasal 25 ayat (2), on the parents' consent), as the
   baseline did: the measure can't see the false half.
 
@@ -464,12 +471,14 @@ How it ran: Ollama 0.40's llama-server keeps up to 8 GB of prompt cache in memor
 run, on the first attempt. So retrieval ran first in its own process (with Postgres up,
 saved), and the answers and grades in a second one, with the judge unloaded whenever
 committed memory passed 38.5 GB and reloaded fresh for the next question (the compare grades
-came from 5 loads, two of them in attempts stopped for memory; the neighbours grades from
-4; the peak was 39.2 GB). Each variant's answers came from one fresh load of the generator,
-as the baseline's did. The plain `pdp-rag generate --compare` (or `--neighbours`) then
-re-made each report from the cached replies, identical apart from the run ids;
-`bash scripts/variants.sh compare neighbours` runs both in one go where memory allows. The
-judge's reloads can move faithfulness a little, not the measure, which is code.
+came from 5 loads, two of them in attempts stopped for memory; the neighbours grades from 4;
+the peak was 39.2 GB). Each variant's answers came from one fresh load of the generator, as
+the baseline's did. The plain `pdp-rag generate --compare` (or `--neighbours`) then re-made
+each report from the cached replies, identical apart from the run ids (so the run ids in the
+files are the re-made ones; the reply cache, `data/cache`, stays on this PC, and the timing
+of the pre-registration rests on the commit order); `bash scripts/variants.sh compare
+neighbours` runs both in one go where memory allows. The judge's reloads can move
+faithfulness a little, not the measure, which is code.
 
 ## The text, and the six corrections
 

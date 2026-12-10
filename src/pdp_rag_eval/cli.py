@@ -437,6 +437,14 @@ def run_generation(
     index = generate.clause_index(pasals)
 
     rows: dict[str, dict[str, object]] = {}
+
+    def covered(q: evaluate.Question, hs: Sequence[store.Hit]) -> bool:
+        return any(
+            g.pasal in h.pasals and (g.ayat is None or h.ayat is None or h.ayat == g.ayat)
+            for g in q.gold
+            for h in hs
+        )
+
     for i, lang, _, q in asked:
         rec, grade = answers[i], grades.get(i)
         row: dict[str, object] = {
@@ -444,18 +452,14 @@ def run_generation(
             "answerable": q is not None,
             "type": q.type if q else None,
             "context": [generate.label(h) for h in shown[i]],
-            # article level, as in `evaluate`; and clause level: a gold clause itself was in
-            # the context (an article without clauses, or a window, covers all of its text)
+            # article level, as in `evaluate`; and clause level: a gold clause itself was
+            # retrieved (an article without clauses, or a window, covers all of its text)
             "gold_article_retrieved": any(set(h.pasals) & q.articles for h in hits[i])
             if q
             else None,
-            "gold_clause_retrieved": any(
-                g.pasal in h.pasals and (g.ayat is None or h.ayat is None or h.ayat == g.ayat)
-                for g in q.gold
-                for h in hits[i]
-            )
-            if q
-            else None,
+            "gold_clause_retrieved": covered(q, hits[i]) if q else None,
+            # with --neighbours the model sees more than was retrieved
+            **({"gold_clause_shown": covered(q, shown[i]) if q else None} if neighbours else {}),
             "answer": rec.response,
             "error": rec.error,
         }
@@ -474,13 +478,14 @@ def run_generation(
     def pick(**want: object) -> list[dict[str, object]]:
         return [r for r in rows.values() if all(r.get(k) == v for k, v in want.items())]
 
+    in_context = "gold_clause_shown" if neighbours else "gold_clause_retrieved"
     summary = {
         "answerable": _summarize(pick(answerable=True)),
         "answerable, gold clause in context": _summarize(
-            pick(answerable=True, gold_clause_retrieved=True)
+            pick(answerable=True, **{in_context: True})
         ),
         "answerable, gold clause not in context": _summarize(
-            pick(answerable=True, gold_clause_retrieved=False)
+            pick(answerable=True, **{in_context: False})
         ),
         "answerable, id": _summarize(pick(answerable=True, lang="id")),
         "answerable, en": _summarize(pick(answerable=True, lang="en")),
