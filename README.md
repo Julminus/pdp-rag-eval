@@ -636,6 +636,11 @@ read against the law's text) and the 10 unanswerable questions. The cross-check 
 transcription was done by a Claude subagent reading the OCR against the transcription; the
 one correction that adds a word (Pasal 4) was then checked by eye on the scanned page.
 
+Two later additions came from overnight sessions on 2026-12-11: the two fixes for
+wrong-point citations (their rule committed before any answer was generated; two fresh
+reviews) and the routed-hybrid reading in What's next (computed from saved results; one
+fresh review).
+
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
 checked against the law by code, and two more subagents read all 60 and added gold
