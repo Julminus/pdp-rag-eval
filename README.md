@@ -651,8 +651,20 @@ checked).
    it needs new questions, written before any answers are read, before it can be the
    default.
 2. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
-   citations), and a hybrid that
-   weighs BM25 by the question's language, each tested on its own.
+   citations), tested on its own. A hybrid that weighs BM25 by the question's language has a
+   first reading: its simplest form, dense for English questions and hybrid for Indonesian
+   ones, can be read from the saved matrix without a new run
+   ([`scripts/routed_hybrid.py`](scripts/routed_hybrid.py) →
+   [`docs/results/routed-hybrid.json`](docs/results/routed-hybrid.json); computed on
+   2026-12-11 after the matrix was seen, so a post-hoc reading, retrieval only). On hit@3 it
+   repairs what BM25 does to English questions, beating the plain hybrid on clauses (0.78
+   against 0.65; 9 questions against 1, exact McNemar p = 0.021) and on 256-word windows
+   (0.85 against 0.73; 8 against 1, p = 0.039), but it never beats dense alone (0.78 against
+   0.83 on clauses, 1 against 4), because BM25 doesn't help the Indonesian questions on
+   those chunkings either; with the reranker all three are within one question. Two of its
+   twelve tests are under 0.05, which twelve tests can give by chance. So the language
+   weight is worth testing on answers only with a softer BM25 weight than 1, chosen on
+   other questions.
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
