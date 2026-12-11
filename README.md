@@ -658,19 +658,22 @@ checked).
 2. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
    citations), tested on its own. A hybrid that weighs BM25 by the question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
-   ones, can be read from the saved matrix without a new run
+   ones (using each question's labelled language; a deployed version would need a language
+   detector), can be read from the saved matrix without a new run
    ([`scripts/routed_hybrid.py`](scripts/routed_hybrid.py) →
    [`docs/results/routed-hybrid.json`](docs/results/routed-hybrid.json); computed on
    2026-12-11 after the matrix was seen, so a post-hoc reading, retrieval only). On hit@3 it
-   repairs what BM25 does to English questions, beating the plain hybrid on clauses (0.78
-   against 0.65; 9 questions against 1, exact McNemar p = 0.021) and on 256-word windows
-   (0.85 against 0.73; 8 against 1, p = 0.039), but it never beats dense alone (0.78 against
-   0.83 on clauses, 1 against 4), because BM25 doesn't help the Indonesian questions on
-   those chunkings either; with the reranker the routed and dense versions are identical on
-   every chunking (the plain hybrid is 3 questions behind on clauses, level elsewhere). Two of its
-   twelve tests are under 0.05, which twelve tests can give by chance. So the language
-   weight is worth testing on answers only with a softer BM25 weight than 1, chosen on
-   other questions.
+   beats the plain hybrid on clauses (0.78 against 0.65; 9 questions against 1, exact McNemar
+   p = 0.021) and on 256-word windows (0.85 against 0.73; 8 against 1, p = 0.039), but that
+   only restates the English result above (BM25 hurts English questions), since the two
+   differ only on those. It never beats dense alone significantly: 0.78 against 0.83 on
+   clauses (1 against 4), 0.85 against 0.87 on 256-word windows, and 0.85 against 0.80 on
+   512-word windows (5 against 2, p = 0.45), where BM25 does help the Indonesian questions.
+   With the reranker the routed and dense versions are identical on every chunking (the
+   plain hybrid is 3 questions behind on clauses, level elsewhere). Four of the twelve
+   comparisons have no discordant question, so eight were really tested, and neither
+   p under 0.05 survives a correction for eight. So a language weight is worth an
+   answer-level test only with a BM25 weight below 1, chosen on new questions.
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
