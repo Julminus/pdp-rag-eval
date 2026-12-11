@@ -1,0 +1,114 @@
+{
+ "source": "docs/results/matrix-s22.json",
+ "metric": "hit@3",
+ "cells": {
+  "structural": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.7833,
+    "dense": 0.8333,
+    "hybrid": 0.65
+   },
+   "vs_dense": {
+    "routed_better": 1,
+    "routed_worse": 4,
+    "p": 0.375
+   },
+   "vs_hybrid": {
+    "routed_better": 9,
+    "routed_worse": 1,
+    "p": 0.021
+   }
+  },
+  "structural+rerank": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.8833,
+    "dense": 0.8833,
+    "hybrid": 0.8333
+   },
+   "vs_dense": {
+    "routed_better": 0,
+    "routed_worse": 0,
+    "p": 1.0
+   },
+   "vs_hybrid": {
+    "routed_better": 3,
+    "routed_worse": 0,
+    "p": 0.25
+   }
+  },
+  "fixed-256": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.85,
+    "dense": 0.8667,
+    "hybrid": 0.7333
+   },
+   "vs_dense": {
+    "routed_better": 4,
+    "routed_worse": 5,
+    "p": 1.0
+   },
+   "vs_hybrid": {
+    "routed_better": 8,
+    "routed_worse": 1,
+    "p": 0.039
+   }
+  },
+  "fixed-256+rerank": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.9,
+    "dense": 0.9,
+    "hybrid": 0.9
+   },
+   "vs_dense": {
+    "routed_better": 0,
+    "routed_worse": 0,
+    "p": 1.0
+   },
+   "vs_hybrid": {
+    "routed_better": 0,
+    "routed_worse": 0,
+    "p": 1.0
+   }
+  },
+  "fixed-512": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.85,
+    "dense": 0.8,
+    "hybrid": 0.8667
+   },
+   "vs_dense": {
+    "routed_better": 5,
+    "routed_worse": 2,
+    "p": 0.453
+   },
+   "vs_hybrid": {
+    "routed_better": 4,
+    "routed_worse": 5,
+    "p": 1.0
+   }
+  },
+  "fixed-512+rerank": {
+   "questions": 60,
+   "hit@3": {
+    "routed": 0.9,
+    "dense": 0.9,
+    "hybrid": 0.9
+   },
+   "vs_dense": {
+    "routed_better": 0,
+    "routed_worse": 0,
+    "p": 1.0
+   },
+   "vs_hybrid": {
+    "routed_better": 0,
+    "routed_worse": 0,
+    "p": 1.0
+   }
+  }
+ }
+}
