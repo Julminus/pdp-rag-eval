@@ -661,7 +661,8 @@ checked).
    against 0.65; 9 questions against 1, exact McNemar p = 0.021) and on 256-word windows
    (0.85 against 0.73; 8 against 1, p = 0.039), but it never beats dense alone (0.78 against
    0.83 on clauses, 1 against 4), because BM25 doesn't help the Indonesian questions on
-   those chunkings either; with the reranker all three are within one question. Two of its
+   those chunkings either; with the reranker the routed and dense versions are identical on
+   every chunking (the plain hybrid is 3 questions behind on clauses, level elsewhere). Two of its
    twelve tests are under 0.05, which twelve tests can give by chance. So the language
    weight is worth testing on answers only with a softer BM25 weight than 1, chosen on
    other questions.
