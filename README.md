@@ -487,7 +487,11 @@ each report from the cached replies, identical apart from the run ids (so the ru
 files are the re-made ones; the reply cache, `data/cache`, stays on this PC, and the timing
 of the pre-registration rests on the commit order); `bash scripts/variants.sh compare
 neighbours` runs both in one go where memory allows. The judge's reloads can move
-faithfulness a little, not the measure, which is code.
+faithfulness a little, not the measure, which is code. How much, measured later in
+llm-evalkit ([judge order](https://github.com/Julminus/llm-evalkit#judge-order)): with the same
+judge, a reset before each case instead of in order changed a score on 29 of 160 cases, and a
+server started with `LLAMA_ARG_CACHE_RAM=0` (the prompt cache off) avoids both the memory
+growth and the reloads.
 
 ## The text, and the six corrections
 
