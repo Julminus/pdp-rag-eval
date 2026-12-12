@@ -555,7 +555,12 @@ answers, not part of the rule.
   ayat (2)), p = 0.18: the guard didn't trip, but on 60 questions it can't see a loss of this
   size.
 - Helpfulness didn't move (4.19 both, averaged over the answers that aren't refusals: 54 in
-  the default, 57 with `--sentences`); instruction following fell from 3.76 to 3.61. The
+  the default, 57 with `--sentences`), and faithfulness rose (4.74 to 4.81), but the judge gave
+  both wrong answers above (en-09, id-03) faithfulness 5 and helpfulness 4, so neither the
+  averages nor the faithfulness floor guard against them; the language check fell from 60 of 60
+  to 59, on id-05, whose new answer ("Ya, data kesehatan pasien termasuk data pribadi yang
+  bersifat spesifik [Pasal 4 ayat 2 huruf a].") is Indonesian: a false alarm on a one-sentence
+  answer, which the judge repeated (the default's answer was too short to be checked); instruction following fell from 3.76 to 3.61. The
   expectation written before the run was right about the bare answers (6 to 1; expected 0 to
   2) and wrong about the rest (valid gold citation moved by 5, expected at most 3;
   helpfulness was expected to rise).
@@ -739,8 +744,9 @@ checked).
    default.
 2. A prompt that asks for full sentences was
    [tested on its own](#a-prompt-that-asks-for-full-sentences-measured): it passed its
-   pre-registered rule (bare answers 6 to 1) but dropped bracketed citations (valid gold
-   citation 44 to 39, not significant), so a wording that keeps the brackets is next, on new
+   pre-registered rule (full answers 48 to 56, p = 0.008, two of the gains correct refusals
+   turned into wrong answers) but dropped bracketed citations (valid gold citation 44 to 39,
+   not significant), so a wording that keeps the brackets is next, on new
    questions. A hybrid that weighs BM25 by the question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
