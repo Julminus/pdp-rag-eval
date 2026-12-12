@@ -82,7 +82,7 @@ def test_the_gate_fails_when_a_prompt_changes(
     monkeypatch.setattr(
         cli, "make_provider", lambda spec, **kw: Offline(spec.split(":", 1)[1], host=kw["base_url"])
     )
-    monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
+    monkeypatch.setitem(generate._RULES, "en", generate._RULES["en"] + " Be nice.")
     assert cli.main(["gate", "--database-url", empty_db]) == 1
     err = capsys.readouterr().err
     assert "no recorded answer or grade for en-" in err
@@ -133,7 +133,7 @@ def test_the_replay_never_calls_a_model_even_when_one_is_running(
         cli, "make_provider", lambda spec, **kw: Live(spec.split(":", 1)[1], host=kw["base_url"])
     )
     monkeypatch.setattr(cli, "_unload", lambda spec: None)
-    monkeypatch.setitem(generate.SYSTEM, "en", generate.SYSTEM["en"] + " Be nice.")
+    monkeypatch.setitem(generate._RULES, "en", generate._RULES["en"] + " Be nice.")
     Live.calls = 0
     assert cli.main(["gate", "--dir", str(recordings), "--database-url", empty_db]) == 1
     assert Live.calls == 0

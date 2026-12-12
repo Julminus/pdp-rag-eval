@@ -105,6 +105,17 @@ def test_compare_adds_one_instruction_and_keeps_the_reply_form() -> None:
     )
 
 
+def test_sentences_adds_one_instruction_before_the_refusal_line() -> None:
+    for lang in ("id", "en"):
+        sentences = generate.system(lang, sentences=True)
+        assert sentences.replace(f" {generate.SENTENCES[lang]}", "") == generate.SYSTEM[lang]
+        assert sentences.endswith(generate.REFUSAL[lang])
+        both = generate.system(lang, compare=True, sentences=True)
+        assert both.replace(f" {generate.SENTENCES[lang]}", "") == generate.SYSTEM_COMPARE[lang]
+    c = generate.case("en-1", "en", "When?", [hit(76, None)], ["a"], sentences=True)
+    assert c["system"] == generate.system("en", sentences=True)
+
+
 def test_neighbours_show_each_article_once_in_rank_order(pasals: list[law.Pasal]) -> None:
     clauses = chunking.structural(pasals)
     top = [hit(46, 2), hit(5, None), hit(46, 1)]
@@ -254,7 +265,7 @@ def test_generate_variants_end_to_end(
     monkeypatch.setattr(cli, "make_provider", lambda spec: Recording(spec))
     monkeypatch.setattr(Recording, "systems", [])
     args = ["generate", "--unanswerable", str(unanswerable), "--runs", str(tmp_path / "r")]
-    plain, compared, widened = (tmp_path / f"{n}.json" for n in ("p", "c", "n"))
+    plain, compared, widened, full = (tmp_path / f"{n}.json" for n in ("p", "c", "n", "s"))
     assert cli.main([*args, *common, "--out", str(plain)]) == 0
     assert set(Recording.systems) == set(generate.SYSTEM.values())  # both languages' prompts
     Recording.systems.clear()
@@ -263,10 +274,19 @@ def test_generate_variants_end_to_end(
     Recording.systems.clear()
     assert cli.main([*args, *common, "--out", str(widened), "--neighbours"]) == 0
     assert set(Recording.systems) == set(generate.SYSTEM.values())  # the default prompt
-    p, c, n = (json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened))
+    Recording.systems.clear()
+    assert cli.main([*args, *common, "--out", str(full), "--sentences"]) == 0
+    assert set(Recording.systems) == {
+        generate.system(lang, sentences=True) for lang in ("id", "en")
+    }
+    p, c, n, s = (
+        json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened, full)
+    )
     assert "variants" not in p  # the default report is as before
     assert c["variants"] == ["compare"]
     assert n["variants"] == ["neighbours"]
+    assert s["variants"] == ["sentences"]
+    assert all(s["questions"][i]["context"] == r["context"] for i, r in p["questions"].items())
     # the same retrieval; the neighbours run shows every clause of each retrieved article
     clauses = chunking.structural(law.load(TEXT))
     article = {generate.label(x): x.pasals[0] for x in clauses}

@@ -58,8 +58,22 @@ COMPARE = {
         "the comparison; reply only with the answer."
     ),
 }
+# `generate --sentences` (opt-in): for answers that are only a citation
+SENTENCES = {
+    "id": "Tulis jawaban dalam kalimat lengkap yang menyebutkan isi ketentuannya; sitasi saja "
+    "bukan jawaban.",
+    "en": "Write the answer in full sentences that say what the law provides; a citation on "
+    "its own is not an answer.",
+}
 SYSTEM = {lang: f"{_RULES[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
 SYSTEM_COMPARE = {lang: f"{_RULES[lang]} {COMPARE[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
+
+
+def system(lang: str, compare: bool = False, sentences: bool = False) -> str:
+    """The system prompt: the default, plus each opt-in instruction before the refusal line."""
+    extra = [COMPARE[lang]] * compare + [SENTENCES[lang]] * sentences
+    return " ".join([_RULES[lang], *extra, _REFUSE[lang]])
+
 
 # The judge sees the system prompt too; these say what a good answer is, for both kinds of
 # question (it isn't told which questions the law can answer).
@@ -137,13 +151,14 @@ def case(
     hits: Sequence[Hit],
     tags: list[str],
     compare: bool = False,
+    sentences: bool = False,
 ) -> dict[str, Any]:
     """One llm-evalkit case. Its automatic language check covers the answer's language."""
     return {
         "id": id_,
         "prompt": question,
         "language": lang,
-        "system": (SYSTEM_COMPARE if compare else SYSTEM)[lang],
+        "system": system(lang, compare, sentences),
         "context": context(hits),
         "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
         "tags": tags,
