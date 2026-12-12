@@ -23,7 +23,7 @@ for variant in "$@"; do  # default, compare, neighbours, sentences
   flag=()
   [ "$variant" = default ] || flag=("--$variant")
   unload
-  uv run pdp-rag generate "${flag[@]}" --model "ollama:$GEN" --judge "ollama:$JUDGE" \
+  uv run pdp-rag generate ${flag[@]+"${flag[@]}"} --model "ollama:$GEN" --judge "ollama:$JUDGE" \
     --num-ctx 8192 --cache "$CACHE" --out "$OUT/$variant.json" | grep -E "^(answerable|unanswerable) "
 done
 unload

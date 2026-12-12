@@ -511,8 +511,8 @@ at least 9 of the 10 unanswerable questions refused and faithfulness of at least
 anything else is a fail. The baseline is the default prompt re-run in the same session, not
 the recorded file: both runs on a private Ollama 0.40.18 server with its prompt cache off
 (`LLAMA_ARG_CACHE_RAM=0`), the default first, each from one fresh load of each model, with no
-reloads in between (the memory watchdog never fired; the peak was 16.9 GB of RAM in use and
-27.7 GB committed). The re-run default matches the recorded
+reloads in between (from the session's log, not recorded in the reports: the memory
+watchdog never fired; the peak was 16.9 GB of RAM in use and 27.7 GB committed). The re-run default matches the recorded
 [`structural-dense.json`](docs/results/generation-s22/structural-dense.json) on all 70
 contexts, 69 of 70 answers (id-13 differs) and 44 of 60 valid gold citations. From
 [`docs/results/sentences/`](docs/results/sentences/):
@@ -530,15 +530,21 @@ answers, not part of the rule.
 - **It fixed five of the six bare answers.** en-20's `[Pasal 46 ayat 3]` became "Yes,
   according to [Pasal 46 ayat 3], in certain cases, the data controller must inform the
   public about a failure in data protection."; id-05's "answered by Pasal 4" became a
-  sentence with its citation. id-02 still answers "Prosesor Data Pribadi. [Pasal 1 nomor 5]".
-  en-18 also lost its stray refusal line.
+  sentence with its citation. id-07's `Ya, berhak [Pasal 7].` became a sentence too, but
+  with its article named in prose, so it is one of the seven lost valid gold citations below.
+  id-02 still answers "Prosesor Data Pribadi. [Pasal 1 nomor 5]". en-18 also lost its stray
+  refusal line (the default had answered it in full and then added the refusal line, so it
+  counted as refused: a gain for the measure, not a bare answer fixed).
 - **Two of the eight gains are lost refusals.** en-09 and id-03 had no gold clause in their
   context, and the default rightly refused both ([refusal depends on
   retrieval](#answers-with-citations-measured)). Now en-09 says a business "cannot rely solely
   on its own legitimate interests" without consent, citing Pasal 23, which is wrong (Pasal 20
-  ayat (2) lists legitimate interests as a lawful basis of their own), and id-03 answers with
-  no citation. The measure counts a refusal as not a full answer, so these count as gains;
-  without them it is 6 against 0, p = 0.031, still under 0.05.
+  ayat (2) lists legitimate interests as a lawful basis of their own), and id-03 now says the
+  law binds someone keeping friends' numbers for personal use, also wrong (Pasal 2 ayat (2)
+  exempts personal and household processing, and wasn't retrieved), with no citation. The
+  measure counts a refusal as not a full answer, so these count as gains. Without them it is
+  6 against 0, p = 0.031; counting only the five bare answers it fixed, 5 against 0,
+  p = 0.063, which would not pass.
 - **The cost is citations.** Ten answers have no citation in brackets, against one. Seven of
   them name the article in prose ("sesuai dengan Pasal 7 ayat 2 UU PDP", "as mentioned in
   Pasal 60") or not at all, and those seven are exactly the seven lost valid gold citations
@@ -548,7 +554,8 @@ answers, not part of the rule.
   fell from 44 to 39, 2 against 7 (gained: en-18 and en-29, which now also cites Pasal 41
   ayat (2)), p = 0.18: the guard didn't trip, but on 60 questions it can't see a loss of this
   size.
-- Helpfulness didn't move (4.19 both); instruction following fell from 3.76 to 3.61. The
+- Helpfulness didn't move (4.19 both, averaged over the answers that aren't refusals: 54 in
+  the default, 57 with `--sentences`); instruction following fell from 3.76 to 3.61. The
   expectation written before the run was right about the bare answers (6 to 1; expected 0 to
   2) and wrong about the rest (valid gold citation moved by 5, expected at most 3;
   helpfulness was expected to rise).

@@ -65,14 +65,16 @@ SENTENCES = {
     "en": "Write the answer in full sentences that say what the law provides; a citation on "
     "its own is not an answer.",
 }
-SYSTEM = {lang: f"{_RULES[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
-SYSTEM_COMPARE = {lang: f"{_RULES[lang]} {COMPARE[lang]} {_REFUSE[lang]}" for lang in REFUSAL}
 
 
 def system(lang: str, compare: bool = False, sentences: bool = False) -> str:
     """The system prompt: the default, plus each opt-in instruction before the refusal line."""
     extra = [COMPARE[lang]] * compare + [SENTENCES[lang]] * sentences
     return " ".join([_RULES[lang], *extra, _REFUSE[lang]])
+
+
+SYSTEM = {lang: system(lang) for lang in REFUSAL}
+SYSTEM_COMPARE = {lang: system(lang, compare=True) for lang in REFUSAL}
 
 
 # The judge sees the system prompt too; these say what a good answer is, for both kinds of
