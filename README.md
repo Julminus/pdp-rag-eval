@@ -605,6 +605,29 @@ The two structural ones would have made an answer cite the wrong point: Wikisour
 are. Statutes are not copyrighted in Indonesia (UU No. 28 Tahun 2014, Pasal 42), so the
 text is in the repository: [`data/uu-27-2022.txt`](data/uu-27-2022.txt).
 
+That file is Wikisource's text as it is; the corrections are applied when it is loaded, and
+have been since the first commit, so every number in this README (and the gate's
+recording) is on the corrected law. Read on its own, the file still shows Pasal 20 ayat (2)
+c and d on one line, which a review on 2026-12-12 took for an open defect. A scan of the
+whole law for a point run into another (text after a semicolon beyond a closing "dan" or
+"atau", or a point's marker inside a line) finds that one place in the transcription and
+none after the corrections; a test keeps it that way. The official scan (page 11) has c
+and d as two points.
+
+What the Pasal 20 correction does to retrieval, measured by re-running the matrix without
+it (`uv run python scripts/without_correction.py 20`,
+[`docs/results/without-p20.json`](docs/results/without-p20.json)): on clauses, nothing in
+five cells, and in hybrid+rerank one question at hit@5 (id-25, a Pasal 55 question;
+Pasal 20 ayat (2) is in neither run's top 5, so it moved through the fused list the
+reranker reorders, not through what that clause says); the two Pasal 20
+questions (id-16, en-09) don't move in any clause cell. On word windows, the one word the
+correction adds ("d.") shifts every later window by one word, and the dense, reranked and
+hybrid cells move by up to 4 of 60 questions either way (fixed-256/hybrid hit@5: 50 with
+the correction, 54 without). So a difference of a few questions between window cells can
+come from where the windows happen to fall. (With the corrections, a re-run on 2026-12-13
+reproduced [`docs/results/matrix-s22.json`](docs/results/matrix-s22.json) exactly: all 18
+cells, every question's top 5.)
+
 ## How it works
 
 ```mermaid
