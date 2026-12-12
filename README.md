@@ -220,7 +220,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-13): 104 (28 against a real pgvector; 5 of the chat page, which CI skips without
+The tests (2026-12-13): 105 (28 against a real pgvector; 5 of the chat page, which CI skips without
 the ui extra), 97% branch coverage, and 3 more with bge-m3 itself (opt-in).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
@@ -612,7 +612,11 @@ c and d on one line, which a review on 2026-12-12 took for an open defect. A sca
 whole law for a point run into another (text after a semicolon beyond a closing "dan" or
 "atau", or a point's marker inside a line) finds that one place in the transcription and
 none after the corrections; a test keeps it that way. The official scan (page 11) has c
-and d as two points.
+and d as two points. A second test checks that every clause's point letters run a, b, c…
+and its numbered points 1, 2, 3… (again under each letter) with no gap; the loader already
+requires Pasal 1 to 76 and each article's ayat (1) to (n) in order. It finds no gap, in the
+transcription or after the corrections: the two missing points (Pasal 4 and 20) left the
+letters after them shifted up, not skipped, so this check would not have found them.
 
 What the Pasal 20 correction does to retrieval, measured by re-running the matrix without
 it (`uv run python scripts/without_correction.py 20`,

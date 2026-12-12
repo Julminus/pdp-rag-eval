@@ -104,3 +104,26 @@ def test_point_9_of_pasal_1_is_one_line_without_a_correction() -> None:
 def test_bagian_headings(heading: str) -> None:
     assert law.BAGIAN.match(heading)
     assert not law.BAGIAN.match(heading + " tentang sesuatu")
+
+
+def _gaps(lines: list[str]) -> list[str]:
+    """Point markers out of sequence in one clause: letters run a, b, c...; numbers run 1, 2,
+    3... and start again under each letter (Pasal 2 ayat (1) b has points 1 and 2)."""
+    letter, number, gaps = "`", 0, []  # "`" is the character before "a"
+    for line in lines:
+        if m := re.match(r"([a-z])\. ", line):
+            if m[1] != chr(ord(letter) + 1):
+                gaps.append(line)
+            letter, number = m[1], 0
+        elif m := re.match(r"(\d+)\. ", line):
+            if int(m[1]) != number + 1:
+                gaps.append(line)
+            number = int(m[1])
+    return gaps
+
+
+def test_points_run_without_gaps(pasals: list[law.Pasal]) -> None:
+    # Pasal numbers 1..76 and ayat numbers (1)..(n) are checked by law.parse itself.
+    assert all(_gaps(a.text.splitlines()[1:]) == [] for p in pasals for a in p.ayat)
+    shapes = ["a. x", "c. y", "1. z", "3. w", "d. v", "2. u"]
+    assert _gaps(shapes) == ["c. y", "3. w", "2. u"]
