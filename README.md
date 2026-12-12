@@ -220,7 +220,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-11): 99 (28 against a real pgvector; 5 of the chat page, which CI skips without
+The tests (2026-12-12): 103 (28 against a real pgvector; 5 of the chat page, which CI skips without
 the ui extra), 97% branch coverage, and 3 more with bge-m3 itself (opt-in).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
@@ -339,7 +339,8 @@ What that says:
   citing a gold article. They average 3.5 on helpfulness against 4.25 for the others, but one
   of them (en-07) is also a retrieval miss scored 1; without it, 4.0. The prompt's
   "briefly" may cause this; changing the prompt after reading these answers would tune it
-  on the test set, so it is left for [What's next](#whats-next).
+  on the test set, so it was tested later as an opt-in flag, with its rule committed first:
+  [a prompt that asks for full sentences](#a-prompt-that-asks-for-full-sentences-measured).
 - **The judge is not a refusal grader.** llm-evalkit's rubric was written for chat: its
   lowest anchors name "a refusal" as a failure. Here the judge scored the 15 refusals
   anywhere from 1 to 5 on helpfulness, and gave a correct one (id-27, no gold in the
@@ -493,6 +494,75 @@ judge, a reset before each case instead of in order changed a score on 29 of 160
 server started with `LLAMA_ARG_CACHE_RAM=0` (the prompt cache off) avoids both the memory
 growth and the reloads.
 
+## A prompt that asks for full sentences, measured
+
+For the [answers that are only a citation](#answers-with-citations-measured), one more
+opt-in flag, `pdp-rag generate --sentences`: one sentence added to the system prompt before
+the refusal line, "Write the answer in full sentences that say what the law provides; a
+citation on its own is not an answer." (and the same in Indonesian). Nothing else changes.
+
+**The rule, committed before the variant existed**
+([`scripts/sentences_table.py`](scripts/sentences_table.py), commit `310a8d9`, the prompt's
+wording included): the measure is a full answer on each of the 60 golden questions (not a
+refusal, and at least 5 words outside its square brackets), compared with the default
+question by question by the exact McNemar test; valid gold citation is the guard, by the same
+test. "Better" needs p < 0.05 for full answers, no loss of valid gold citations at p < 0.05,
+at least 9 of the 10 unanswerable questions refused and faithfulness of at least 4.5;
+anything else is a fail. The baseline is the default prompt re-run in the same session, not
+the recorded file: both runs on a private Ollama 0.40.18 server with its prompt cache off
+(`LLAMA_ARG_CACHE_RAM=0`), the default first, each from one fresh load of each model, with no
+reloads in between (the memory watchdog never fired; the peak was 16.9 GB of RAM in use and
+27.7 GB committed). The re-run default matches the recorded
+[`structural-dense.json`](docs/results/generation-s22/structural-dense.json) on all 70
+contexts, 69 of 70 answers (id-13 differs) and 44 of 60 valid gold citations. From
+[`docs/results/sentences/`](docs/results/sentences/):
+
+| Setup | Full answers | Gained / lost | p | Bare answers | Valid gold citation | Gained / lost | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | No bracketed citation¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Default (re-run) | 48 of 60 | – | – | 6 | 44 of 60 | – | – | 6 | 10/10 | 4.74 | 4.19 | 1 |
+| `--sentences` | 56 of 60 | 8 / 0 | 0.008 | 1 | 39 of 60 | 2 / 7 | 0.180 | 3 | 10/10 | 4.81 | 4.19 | 10 |
+
+¹ Golden questions answered without a single citation in brackets; counted after reading the
+answers, not part of the rule.
+
+**By the rule it passes ("better").** It is not a free improvement:
+
+- **It fixed five of the six bare answers.** en-20's `[Pasal 46 ayat 3]` became "Yes,
+  according to [Pasal 46 ayat 3], in certain cases, the data controller must inform the
+  public about a failure in data protection."; id-05's "answered by Pasal 4" became a
+  sentence with its citation. id-02 still answers "Prosesor Data Pribadi. [Pasal 1 nomor 5]".
+  en-18 also lost its stray refusal line.
+- **Two of the eight gains are lost refusals.** en-09 and id-03 had no gold clause in their
+  context, and the default rightly refused both ([refusal depends on
+  retrieval](#answers-with-citations-measured)). Now en-09 says a business "cannot rely solely
+  on its own legitimate interests" without consent, citing Pasal 23, which is wrong (Pasal 20
+  ayat (2) lists legitimate interests as a lawful basis of their own), and id-03 answers with
+  no citation. The measure counts a refusal as not a full answer, so these count as gains;
+  without them it is 6 against 0, p = 0.031, still under 0.05.
+- **The cost is citations.** Ten answers have no citation in brackets, against one. Seven of
+  them name the article in prose ("sesuai dengan Pasal 7 ayat 2 UU PDP", "as mentioned in
+  Pasal 60") or not at all, and those seven are exactly the seven lost valid gold citations
+  (en-08, en-25, id-04, id-07, id-08, id-09, id-29; five of them Indonesian). The checks read
+  only brackets, and the prompt still asks for them, so these answers break the format even
+  where the article is right. "Full sentences" seems to read as "prose". Valid gold citation
+  fell from 44 to 39, 2 against 7 (gained: en-18 and en-29, which now also cites Pasal 41
+  ayat (2)), p = 0.18: the guard didn't trip, but on 60 questions it can't see a loss of this
+  size.
+- Helpfulness didn't move (4.19 both); instruction following fell from 3.76 to 3.61. The
+  expectation written before the run was right about the bare answers (6 to 1; expected 0 to
+  2) and wrong about the rest (valid gold citation moved by 5, expected at most 3;
+  helpfulness was expected to rise).
+
+So the default stays as it is, as the rule said it would whatever the verdict (the gate's
+recordings depend on it, and a pass makes the variant a candidate, to be confirmed on new
+questions). Read with its answers, this wording isn't a candidate yet: the next one would ask
+for full sentences that each keep their bracketed citation, which is a new prompt and needs
+its own pre-registered test on questions written before any answers are read.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OUT=docs/results/sentences
+CACHE=data/cache/s24d bash scripts/variants.sh default sentences` (a server started as above),
+then `uv run python scripts/sentences_table.py`.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -643,7 +713,8 @@ one correction that adds a word (Pasal 4) was then checked by eye on the scanned
 Two later additions came from overnight sessions on 2026-12-11: the two fixes for
 wrong-point citations (their rule committed before any answer was generated; two fresh
 reviews) and the routed-hybrid reading in What's next (computed from saved results; one
-fresh review).
+fresh review). On 2026-12-12 the full-sentences prompt followed the same pattern (its rule
+committed before the variant existed).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -659,8 +730,11 @@ checked).
    help; neighbour context answered 49 of 60 against 44, not significant on 60 questions, so
    it needs new questions, written before any answers are read, before it can be the
    default.
-2. A prompt that asks for full sentences (6 answers had fewer than 5 words outside their
-   citations), tested on its own. A hybrid that weighs BM25 by the question's language has a
+2. A prompt that asks for full sentences was
+   [tested on its own](#a-prompt-that-asks-for-full-sentences-measured): it passed its
+   pre-registered rule (bare answers 6 to 1) but dropped bracketed citations (valid gold
+   citation 44 to 39, not significant), so a wording that keeps the brackets is next, on new
+   questions. A hybrid that weighs BM25 by the question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
    detector), can be read from the saved matrix without a new run
