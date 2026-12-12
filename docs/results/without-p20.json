@@ -1,5 +1,5 @@
 {
- "what": "the retrieval matrix without the Pasal 20 correction, against docs/results/matrix-s22.json (all corrections); counts of 60 questions; moved: [with, without]",
+ "what": "the retrieval matrix without the Pasal 20 correction, against docs/results/matrix-s22.json (all corrections); counts of 60 questions; moved: [with, without], top5 included",
  "cells": {
   "structural/dense": {
    "with": {
@@ -100,6 +100,22 @@
      "hit@5": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 36",
+       "Pasal 56 ayat (2)",
+       "Pasal 1",
+       "Pasal 54 ayat (3)",
+       "Pasal 55 ayat (2)"
+      ],
+      [
+       "Pasal 36",
+       "Pasal 56 ayat (2)",
+       "Pasal 1",
+       "Pasal 53 ayat (3)",
+       "Pasal 54 ayat (3)"
+      ]
      ]
     }
    }
@@ -123,30 +139,110 @@
      "hit@5": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 20-22",
+       "Pasal 72-76",
+       "Pasal 21-27",
+       "Pasal 26-33",
+       "Pasal 16-20"
+      ],
+      [
+       "Pasal 20-22",
+       "Pasal 26-33",
+       "Pasal 72-76",
+       "Pasal 21-27",
+       "Pasal 44-48"
+      ]
      ]
     },
     "id-21": {
      "hit@1": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 72-76",
+       "Pasal 32-36",
+       "Pasal 35-41",
+       "Pasal 44-48",
+       "Pasal 57-60"
+      ],
+      [
+       "Pasal 33-36",
+       "Pasal 72-76",
+       "Pasal 35-41",
+       "Pasal 44-48",
+       "Pasal 59-60"
+      ]
      ]
     },
     "id-25": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 48-51",
+       "Pasal 59-60",
+       "Pasal 56-57",
+       "Pasal 53-56",
+       "Pasal 72-76"
+      ],
+      [
+       "Pasal 48-51",
+       "Pasal 59-60",
+       "Pasal 53-56",
+       "Pasal 56-57",
+       "Pasal 1"
+      ]
      ]
     },
     "id-26": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 57-60",
+       "Pasal 67-71",
+       "Pasal 70-73",
+       "Pasal 64-68",
+       "Pasal 59-60"
+      ],
+      [
+       "Pasal 67-71",
+       "Pasal 57-60",
+       "Pasal 70-73",
+       "Pasal 64-68",
+       "Pasal 56-57"
+      ]
      ]
     },
     "en-04": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 4-12",
+       "Pasal 20-22",
+       "Pasal 10-15",
+       "Pasal 1",
+       "Pasal 21-27"
+      ],
+      [
+       "Pasal 20-22",
+       "Pasal 4-12",
+       "Pasal 10-15",
+       "Pasal 1",
+       "Pasal 21-27"
+      ]
      ]
     },
     "en-09": {
@@ -157,12 +253,44 @@
      "hit@10": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 10-15",
+       "Pasal 64-68",
+       "Pasal 67-71",
+       "Pasal 21-27",
+       "Pasal 60-65"
+      ],
+      [
+       "Pasal 10-15",
+       "Pasal 64-68",
+       "Pasal 21-27",
+       "Pasal 67-71",
+       "Pasal 20-22"
+      ]
      ]
     },
     "en-23": {
      "hit@1": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 21-27",
+       "Pasal 51-53",
+       "Pasal 16-20",
+       "Pasal 56-57",
+       "Pasal 26-33"
+      ],
+      [
+       "Pasal 51-53",
+       "Pasal 21-27",
+       "Pasal 16-20",
+       "Pasal 20-22",
+       "Pasal 48-51"
+      ]
      ]
     }
    }
@@ -186,18 +314,66 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 21-27",
+       "Pasal 44-48",
+       "Pasal 1",
+       "Pasal 67-71",
+       "Pasal 20-22"
+      ],
+      [
+       "Pasal 44-48",
+       "Pasal 21-27",
+       "Pasal 1",
+       "Pasal 72-76",
+       "Pasal 20-22"
+      ]
      ]
     },
     "en-09": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 64-68",
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 67-71",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 64-68",
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 20-22",
+       "Pasal 1-4"
+      ]
      ]
     },
     "en-30": {
      "hit@1": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 64-68",
+       "Pasal 67-71",
+       "Pasal 70-73",
+       "Pasal 72-76",
+       "Pasal 57-60"
+      ],
+      [
+       "Pasal 67-71",
+       "Pasal 64-68",
+       "Pasal 70-73",
+       "Pasal 72-76",
+       "Pasal 57-60"
+      ]
      ]
     }
    }
@@ -245,18 +421,66 @@
      "hit@10": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 72-76",
+       "Pasal 10-15",
+       "Pasal 67-71",
+       "Pasal 60-65",
+       "Pasal 64-68"
+      ],
+      [
+       "Pasal 72-76",
+       "Pasal 10-15",
+       "Pasal 26-33",
+       "Pasal 67-71",
+       "Pasal 64-68"
+      ]
      ]
     },
     "id-17": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 21-27",
+       "Pasal 44-48",
+       "Pasal 67-71",
+       "Pasal 20-22",
+       "Pasal 72-76"
+      ],
+      [
+       "Pasal 44-48",
+       "Pasal 21-27",
+       "Pasal 72-76",
+       "Pasal 20-22",
+       "Pasal 67-71"
+      ]
      ]
     },
     "en-09": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 67-71",
+       "Pasal 1-4",
+       "Pasal 20-22"
+      ],
+      [
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 20-22",
+       "Pasal 1-4",
+       "Pasal 15-16"
+      ]
      ]
     }
    }
@@ -280,36 +504,132 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 64-68",
+       "Pasal 48-51",
+       "Pasal 60-65",
+       "Pasal 10-15"
+      ],
+      [
+       "Pasal 64-68",
+       "Pasal 1-4",
+       "Pasal 48-51",
+       "Pasal 60-65",
+       "Pasal 33-36"
+      ]
      ]
     },
     "id-13": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 51-53",
+       "Pasal 48-51",
+       "Pasal 4-12",
+       "Pasal 32-36",
+       "Pasal 26-33"
+      ],
+      [
+       "Pasal 51-53",
+       "Pasal 48-51",
+       "Pasal 33-36",
+       "Pasal 4-12",
+       "Pasal 15-16"
+      ]
      ]
     },
     "id-26": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 57-60",
+       "Pasal 67-71",
+       "Pasal 70-73",
+       "Pasal 64-68",
+       "Pasal 59-60"
+      ],
+      [
+       "Pasal 67-71",
+       "Pasal 57-60",
+       "Pasal 70-73",
+       "Pasal 64-68",
+       "Pasal 59-60"
+      ]
      ]
     },
     "id-28": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 44-48",
+       "Pasal 10-15",
+       "Pasal 32-36",
+       "Pasal 26-33",
+       "Pasal 4-12"
+      ],
+      [
+       "Pasal 44-48",
+       "Pasal 10-15",
+       "Pasal 33-36",
+       "Pasal 59-60",
+       "Pasal 26-33"
+      ]
      ]
     },
     "en-07": {
      "hit@10": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 48-51",
+       "Pasal 59-60",
+       "Pasal 4-12",
+       "Pasal 32-36",
+       "Pasal 53-56"
+      ],
+      [
+       "Pasal 48-51",
+       "Pasal 59-60",
+       "Pasal 4-12",
+       "Pasal 20-22",
+       "Pasal 53-56"
+      ]
      ]
     },
     "en-08": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 32-36",
+       "Pasal 26-33",
+       "Pasal 35-41",
+       "Pasal 48-51",
+       "Pasal 20-22"
+      ],
+      [
+       "Pasal 33-36",
+       "Pasal 26-33",
+       "Pasal 35-41",
+       "Pasal 20-22",
+       "Pasal 15-16"
+      ]
      ]
     },
     "en-09": {
@@ -320,12 +640,44 @@
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 15-16",
+       "Pasal 10-15",
+       "Pasal 1-4",
+       "Pasal 4-12",
+       "Pasal 20-22"
+      ],
+      [
+       "Pasal 20-22",
+       "Pasal 10-15",
+       "Pasal 1-4",
+       "Pasal 15-16",
+       "Pasal 4-12"
+      ]
      ]
     },
     "en-28": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 57-60",
+       "Pasal 48-51",
+       "Pasal 32-36",
+       "Pasal 16-20",
+       "Pasal 15-16"
+      ],
+      [
+       "Pasal 57-60",
+       "Pasal 48-51",
+       "Pasal 33-36",
+       "Pasal 15-16",
+       "Pasal 67-71"
+      ]
      ]
     }
    }
@@ -349,12 +701,44 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 21-27",
+       "Pasal 44-48",
+       "Pasal 67-71",
+       "Pasal 20-22",
+       "Pasal 72-76"
+      ],
+      [
+       "Pasal 44-48",
+       "Pasal 21-27",
+       "Pasal 72-76",
+       "Pasal 20-22",
+       "Pasal 67-71"
+      ]
      ]
     },
     "en-09": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 64-68",
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 67-71",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 64-68",
+       "Pasal 10-15",
+       "Pasal 4-12",
+       "Pasal 20-22",
+       "Pasal 1-4"
+      ]
      ]
     }
    }
@@ -378,18 +762,66 @@
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 69-76",
+       "Pasal 61-70",
+       "Pasal 40-48",
+       "Pasal 30-41",
+       "Pasal 4-16"
+      ],
+      [
+       "Pasal 69-76",
+       "Pasal 61-70",
+       "Pasal 30-41",
+       "Pasal 40-48",
+       "Pasal 20-31"
+      ]
      ]
     },
     "id-12": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 30-41",
+       "Pasal 61-70",
+       "Pasal 48-53"
+      ],
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 30-41",
+       "Pasal 61-70",
+       "Pasal 4-16"
+      ]
      ]
     },
     "id-22": {
      "hit@3": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 30-41",
+       "Pasal 48-53",
+       "Pasal 40-48",
+       "Pasal 61-70",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 30-41",
+       "Pasal 48-53",
+       "Pasal 61-70",
+       "Pasal 40-48",
+       "Pasal 1-4"
+      ]
      ]
     },
     "id-27": {
@@ -400,36 +832,132 @@
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 53-57",
+       "Pasal 1-4",
+       "Pasal 30-41",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ],
+      [
+       "Pasal 57-62",
+       "Pasal 1-4",
+       "Pasal 53-57",
+       "Pasal 30-41",
+       "Pasal 48-53"
+      ]
      ]
     },
     "en-09": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 4-16",
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 20-31",
+       "Pasal 69-76"
+      ],
+      [
+       "Pasal 4-16",
+       "Pasal 61-70",
+       "Pasal 20-31",
+       "Pasal 1-4",
+       "Pasal 69-76"
+      ]
      ]
     },
     "en-14": {
      "hit@10": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 30-41",
+       "Pasal 53-57",
+       "Pasal 20-31"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 30-41",
+       "Pasal 53-57",
+       "Pasal 20-31"
+      ]
      ]
     },
     "en-19": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 69-76",
+       "Pasal 48-53",
+       "Pasal 61-70",
+       "Pasal 40-48",
+       "Pasal 30-41"
+      ],
+      [
+       "Pasal 69-76",
+       "Pasal 48-53",
+       "Pasal 40-48",
+       "Pasal 61-70",
+       "Pasal 20-31"
+      ]
      ]
     },
     "en-24": {
      "hit@3": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 53-57",
+       "Pasal 30-41",
+       "Pasal 4-16"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 30-41",
+       "Pasal 53-57",
+       "Pasal 4-16"
+      ]
      ]
     },
     "en-29": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 30-41",
+       "Pasal 40-48",
+       "Pasal 61-70",
+       "Pasal 20-31",
+       "Pasal 4-16"
+      ],
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 30-41",
+       "Pasal 61-70",
+       "Pasal 4-16"
+      ]
      ]
     }
    }
@@ -453,30 +981,110 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 15-20",
+       "Pasal 69-76",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 40-48",
+       "Pasal 20-31",
+       "Pasal 69-76",
+       "Pasal 15-20",
+       "Pasal 1-4"
+      ]
      ]
     },
     "id-25": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 57-62",
+       "Pasal 53-57"
+      ],
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 53-57",
+       "Pasal 61-70",
+       "Pasal 57-62"
+      ]
      ]
     },
     "en-03": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ]
      ]
     },
     "en-16": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 48-53",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 40-48"
+      ],
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 48-53",
+       "Pasal 30-41"
+      ]
      ]
     },
     "en-26": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 4-16",
+       "Pasal 61-70",
+       "Pasal 48-53",
+       "Pasal 40-48",
+       "Pasal 15-20"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 4-16",
+       "Pasal 48-53",
+       "Pasal 57-62",
+       "Pasal 40-48"
+      ]
      ]
     }
    }
@@ -516,30 +1124,110 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 15-20",
+       "Pasal 69-76",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 40-48",
+       "Pasal 20-31",
+       "Pasal 69-76",
+       "Pasal 15-20",
+       "Pasal 1-4"
+      ]
      ]
     },
     "id-25": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 57-62",
+       "Pasal 53-57"
+      ],
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 53-57",
+       "Pasal 61-70",
+       "Pasal 57-62"
+      ]
      ]
     },
     "en-03": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ]
      ]
     },
     "en-16": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 48-53",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 40-48"
+      ],
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 48-53",
+       "Pasal 30-41"
+      ]
      ]
     },
     "en-26": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 4-16",
+       "Pasal 61-70",
+       "Pasal 48-53",
+       "Pasal 40-48",
+       "Pasal 15-20"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 4-16",
+       "Pasal 48-53",
+       "Pasal 57-62",
+       "Pasal 40-48"
+      ]
      ]
     }
    }
@@ -563,12 +1251,44 @@
      "hit@1": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 53-57",
+       "Pasal 30-41",
+       "Pasal 57-62",
+       "Pasal 40-48",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 57-62",
+       "Pasal 53-57",
+       "Pasal 30-41",
+       "Pasal 40-48",
+       "Pasal 1-4"
+      ]
      ]
     },
     "id-28": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 61-70",
+       "Pasal 20-31",
+       "Pasal 30-41",
+       "Pasal 57-62",
+       "Pasal 4-16"
+      ],
+      [
+       "Pasal 20-31",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 30-41"
+      ]
      ]
     },
     "en-11": {
@@ -579,6 +1299,22 @@
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 4-16",
+       "Pasal 40-48",
+       "Pasal 20-31",
+       "Pasal 15-20"
+      ],
+      [
+       "Pasal 20-31",
+       "Pasal 1-4",
+       "Pasal 40-48",
+       "Pasal 15-20",
+       "Pasal 61-70"
+      ]
      ]
     }
    }
@@ -602,30 +1338,110 @@
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 20-31",
+       "Pasal 40-48",
+       "Pasal 15-20",
+       "Pasal 69-76",
+       "Pasal 1-4"
+      ],
+      [
+       "Pasal 40-48",
+       "Pasal 20-31",
+       "Pasal 69-76",
+       "Pasal 15-20",
+       "Pasal 1-4"
+      ]
      ]
     },
     "id-25": {
      "hit@3": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 57-62",
+       "Pasal 53-57"
+      ],
+      [
+       "Pasal 48-53",
+       "Pasal 1-4",
+       "Pasal 53-57",
+       "Pasal 61-70",
+       "Pasal 57-62"
+      ]
      ]
     },
     "en-03": {
      "hit@1": [
       1.0,
       0.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 1-4",
+       "Pasal 15-20",
+       "Pasal 57-62",
+       "Pasal 48-53"
+      ]
      ]
     },
     "en-16": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 1-4",
+       "Pasal 48-53",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 40-48"
+      ],
+      [
+       "Pasal 1-4",
+       "Pasal 61-70",
+       "Pasal 15-20",
+       "Pasal 48-53",
+       "Pasal 30-41"
+      ]
      ]
     },
     "en-26": {
      "hit@5": [
       0.0,
       1.0
+     ],
+     "top5": [
+      [
+       "Pasal 4-16",
+       "Pasal 61-70",
+       "Pasal 48-53",
+       "Pasal 40-48",
+       "Pasal 15-20"
+      ],
+      [
+       "Pasal 61-70",
+       "Pasal 4-16",
+       "Pasal 48-53",
+       "Pasal 57-62",
+       "Pasal 40-48"
+      ]
      ]
     }
    }

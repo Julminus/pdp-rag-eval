@@ -25,12 +25,18 @@ KS = ("hit@1", "hit@3", "hit@5", "hit@10")
 
 
 def compare(recorded: dict[str, Any], without: dict[str, Any]) -> dict[str, Any]:
+    for key in ("golden", "questions", "embedder", "reranker"):
+        if recorded[key] != without[key]:
+            raise SystemExit(f"{key} differs: {recorded[key]!r} vs {without[key]!r}")
     cells = {}
     for cell, rec in recorded["results"].items():
         new = without["results"][cell]["questions"]
         qs = rec["questions"]
         moved = {
-            q: {k: [row[k], new[q][k]] for k in KS if row[k] != new[q][k]}
+            q: {
+                **{k: [row[k], new[q][k]] for k in KS if row[k] != new[q][k]},
+                "top5": [row["top5"], new[q]["top5"]],
+            }
             for q, row in qs.items()
             if any(row[k] != new[q][k] for k in KS)
         }
@@ -60,11 +66,12 @@ def main(pasal: int) -> None:
         run(["evaluate", "--rerank", "BAAI/bge-reranker-v2-m3", "--out", str(out)])
     finally:
         law.corrections = real
-        run(["ingest"])  # the real index back
+        if cli.main(["ingest"]) != 0:  # the real index back
+            print("error: the index was NOT restored; run `pdp-rag ingest`", file=sys.stderr)
     result = {
         "what": f"the retrieval matrix without the Pasal {pasal} correction, against "
         f"{RECORDED.relative_to(ROOT).as_posix()} (all corrections); counts of 60 questions; "
-        "moved: [with, without]",
+        "moved: [with, without], top5 included",
         "cells": compare(
             json.loads(RECORDED.read_text(encoding="utf-8")),
             json.loads(out.read_text(encoding="utf-8")),

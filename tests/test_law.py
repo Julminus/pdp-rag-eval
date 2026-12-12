@@ -73,8 +73,10 @@ def test_clause_numbers_must_run_from_one() -> None:
 
 
 # A point run into the one before it: text after a semicolon that is more than the list's
-# closing "dan", "atau" or "dan/atau", or another point's marker inside a line.
-RUN_IN = re.compile(r";\s+(?!(?:dan|atau|dan/atau)$)\S|[;:] (?:[a-z]|\d{1,2})\. \w")
+# closing "dan", "atau" or "dan/atau", or another point's or clause's marker inside a line.
+RUN_IN = re.compile(
+    r";\s*(?!(?:dan|atau|dan/atau)$)\S|[;:.,] (?:[a-z]|\d{1,2})\. \w|[;:.,] \(\d+\) \w"
+)
 MARKER = re.compile(r"^(?:\(\d+\)|[a-z]\.|\d+\.) ")
 
 
@@ -88,6 +90,8 @@ def test_no_point_runs_into_another(pasals: list[law.Pasal]) -> None:
     assert raw.startswith("c. pemenuhan kewajiban hukum")
     assert raw.endswith("pemenuhan pelindungan kepentingan vital Subjek Data Pribadi;")
     assert _run_ins([line for p in pasals for a in p.ayat for line in a.text.splitlines()]) == []
+    shapes = ["a. x;d. y", "a. x. d. y", "a. x, d. y", "a. x. (3) Dalam", "a. x; dan", "b. x; atau"]
+    assert _run_ins(shapes) == shapes[:4]
 
 
 def test_point_9_of_pasal_1_is_one_line_without_a_correction() -> None:

@@ -617,14 +617,18 @@ and d as two points.
 What the Pasal 20 correction does to retrieval, measured by re-running the matrix without
 it (`uv run python scripts/without_correction.py 20`,
 [`docs/results/without-p20.json`](docs/results/without-p20.json)): on clauses, nothing in
-five cells, and in hybrid+rerank one question at hit@5 (id-25, a Pasal 55 question;
-Pasal 20 ayat (2) is in neither run's top 5, so it moved through the fused list the
-reranker reorders, not through what that clause says); the two Pasal 20
-questions (id-16, en-09) don't move in any clause cell. On word windows, the one word the
-correction adds ("d.") shifts every later window by one word, and the dense, reranked and
-hybrid cells move by up to 4 of 60 questions either way (fixed-256/hybrid hit@5: 50 with
-the correction, 54 without). So a difference of a few questions between window cells can
-come from where the windows happen to fall. (With the corrections, a re-run on 2026-12-13
+five cells, and in hybrid+rerank one question at hit@5 (id-25, a Pasal 55 question:
+Pasal 20 ayat (2) is in neither run's top 5, but its changed text and word counts shifted
+the edge of the 20 candidates the reranker reorders); the two Pasal 20 questions (id-16,
+en-09) don't move in any clause cell. On word windows, the one word the correction adds
+("d.") shifts every later window by one word. The dense, reranked and hybrid cells' hit@k
+counts move by 1 to 4 of 60 (up to 4 more hits without the correction, up to 2 fewer;
+fixed-256/hybrid hit@5: 50 with it, 54 without), and up to 9 questions change in one cell.
+en-09, a Pasal 20 question, is among them: in 6 window cells it hits at some k without the
+correction and misses with it; the windows hold the same words apart from that "d.", so
+this is where their boundaries fall, not a cost of the correction.
+So a difference of a few questions between window cells can come from where the windows
+happen to fall. (With the corrections, a re-run on 2026-12-13
 reproduced [`docs/results/matrix-s22.json`](docs/results/matrix-s22.json) exactly: all 18
 cells, every question's top 5.)
 
