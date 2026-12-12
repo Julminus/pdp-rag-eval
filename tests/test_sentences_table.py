@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 SCRIPTS = Path(__file__).parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))  # the script imports generation_table and variants_table
@@ -42,3 +45,16 @@ def test_a_full_answer_has_five_words_outside_its_brackets() -> None:
     assert not table.full_answer(row(None))
     # a bracket between two words doesn't join them
     assert table.full_answer(row("one two[x]three four five"))
+
+
+def test_the_committed_summary_is_what_the_script_makes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # every number in summary.json (and so the README's table) comes from the two reports
+    committed = table.OUT / "summary.json"
+    for name in ("default", "sentences"):
+        shutil.copy(table.OUT / f"{name}.json", tmp_path / f"{name}.json")
+    monkeypatch.setattr(table, "OUT", tmp_path)
+    table.main()
+    made = (tmp_path / "summary.json").read_text(encoding="utf-8")
+    assert made == committed.read_text(encoding="utf-8")

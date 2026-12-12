@@ -1,0 +1,63 @@
+{
+  "rule": "1. The setup is the default's, as in docs/results/generation-s22/structural-dense.json and\n   the S24b variants: clause chunks, dense retrieval, no reranker, k = 5, qwen2.5:7b-8k\n   answering and qwen2.5:14b-8k judging at an 8,192-token context, temperature 0, seed 0.\n2. The baseline is the default prompt re-run in the same session, not the recorded file:\n   both runs on one private Ollama server (port 11435, LLAMA_ARG_CACHE_RAM=0, so no prompt\n   cache; the main server's 8 GB prompt cache changes replies, llm-evalkit S6f/S6g), with\n   replies cached in a cache of their own (so neither reuses the main server's replies).\n   The default runs first, then the variant; both models are unloaded before each run, so\n   each run's answers come from one fresh load of the generator and its grades from one\n   fresh load of the judge. The recorded structural-dense.json is compared with the re-run\n   only as a reproducibility check, outside the verdict. If the memory watchdog stops or\n   unloads anything during a run, that run's replies are thrown away and both runs are\n   made again.\n3. The measure is a full answer on each of the 60 golden questions: an answer that isn't a\n   refusal and has at least 5 words (runs of letters or digits) outside its square brackets\n   (the README's \"fewer than 5 words outside their citations\"; 6 bare answers and 6\n   refusals in structural-dense.json). It is compared with the baseline question by question\n   by the exact two-sided McNemar test (`generation_table.mcnemar`).\n4. Valid gold citation (`generate.valid_gold_citation`, the S22 and S24b measure) on the same\n   60 is the guard, by the same test.\n5. The verdict, in this order: \"fails a floor\" if it refuses fewer than 9 of the 10\n   unanswerable questions or its answers average under 4.5 on the judge's faithfulness;\n   \"worse\" if valid gold citation is p < 0.05 with more questions right only in the\n   baseline; \"better\" if full answers are p < 0.05 with more only in the variant; \"worse\"\n   if full answers are p < 0.05 the other way; otherwise \"no detectable difference\". Only\n   \"better\" is a pass; anything else is reported as a fail.\n6. One test at 0.05, no correction. With about 6 bare answers in the default, a pass needs\n   nearly all of them fixed and almost nothing broken (6 to 0 discordant gives p = 0.031,\n   7 to 1 gives p = 0.070): known before the run.\n7. The default prompt stays the default whatever the verdict (the gate's recordings depend\n   on it); a pass makes the variant a candidate, to be confirmed on new questions.\n8. The result is reported whatever it shows. Expectation, written before the run and not\n   part of the rule: bare answers fall from about 6 to 0-2, valid gold citation moves by at\n   most 3, helpfulness rises.",
+  "default": {
+    "valid_gold_citation": 44,
+    "of": 60,
+    "unanswerable_refused": 10,
+    "golden_refused": 6,
+    "faithfulness": 4.74,
+    "helpfulness": 4.19,
+    "citation_precision": 0.862,
+    "clauses_shown": 5.0,
+    "words_shown": 274,
+    "max_tokens": {
+      "generator": 1923,
+      "judge": 3035
+    },
+    "full_answers": 48,
+    "bare": [
+      "en-07",
+      "en-20",
+      "id-02",
+      "id-05",
+      "id-07",
+      "id-30"
+    ]
+  },
+  "sentences": {
+    "valid_gold_citation": 39,
+    "of": 60,
+    "unanswerable_refused": 10,
+    "golden_refused": 3,
+    "faithfulness": 4.81,
+    "helpfulness": 4.19,
+    "citation_precision": 0.851,
+    "clauses_shown": 5.0,
+    "words_shown": 274,
+    "max_tokens": {
+      "generator": 1998,
+      "judge": 3124
+    },
+    "full_answers": 56,
+    "bare": [
+      "id-02"
+    ],
+    "mcnemar_full_answers": {
+      "only_variant": 8,
+      "only_default": 0,
+      "p": 0.0078125
+    },
+    "mcnemar_valid_gold_citation": {
+      "only_variant": 2,
+      "only_default": 7,
+      "p": 0.1796875
+    },
+    "verdict": "better"
+  },
+  "reproducibility": {
+    "same_context": 70,
+    "same_answer": 69,
+    "of": 70,
+    "recorded_valid_gold_citation": 44
+  }
+}
