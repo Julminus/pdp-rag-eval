@@ -62,14 +62,20 @@ def _hit(c: Chunk, score: float) -> store.Hit:
     return store.Hit(c.citation, c.pasals, c.ayat, c.text, score)
 
 
-def rrf(rankings: Sequence[Sequence[store.Hit]], k: int, rrf_k: int = RRF_K) -> list[store.Hit]:
-    """Reciprocal rank fusion: each list adds 1 / (rrf_k + rank) to a chunk's score."""
+def rrf(
+    rankings: Sequence[Sequence[store.Hit]],
+    k: int,
+    rrf_k: int = RRF_K,
+    weights: Sequence[float] | None = None,
+) -> list[store.Hit]:
+    """Reciprocal rank fusion: each list adds weight / (rrf_k + rank) to a chunk's score
+    (every weight 1 unless given)."""
     score: dict[tuple[str, str], float] = {}
     first: dict[tuple[str, str], store.Hit] = {}
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights or [1.0] * len(rankings), strict=True):
         for rank, hit in enumerate(ranking, start=1):
             key = (hit.citation, hit.text)
-            score[key] = score.get(key, 0.0) + 1 / (rrf_k + rank)
+            score[key] = score.get(key, 0.0) + weight / (rrf_k + rank)
             first.setdefault(key, hit)
     ordered = sorted(score, key=lambda key: -score[key])
     return [_with_score(first[key], score[key]) for key in ordered[:k]]
@@ -88,6 +94,7 @@ class Retriever:
     chunks: Sequence[Chunk]
     embedder: Embedder
     url: str | None = None
+    bm25_weight: float = 1.0  # BM25's weight in the hybrid's fusion; dense's is 1
 
     def __post_init__(self) -> None:
         self.bm25 = BM25(self.chunks)
@@ -100,5 +107,6 @@ class Retriever:
         if retriever == "dense":
             return dense[:k]
         if retriever == "hybrid":
-            return rrf([dense, self.bm25.search(query, DEPTH)], k)
+            bm25 = self.bm25.search(query, DEPTH)
+            return rrf([dense, bm25], k, weights=(1.0, self.bm25_weight))
         raise ValueError(f"unknown retriever {retriever!r}; known: {', '.join(RETRIEVERS)}")

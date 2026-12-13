@@ -180,6 +180,12 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--out", type=Path, help="write the full results (per question too) as JSON")
     p.add_argument("--rerank", metavar="MODEL", help=rerank_help + "; adds a reranked run of each")
+    p.add_argument(
+        "--bm25-weight",
+        type=_weight,
+        default=1.0,
+        help="BM25's weight in the hybrid's fusion, dense's being 1 (0 ranks as dense)",
+    )
     p.add_argument("--database-url", help=url_help)
 
     p = sub.add_parser("generate", help="answer the golden questions with citations, and score")
@@ -258,6 +264,13 @@ def _positive(value: str) -> int:
     return n
 
 
+def _weight(value: str) -> float:
+    w = float(value)
+    if not 0 <= w <= 1:
+        raise argparse.ArgumentTypeError(f"must be from 0 to 1, not {value}")
+    return w
+
+
 def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     """Scores for every strategy x retriever: overall, by language, by question type, and
     per question (its top-5 citations), so a regression can be traced to its questions."""
@@ -268,7 +281,7 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
     results: dict[str, object] = {}
     by_strategy = {strategy: chunking.chunk(pasals, strategy) for strategy in args.strategies}
     for strategy, chunks in by_strategy.items():
-        r = retrieval.Retriever(strategy, chunks, embedder, args.database_url)
+        r = retrieval.Retriever(strategy, chunks, embedder, args.database_url, args.bm25_weight)
         for name in args.retrievers:
             for rr in [None, reranker] if reranker else [None]:
                 rows, per_question = [], {}
@@ -307,6 +320,7 @@ def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
         "questions": len(questions),
         "embedder": embedder.name,
         "reranker": reranker.name if reranker else None,
+        "bm25_weight": args.bm25_weight,
         "results": results,
     }
 

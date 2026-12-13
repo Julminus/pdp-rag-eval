@@ -61,6 +61,14 @@ def test_k_must_be_positive(command: list[str], k: str, capsys: pytest.CaptureFi
     assert "must be at least 1" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("w", ["-0.1", "1.5", "nan"])
+def test_bm25_weight_is_from_0_to_1(w: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["evaluate", "--bm25-weight", w])
+    assert exc.value.code == 2
+    assert "must be from 0 to 1" in capsys.readouterr().err
+
+
 def test_search_with_nothing_indexed_fails(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -90,6 +98,7 @@ def test_evaluate(empty_db: str, tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert "structural/bm25" in printed
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["questions"] == 60
+    assert report["bm25_weight"] == 1.0  # the default: the hybrid as measured so far
     row = report["results"]["structural/bm25"]
     assert set(row) >= {"overall", "lang=id", "lang=en", "questions"}
     assert len(row["questions"]) == 60

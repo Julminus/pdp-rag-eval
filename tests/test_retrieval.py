@@ -34,6 +34,24 @@ def test_rrf_by_hand() -> None:
     assert [h.citation for h in fused] == ["Pasal 2", "Pasal 1", "Pasal 3"]
     assert fused[0].score == pytest.approx(1 / 62 + 1 / 61)
     assert fused[1].score == pytest.approx(1 / 61)
+    # A weight scales a list's share of the score.
+    half = retrieval.rrf([[a, b], [b, c]], k=3, rrf_k=60, weights=(1.0, 0.5))
+    assert [h.citation for h in half] == ["Pasal 2", "Pasal 1", "Pasal 3"]
+    assert half[0].score == pytest.approx(1 / 62 + 0.5 / 61)
+    # b, second in the first list and first in the second, overtakes a from a weight of 1/62.
+    assert [h.citation for h in retrieval.rrf([[a, b], [b]], k=2, weights=(1.0, 0.25))] == [
+        "Pasal 2",
+        "Pasal 1",
+    ]
+    assert [h.citation for h in retrieval.rrf([[a, b], [b]], k=2, weights=(1.0, 0.01))] == [
+        "Pasal 1",
+        "Pasal 2",
+    ]
+    # At weight 0 the fusion is the first list's order, whatever the second says.
+    zero = retrieval.rrf([[a, b], [c, b]], k=3, rrf_k=60, weights=(1.0, 0.0))
+    assert [h.citation for h in zero] == ["Pasal 1", "Pasal 2", "Pasal 3"]
+    with pytest.raises(ValueError, match="shorter"):
+        retrieval.rrf([[a], [b]], k=2, weights=(1.0,))
 
 
 def q(gold: list[tuple[int, int | None]], lang: str = "id") -> evaluate.Question:
@@ -107,6 +125,11 @@ def test_retriever_end_to_end(empty_db: str, pasals: list[law.Pasal]) -> None:
     for name in retrieval.RETRIEVERS:
         hits = r.search(query, name, 5)
         assert hits[0].citation == "Pasal 46 ayat (1)", name
+    r.bm25_weight = 0.0  # the hybrid ranks as dense
+    assert r.search(query, "hybrid", 10) == [
+        store.Hit(h.citation, h.pasals, h.ayat, h.text, 1 / (retrieval.RRF_K + i))
+        for i, h in enumerate(r.search(query, "dense", 10), start=1)
+    ]
     with pytest.raises(ValueError, match="unknown retriever"):
         r.search(query, "magic", 5)
 
