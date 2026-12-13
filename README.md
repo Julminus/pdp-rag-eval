@@ -634,7 +634,8 @@ From [`docs/results/heldout/`](docs/results/heldout/):
 default stays as it is.
 
 - **Neighbours didn't repeat S24b's gain.** It got 30 against 29, gaining and losing about as
-  many questions (3 against 2), where S24b had 6 against 1. It gained en-05 and en-11, which
+  many questions (3 against 2), where S24b had 6 against 1. S24b ran without the reranker,
+  so this can't tell the new questions apart from the new setup. It gained en-05 and en-11, which
   the default refused with the gold clause in its context. It also gained id-15. There the
   default cited Pasal 71 ayat (4), an individual's substitute prison term, though Pasal 72
   ayat (1), the corporation's, was ranked first in its own context. It lost en-03 and id-09,
@@ -642,7 +643,7 @@ default stays as it is.
   berdasarkan [Pasal 62 ayat 1]."), is the third of its three lost full answers. The extra
   context cost 9.5 clauses and 423 words a question, against 5 and 300.
 - **Cited-sentences mostly kept its brackets.** Only id-08 named its article in prose
-  ("sebagaimana diamanatkan pada Pasal 45"); `--sentences` had seven such answers on the 60.
+  ("sebagaimana diamanatkan pada Pasal 45"); `--sentences` had seven answers on the 60 that named the article in prose or not at all.
   The count of answers without a bracketed citation stayed at 1, but not on the same
   question. The default's was id-19. Under `--cited-sentences`, id-19 got its bracket by
   citing `[Pasal 13]`, which was not in its context and has nothing to do with the question
@@ -891,7 +892,7 @@ checked).
    reviewed by a person before looking at answers. The other two parts are
    [measured](#two-fixes-for-the-wrong-point-citations-measured): the compare prompt didn't
    help. Neighbour context answered 49 of 60 against 44, but
-   [on 40 new questions](#both-on-40-new-questions-measured) it was 30 against 29 (3 against
+   [on 40 new questions](#both-on-40-new-questions-measured), with the reranker on, it was 30 against 29 (3 against
    2, p = 1.0), so it is not worth its extra 120 words a question (unanswerable questions
    included) and is dropped.
 2. Two prompts asked for full sentences. The first, `--sentences`, was
@@ -904,7 +905,8 @@ checked).
    p = 0.125), and two of its four gains were again lost refusals. What these questions point
    to instead is refusal itself. The default refused 5 of 40 with the gold clause in its
    context. Without the gold clause, `--cited-sentences` turned 2 of the default's 3 correct
-   refusals into wrong answers, as `--sentences` did with 2 on the 60. So the next test is of
+   refusals into answers citing a clause that doesn't support them (id-03's is also wrong;
+   id-11's conclusion is right), as `--sentences` did with 2 on the 60. So the next test is of
    refusal, not wording. The fix for Pasal 1 cited by its definition
    number (`[Pasal 10]` for definition 10) is a smaller one. A hybrid that weighs BM25 by the
    question's language has a
