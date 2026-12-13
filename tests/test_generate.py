@@ -116,6 +116,17 @@ def test_sentences_adds_one_instruction_before_the_refusal_line() -> None:
     assert c["system"] == generate.system("en", sentences=True)
 
 
+def test_cited_sentences_adds_its_own_instruction_and_keeps_the_brackets() -> None:
+    for lang in ("id", "en"):
+        cited = generate.system(lang, cited=True)
+        assert cited.replace(f" {generate.CITED_SENTENCES[lang]}", "") == generate.SYSTEM[lang]
+        assert cited.endswith(generate.REFUSAL[lang])
+        assert generate.SENTENCES[lang] not in cited  # not --sentences plus a line
+        assert "[Pasal 20 ayat 2]" in generate.CITED_SENTENCES[lang]
+    c = generate.case("id-1", "id", "Kapan?", [hit(76, None)], ["a"], cited=True)
+    assert c["system"] == generate.system("id", cited=True)
+
+
 def test_neighbours_show_each_article_once_in_rank_order(pasals: list[law.Pasal]) -> None:
     clauses = chunking.structural(pasals)
     top = [hit(46, 2), hit(5, None), hit(46, 1)]
@@ -279,6 +290,12 @@ def test_generate_variants_end_to_end(
     assert set(Recording.systems) == {
         generate.system(lang, sentences=True) for lang in ("id", "en")
     }
+    Recording.systems.clear()
+    cited_out = tmp_path / "cs.json"
+    assert cli.main([*args, *common, "--out", str(cited_out), "--cited-sentences"]) == 0
+    assert set(Recording.systems) == {generate.system(lang, cited=True) for lang in ("id", "en")}
+    cs = json.loads(cited_out.read_text(encoding="utf-8"))
+    assert cs["variants"] == ["cited-sentences"]
     p, c, n, s = (
         json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened, full)
     )

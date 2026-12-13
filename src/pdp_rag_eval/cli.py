@@ -203,6 +203,11 @@ def _parser() -> argparse.ArgumentParser:
         help="ask the model to answer in full sentences, not with a citation alone",
     )
     p.add_argument(
+        "--cited-sentences",
+        action="store_true",
+        help="ask for full sentences, each ending with its bracketed citation",
+    )
+    p.add_argument(
         "--num-ctx",
         type=int,
         default=4096,
@@ -412,6 +417,7 @@ def run_generation(
         unanswerable = generate.load_unanswerable(args.unanswerable)
     compare, neighbours = getattr(args, "compare", False), getattr(args, "neighbours", False)
     sentences = getattr(args, "sentences", False)
+    cited = getattr(args, "cited_sentences", False)
     if neighbours and args.strategy != "structural":
         raise ValueError("--neighbours needs clause chunks (--strategy structural)")
     if embedder is None:
@@ -438,6 +444,7 @@ def run_generation(
                     ["answerable" if q else "unanswerable"],
                     compare,
                     sentences,
+                    cited,
                 )
                 for i, lang, text, q in asked
             ],
@@ -503,7 +510,12 @@ def run_generation(
         "answerable, en": _summarize(pick(answerable=True, lang="en")),
         "unanswerable": _summarize(pick(answerable=False)),
     }
-    flags = (("compare", compare), ("neighbours", neighbours), ("sentences", sentences))
+    flags = (
+        ("compare", compare),
+        ("neighbours", neighbours),
+        ("sentences", sentences),
+        ("cited-sentences", cited),
+    )
     variants = [name for name, on in flags if on]
     return {
         **({"variants": variants} if variants else {}),  # absent by default, as before

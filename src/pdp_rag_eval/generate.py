@@ -65,11 +65,25 @@ SENTENCES = {
     "en": "Write the answer in full sentences that say what the law provides; a citation on "
     "its own is not an answer.",
 }
+# `generate --cited-sentences` (opt-in, S24f): full sentences that keep their bracketed
+# citations (--sentences alone turned 9 more answers into prose citations)
+CITED_SENTENCES = {
+    "id": "Tulis jawaban dalam kalimat lengkap yang menyebutkan isi ketentuannya, dan akhiri "
+    "setiap kalimat dengan label kutipan yang mendukungnya di dalam kurung siku, seperti "
+    "[Pasal 20 ayat 2]; sitasi saja bukan jawaban, dan pasal yang disebut tanpa kurung siku "
+    "bukan sitasi.",
+    "en": "Write the answer in full sentences that say what the law provides, and end each "
+    "sentence with the label of the excerpt that supports it in square brackets, like "
+    "[Pasal 20 ayat 2]; a citation on its own is not an answer, and an article named "
+    "without square brackets is not a citation.",
+}
 
 
-def system(lang: str, compare: bool = False, sentences: bool = False) -> str:
+def system(lang: str, compare: bool = False, sentences: bool = False, cited: bool = False) -> str:
     """The system prompt: the default, plus each opt-in instruction before the refusal line."""
-    extra = [COMPARE[lang]] * compare + [SENTENCES[lang]] * sentences
+    extra = (
+        [COMPARE[lang]] * compare + [SENTENCES[lang]] * sentences + [CITED_SENTENCES[lang]] * cited
+    )
     return " ".join([_RULES[lang], *extra, _REFUSE[lang]])
 
 
@@ -154,13 +168,14 @@ def case(
     tags: list[str],
     compare: bool = False,
     sentences: bool = False,
+    cited: bool = False,
 ) -> dict[str, Any]:
     """One llm-evalkit case. Its automatic language check covers the answer's language."""
     return {
         "id": id_,
         "prompt": question,
         "language": lang,
-        "system": system(lang, compare, sentences),
+        "system": system(lang, compare, sentences, cited),
         "context": context(hits),
         "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
         "tags": tags,
