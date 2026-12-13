@@ -1,0 +1,338 @@
+# Held-out questions for UU No. 27 Tahun 2022 (Pelindungan Data Pribadi), written for S24f.
+#
+# Written by Claude (an AI model, Anthropic) on 2026-12-13 from the law as `law.load` returns
+# it (data/uu-27-2022.txt with the six corrections in src/pdp_rag_eval/corrections.json), and
+# committed before any model answered them. No lawyer and no native speaker has reviewed
+# them: treat the gold labels as a first draft. They are new questions, not paraphrases of
+# the 60 in questions.yaml, and they lean on the articles those 60 use little or not at all
+# (19 of the law's 76 articles had no question there). A fresh Claude reviewer, given only
+# this file and the loaded law, then checked every gold citation. It found every first gold
+# clause right and none of the 40 a paraphrase of the 60; on its notes, gold clauses were
+# added to ho-id-09 (16(2)), ho-id-12 (60), ho-en-01 (1), ho-en-06 (35), ho-en-08 (48(1),
+# 48(2)) and ho-en-15 (69); ho-id-11's and ho-id-19's support quotes were extended to the
+# words that answer; ho-id-01 ("prinsip" is the law's word for Pasal 16(2)) and ho-en-13
+# (the controller also checks, under 56(2)) were reworded; ho-id-03 and ho-id-15 were
+# reworded for Indonesian usage.
+#
+# The schema is questions.yaml's (see its header); ids are ho-id-01..20 (Indonesian) and
+# ho-en-01..20 (English).
+questions:
+  - id: ho-id-01
+    lang: id
+    question: "Nilai-nilai dasar apa saja yang menjadi landasan UU PDP ini?"
+    type: factual
+    difficulty: paraphrased
+    gold: [{pasal: 3, ayat: null}]
+    support: "Undang-Undang ini berasaskan: a. pelindungan; b. kepastian hukum; c. kepentingan umum;"
+
+  - id: ho-id-02
+    lang: id
+    question: "Bolehkah sebuah perusahaan mengumpulkan data pelanggan sebanyak-banyaknya tanpa menjelaskan caranya kepada mereka?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 27, ayat: null}, {pasal: 16, ayat: 2}]
+    support: "wajib melakukan pemrosesan Data Pribadi secara terbatas dan spesifik, sah secara hukum, dan transparan"
+
+  - id: ho-id-03
+    lang: id
+    question: "Alamat yang saya berikan untuk pengiriman paket, bolehkah dipakai oleh toko daring tempat saya belanja untuk keperluan lain di luar pengiriman?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 28, ayat: null}, {pasal: 16, ayat: 2}]
+    support: "wajib melakukan pemrosesan Data Pribadi sesuai dengan tujuan pemrosesan Data Pribadi"
+
+  - id: ho-id-04
+    lang: id
+    question: "Apakah pengendali data harus memeriksa dulu benar atau tidaknya data pribadi yang ia simpan?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 29, ayat: 2}, {pasal: 29, ayat: 1}]
+    support: "Pengendali Data Pribadi wajib melakukan verifikasi"
+
+  - id: ho-id-05
+    lang: id
+    question: "Apakah perusahaan harus menyimpan catatan atas semua kegiatan pengolahan data pribadi yang dilakukannya?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 31, ayat: null}]
+    support: "wajib melakukan perekaman terhadap seluruh kegiatan pemrosesan Data Pribadi"
+
+  - id: ho-id-06
+    lang: id
+    question: "Wajibkah sebuah rumah sakit merahasiakan data pasien yang sedang diolahnya?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 36, ayat: null}]
+    support: "Pengendali Data Pribadi wajib menjaga kerahasiaan Data Pribadi"
+
+  - id: ho-id-07
+    lang: id
+    question: "Perusahaan saya memakai beberapa pihak luar untuk ikut mengolah data pelanggan. Apakah kami harus mengawasi pekerjaan mereka?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 37, ayat: null}]
+    support: "wajib melakukan pengawasan terhadap setiap pihak yang terlibat dalam pemrosesan Data Pribadi"
+
+  - id: ho-id-08
+    lang: id
+    question: "Setelah data saya dihapus oleh sebuah perusahaan, apakah perusahaan itu harus mengabari saya?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 45, ayat: null}]
+    support: "wajib memberitahukan penghapusan dan/atau pemusnahan Data Pribadi kepada Subjek Data Pribadi"
+
+  - id: ho-id-09
+    lang: id
+    question: "Apakah pengendali data harus bisa membuktikan bahwa ia sudah menjalankan prinsip pelindungan data pribadi?"
+    type: obligation
+    difficulty: easy
+    gold: [{pasal: 47, ayat: null}, {pasal: 16, ayat: 2}]
+    support: "menunjukkan pertanggungjawaban dalam pemenuhan kewajiban pelaksanaan prinsip Pelindungan Data Pribadi"
+
+  - id: ho-id-10
+    lang: id
+    question: "Kalau otoritas pengawas data pribadi memberi perintah kepada sebuah perusahaan pengolah data, apakah perusahaan itu wajib menurutinya?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 49, ayat: null}, {pasal: 60, ayat: null}]
+    support: "wajib melaksanakan perintah lembaga dalam rangka penyelenggaraan Pelindungan Data Pribadi"
+
+  - id: ho-id-11
+    lang: id
+    question: "Kewajiban menjaga keamanan dan kerahasiaan data, apakah juga berlaku untuk pihak yang hanya mengolah data atas suruhan pengendali?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 52, ayat: null}]
+    support: "Pasal 35, Pasal 36, Pasal 37, Pasal 38, dan Pasal 39 berlaku juga terhadap Prosesor Data Pribadi"
+
+  - id: ho-id-12
+    lang: id
+    question: "Bolehkah pemerintah bekerja sama dengan negara lain atau organisasi internasional dalam urusan pelindungan data pribadi?"
+    type: factual
+    difficulty: easy
+    gold: [{pasal: 62, ayat: 1}, {pasal: 60, ayat: null}]
+    support: "Kerja sama internasional dilakukan oleh Pemerintah dengan pemerintah negara lain atau Organisasi Internasional"
+
+  - id: ho-id-13
+    lang: id
+    question: "Dengan cara apa saja masyarakat umum bisa ikut berperan dalam pelindungan data pribadi?"
+    type: factual
+    difficulty: easy
+    gold: [{pasal: 63, ayat: 2}, {pasal: 63, ayat: 1}]
+    support: "dapat dilakukan melalui pendidikan, pelatihan, advokasi, sosialisasi, dan/atau pengawasan"
+
+  - id: ho-id-14
+    lang: id
+    question: "Selain penjara dan denda, hukuman tambahan apa yang bisa dijatuhkan kepada orang yang memalsukan data pribadi demi keuntungan?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 69, ayat: null}]
+    support: "pidana tambahan berupa perampasan keuntungan dan/atau harta kekayaan yang diperoleh atau hasil dari tindak pidana"
+
+  - id: ho-id-15
+    lang: id
+    question: "Jika harta sebuah korporasi yang dijatuhi pidana denda tidak cukup untuk melunasinya setelah disita dan dilelang, hukuman pengganti apa yang dikenakan?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 72, ayat: 1}]
+    support: "Korporasi dikenakan pidana pengganti berupa pembekuan sebagian atau seluruh kegiatan usaha Korporasi"
+
+  - id: ho-id-16
+    lang: id
+    question: "Apakah peraturan lama yang sudah mengatur data pribadi otomatis tidak berlaku lagi setelah UU PDP terbit?"
+    type: negative
+    difficulty: negative
+    gold: [{pasal: 75, ayat: null}]
+    support: "dinyatakan masih tetap berlaku sepanjang tidak bertentangan dengan ketentuan dalam Undang-Undang ini"
+
+  - id: ho-id-17
+    lang: id
+    question: "Apakah sidang perkara data pribadi bisa digelar tertutup untuk umum?"
+    type: procedure
+    difficulty: easy
+    gold: [{pasal: 64, ayat: 4}]
+    support: "Dalam hal diperlukan untuk melindungi Data Pribadi, proses persidangan dilakukan secara tertutup"
+
+  - id: ho-id-18
+    lang: id
+    question: "Bolehkah rekaman kamera pengawas di tempat umum dipakai untuk mengenali wajah seseorang demi mengusut tindak pidana?"
+    type: negative
+    difficulty: negative
+    gold: [{pasal: 17, ayat: 2}, {pasal: 17, ayat: 1}]
+    support: "dikecualikan untuk pencegahan tindak pidana dan proses penegakan hukum"
+
+  - id: ho-id-19
+    lang: id
+    question: "Apakah organisasi nonpemerintah yang sebagian dananya berasal dari sumbangan masyarakat bisa dianggap Badan Publik menurut UU PDP?"
+    type: definition
+    difficulty: easy
+    gold: [{pasal: 1, ayat: null}]
+    support: "organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat"
+
+  - id: ho-id-20
+    lang: id
+    question: "Berapa ancaman pidana bagi orang yang dengan sengaja memakai data pribadi milik orang lain secara melawan hukum?"
+    type: multi-article
+    difficulty: multi
+    gold: [{pasal: 67, ayat: 3}, {pasal: 65, ayat: 3}]
+    support: "dipidana dengan pidana penjara paling lama 5 (lima) tahun"
+
+  - id: ho-en-01
+    lang: en
+    question: "Can two or more organisations jointly act as the controller of the same personal data processing?"
+    type: factual
+    difficulty: paraphrased
+    gold: [{pasal: 18, ayat: 1}, {pasal: 1, ayat: null}]
+    support: "Pemrosesan Data Pribadi dapat dilakukan oleh 2 (dua) atau lebih Pengendali Data Pribadi"
+
+  - id: ho-en-02
+    lang: en
+    question: "If a company changes what it told me when I agreed to share my data, such as how long it will keep it, must it tell me, and when?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 21, ayat: 2}]
+    support: "wajib memberitahukan kepada Subjek Data Pribadi sebelum terjadi perubahan Informasi"
+
+  - id: ho-en-03
+    lang: en
+    question: "Is consent that was recorded, rather than signed on paper, legally weaker?"
+    type: factual
+    difficulty: paraphrased
+    gold: [{pasal: 22, ayat: 3}, {pasal: 22, ayat: 1}]
+    support: "mempunyai kekuatan hukum yang sama"
+
+  - id: ho-en-04
+    lang: en
+    question: "How should a controller communicate with a person with a disability when processing their personal data?"
+    type: procedure
+    difficulty: paraphrased
+    gold: [{pasal: 26, ayat: 2}]
+    support: "dilakukan melalui komunikasi dengan menggunakan cara tertentu sesuai dengan ketentuan perundang-undangan"
+
+  - id: ho-en-05
+    lang: en
+    question: "After a company has fixed a mistake in my data at my request, does it have to let me know the result?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 30, ayat: 2}]
+    support: "wajib memberitahukan hasil pembaruan dan/atau perbaikan Data Pribadi kepada Subjek Data Pribadi"
+
+  - id: ho-en-06
+    lang: en
+    question: "Is a data controller required to shield the data it holds from being processed unlawfully?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 38, ayat: null}, {pasal: 35, ayat: null}]
+    support: "Pengendali Data Pribadi wajib melindungi Data Pribadi dari pemrosesan yang tidak sah"
+
+  - id: ho-en-07
+    lang: en
+    question: "Once a company has put the processing of my data on hold as I asked, does it have to confirm that to me?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 41, ayat: 3}]
+    support: "wajib memberitahukan telah dilaksanakan penundaan dan pembatasan pemrosesan Data Pribadi kepada Subjek Data Pribadi"
+
+  - id: ho-en-08
+    lang: en
+    question: "If the company that holds my data is wound up, what happens to my data, and will I be told?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 48, ayat: 3}, {pasal: 48, ayat: 4}, {pasal: 48, ayat: 1}, {pasal: 48, ayat: 2}]
+    support: "penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi dilaksanakan sesuai dengan ketentuan peraturan perundang-undangan"
+
+  - id: ho-en-09
+    lang: en
+    question: "Who is responsible when a data processor uses the data for purposes outside the controller's instructions?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 51, ayat: 6}]
+    support: "pemrosesan Data Pribadi menjadi tanggung jawab Prosesor Data Pribadi"
+
+  - id: ho-en-10
+    lang: en
+    question: "If a company outsources processing to a processor that follows its instructions, does the company stay responsible for that processing?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 51, ayat: 3}, {pasal: 51, ayat: 1}]
+    support: "termasuk dalam tanggung jawab Pengendali Data Pribadi"
+
+  - id: ho-en-11
+    lang: en
+    question: "Must a data protection officer be one of the company's own staff, and on what basis should one be chosen?"
+    type: obligation
+    difficulty: paraphrased
+    gold: [{pasal: 53, ayat: 3}, {pasal: 53, ayat: 2}]
+    support: "dapat berasal dari dalam dan/atau luar Pengendali Data Pribadi atau Prosesor Data Pribadi"
+
+  - id: ho-en-12
+    lang: en
+    question: "Can a company face administrative sanctions for skipping a data protection impact assessment on high-risk processing?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 57, ayat: 1}]
+    support: "Pasal 34 ayat (1), Pasal 35, Pasal 36"
+
+  - id: ho-en-13
+    lang: en
+    question: "Which public authority assesses whether the conditions for sending personal data out of Indonesia have been met?"
+    type: factual
+    difficulty: paraphrased
+    gold: [{pasal: 60, ayat: null}]
+    support: "melakukan penilaian terhadap pemenuhan persyaratan transfer Data Pribadi ke luar wilayah hukum Negara Republik Indonesia"
+
+  - id: ho-en-14
+    lang: en
+    question: "What is the penalty for unlawfully gathering someone else's personal data to profit from it?"
+    type: multi-article
+    difficulty: multi
+    gold: [{pasal: 67, ayat: 1}, {pasal: 65, ayat: 1}]
+    support: "dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah)"
+
+  - id: ho-en-15
+    lang: en
+    question: "Besides a fine, what additional penalties can a court impose on a corporation for a personal data crime?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 70, ayat: 4}, {pasal: 69, ayat: null}]
+    support: "Korporasi dapat dijatuhi pidana tambahan berupa"
+
+  - id: ho-en-16
+    lang: en
+    question: "What happens if someone convicted under this law doesn't pay their criminal fine in time?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 71, ayat: 3}, {pasal: 71, ayat: 4}]
+    support: "harta kekayaan atau pendapatan terpidana dapat disita dan dilelang oleh jaksa untuk melunasi pidana denda yang tidak dibayar"
+
+  - id: ho-en-17
+    lang: en
+    question: "Do the rules on seizing assets to cover an unpaid fine also apply when a court orders compensation to be paid as an extra penalty?"
+    type: sanction
+    difficulty: paraphrased
+    gold: [{pasal: 73, ayat: null}]
+    support: "juga berlaku dalam hal penjatuhan pidana tambahan berupa pembayaran ganti kerugian"
+
+  - id: ho-en-18
+    lang: en
+    question: "What counts as an international organisation under this law?"
+    type: definition
+    difficulty: paraphrased
+    gold: [{pasal: 1, ayat: null}]
+    support: "organisasi yang diakui sebagai subjek hukum internasional dan mempunyai kapasitas untuk membuat perjanjian internasional"
+
+  - id: ho-en-19
+    lang: en
+    question: "In a personal data dispute, can emails and other electronic documents be used as evidence?"
+    type: procedure
+    difficulty: paraphrased
+    gold: [{pasal: 64, ayat: 3}]
+    support: "alat bukti lain berupa informasi elektronik dan/atau dokumen elektronik"
+
+  - id: ho-en-20
+    lang: en
+    question: "Is a company allowed at all to send personal data to a processor based outside Indonesia?"
+    type: factual
+    difficulty: paraphrased
+    gold: [{pasal: 56, ayat: 1}]
+    support: "dapat melakukan transfer Data Pribadi kepada Pengendali Data Pribadi dan/atau Prosesor Data Pribadi di luar wilayah hukum"
