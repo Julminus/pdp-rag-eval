@@ -27,6 +27,26 @@ def test_make_picks_the_fake_by_name() -> None:
     assert isinstance(rerank.make("fake-overlap"), rerank.OverlapReranker)
 
 
+def test_the_cache_loads_the_model_only_on_a_miss(tmp_path: Path) -> None:
+    cached = rerank.make("fake-overlap", tmp_path)
+    assert isinstance(cached, rerank.CachedReranker)
+    assert cached.name == "fake-overlap"
+    first = cached.scores("breach notice", ["breach notice", "x", "breach notice"])
+    assert first == [1.0, 0.0, 1.0]
+    lines = (tmp_path / "rerank-fake-overlap.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2  # each pair once
+    with (tmp_path / "rerank-fake-overlap.jsonl").open("a", encoding="utf-8") as f:
+        f.write('{"key": "cut-off')  # a line a killed run left half-written
+    again = rerank.make("fake-overlap", tmp_path)
+    assert isinstance(again, rerank.CachedReranker)
+    assert again.scores("breach notice", ["x", "breach notice"]) == [0.0, 1.0]
+    assert again.inner is None  # every score from disk: no model loaded
+    # the same text for another question is another pair
+    assert again.scores("x", ["x"]) == [1.0]
+    assert again.inner is not None
+    assert rerank.make("fake-overlap", tmp_path).cache == again.cache  # appended whole
+
+
 @pytest.mark.postgres
 def test_evaluate_adds_a_reranked_run_of_each_retriever(empty_db: str, tmp_path: Path) -> None:
     common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]

@@ -9,10 +9,13 @@ without it, and the tests use a word-overlap stand-in.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any, Protocol
 
+from pdp_rag_eval.embed import cache_key
 from pdp_rag_eval.store import Hit
 
 MODEL = "BAAI/bge-reranker-v2-m3"
@@ -53,7 +56,48 @@ class OverlapReranker:
         return [len(words & set(re.findall(r"\w+", t.lower()))) / max(len(words), 1) for t in texts]
 
 
-def make(name: str) -> Reranker:
+class CachedReranker:
+    """Scores cached on disk, one {"key", "score"} per line, and the model loaded only on a
+    miss: a run whose scores an earlier process made never loads torch, whose ~4.5 GB of
+    committed memory plus the 14B judge's passed this PC's limit (S24f)."""
+
+    def __init__(self, name: str, path: Path) -> None:
+        self.name = name
+        self.path = path
+        self.inner: Reranker | None = None
+        self.cache: dict[str, float] = {}
+        if path.exists():
+            content = path.read_text(encoding="utf-8")
+            if content and not content.endswith("\n"):  # a cut-off last line: end it first
+                with path.open("a", encoding="utf-8", newline="\n") as f:
+                    f.write("\n")
+            for line in content.splitlines():
+                try:
+                    row = json.loads(line)
+                    self.cache[row["key"]] = float(row["score"])
+                except (ValueError, KeyError, TypeError):
+                    continue  # a line cut off by a killed run: score that pair again
+
+    def key(self, query: str, text: str) -> str:
+        return cache_key(self.name, f"{query}\0{text}")
+
+    def scores(self, query: str, texts: Sequence[str]) -> list[float]:
+        missing = list(dict.fromkeys(t for t in texts if self.key(query, t) not in self.cache))
+        if missing:
+            self.inner = self.inner or make(self.name)
+            fresh = self.inner.scores(query, missing)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8", newline="\n") as f:
+                for text, score in zip(missing, fresh, strict=True):
+                    self.cache[self.key(query, text)] = score
+                    f.write(json.dumps({"key": self.key(query, text), "score": score}) + "\n")
+        return [self.cache[self.key(query, t)] for t in texts]
+
+
+def make(name: str, cache_dir: Path | None = None) -> Reranker:
+    if cache_dir is not None:
+        safe = name.replace("/", "_").replace(":", "_")
+        return CachedReranker(name, cache_dir / f"rerank-{safe}.jsonl")
     return OverlapReranker() if name == OverlapReranker.name else CrossEncoderReranker(name)
 
 

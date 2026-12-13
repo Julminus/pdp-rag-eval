@@ -427,7 +427,7 @@ def run_generation(
     asked: list[tuple[str, str, str, evaluate.Question | None]] = [
         (q.id, q.lang, q.question, q) for q in questions
     ] + [(u.id, u.lang, u.question, None) for u in unanswerable]
-    reranker = rerank.make(args.rerank) if args.rerank else None
+    reranker = rerank.make(args.rerank, args.cache) if args.rerank else None
     hits = {i: _retrieve(r, reranker, text, args.retriever, args.k) for i, _, text, _ in asked}
     # what the model is shown: the retrieved clauses, or with --neighbours their articles
     shown = {i: generate.with_neighbours(h, chunks) if neighbours else h for i, h in hits.items()}

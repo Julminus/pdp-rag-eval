@@ -18,6 +18,10 @@ extra=()
 [ -n "${GOLDEN:-}" ] && extra+=(--golden "$GOLDEN")
 [ -n "${RERANK:-}" ] && extra+=(--rerank BAAI/bge-reranker-v2-m3)
 mkdir -p "$OUT"
+if [ -n "${RERANK:-}" ]; then  # the reranker's scores first, in their own process (no torch later)
+  uv run --extra rerank python scripts/rerank_cache.py "${GOLDEN:-data/golden/questions.yaml}" \
+    "$CACHE"
+fi
 unload() {
   for m in "$GEN" "$JUDGE"; do
     curl -s -o /dev/null "$OLLAMA/api/generate" -d "{\"model\": \"$m\", \"keep_alive\": 0}"
