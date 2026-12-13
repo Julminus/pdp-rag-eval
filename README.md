@@ -40,7 +40,8 @@ chat page that trace every request, with an evaluation gate in CI.
   shows each clause's whole article, the other asks for full sentences that keep their
   citations ([details](#both-on-40-new-questions-measured)).
 - Weighting BM25 down in the hybrid doesn't help clause retrieval: chosen on the 60 by a
-  rule committed first, the best weight is 0, dense alone, and the 40 new questions agree
+  rule committed first, the best weight is 0, dense alone, and the 40 new questions would
+  have chosen the same
   ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
@@ -747,8 +748,9 @@ Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 6
 
 - **On the 60, without the reranker, hit@3 falls as BM25's weight rises,** in English and in
   Indonesian. With the reranker, 0 and 0.25 tie at 53, and the tie goes to 0; the Indonesian
-  questions stay at 26 of 30 at every weight. Each language alone also chose 0, so the
-  per-language weight is dense too. BM25 doesn't help even the Indonesian questions on
+  questions stay at 26 of 30 at every weight. Each language alone also chose 0 (with the reranker,
+  Indonesian only by the tie rule), so the per-language weight is dense too. BM25 doesn't
+  help even the Indonesian questions on
   clause chunks: without the reranker, 25 of 30 at 0 and at 0.25, 22 at 1.
 - **Since the 60 chose dense, there was no test against dense on the 40, and no
   answer-level test.** Against the
@@ -768,7 +770,7 @@ Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 6
   in the dense ranking, so a much smaller weight, such as 0.02, is untested. Only clause
   chunks were tested. On 512-word windows, without the reranker, the plain hybrid led dense
   on the 60 (0.87 against 0.80; 10 questions against 6, p = 0.45; Indonesian 28 against 25,
-  5 against 2); with the reranker the two are identical (54 of 60, no question differs).
+  5 against 2); with the reranker the two tie on hit@3 (54 of 60, no question differs).
 
 Re-run it with the commands in [`scripts/bm25_weight.py`](scripts/bm25_weight.py)'s
 docstring (Postgres with the index, the reranker extra, about 15 s a run once the query
@@ -1000,7 +1002,8 @@ checked).
    only restates the English result above (BM25 hurts English questions), since the two
    differ only on those. It never beats dense alone significantly: 0.78 against 0.83 on
    clauses (1 against 4), 0.85 against 0.87 on 256-word windows, and 0.85 against 0.80 on
-   512-word windows (5 against 2, p = 0.45), where BM25 does help the Indonesian questions.
+   512-word windows (5 against 2, p = 0.45), where BM25 may help the Indonesian questions
+   without the reranker.
    With the reranker the routed and dense versions are identical on every chunking (the
    plain hybrid is 3 questions behind on clauses, level elsewhere). Four of the twelve
    comparisons have no discordant question, so eight were really tested, and neither
@@ -1011,7 +1014,7 @@ checked).
    alone, and the 40 would have chosen the same. So there is no answer-level test of a BM25
    weight on clauses. Untested: weights far below 0.25, and 512-word windows, where BM25
    may help the Indonesian questions without the reranker (5 against 2, p = 0.45; with it,
-   hybrid and dense are identical).
+   hybrid and dense tie).
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License

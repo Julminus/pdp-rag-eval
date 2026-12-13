@@ -54,6 +54,8 @@ def test_rrf_by_hand() -> None:
         retrieval.rrf([[a], [b]], k=2, weights=(1.0,))
     with pytest.raises(ValueError, match="shorter"):
         retrieval.rrf([[a], [b]], k=2, weights=())
+    with pytest.raises(ValueError, match="longer"):
+        retrieval.rrf([[a], [b]], k=2, weights=(1.0, 1.0, 1.0))
 
 
 def q(gold: list[tuple[int, int | None]], lang: str = "id") -> evaluate.Question:
