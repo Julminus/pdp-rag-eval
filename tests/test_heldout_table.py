@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 from pdp_rag_eval import evaluate, law
 
@@ -62,3 +65,16 @@ def test_a_bracketless_answer() -> None:
     assert not table.bracketless(row("Ya [Pasal 7].", ["Pasal 7"]))
     assert not table.bracketless(row("Tidak ditemukan dalam UU PDP.", [], refused=True))
     assert not table.bracketless(row(None, []))
+
+
+def test_the_committed_summary_is_what_the_script_makes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # every number in summary.json (and so the README's table) comes from the three reports
+    committed = table.OUT / "summary.json"
+    for name in table.RUNS:
+        shutil.copy(table.OUT / f"{name}.json", tmp_path / f"{name}.json")
+    monkeypatch.setattr(table, "OUT", tmp_path)
+    table.main()
+    made = (tmp_path / "summary.json").read_text(encoding="utf-8")
+    assert made == committed.read_text(encoding="utf-8")

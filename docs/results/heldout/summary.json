@@ -1,0 +1,107 @@
+{
+  "rule": "1. The questions are the 40 in data/golden/heldout.yaml (20 Indonesian, 20 English),\n   written by Claude for this test and committed with this rule, before any model answered\n   them, plus the 10 unanswerable questions of data/golden/unanswerable.yaml (not new; used\n   only for the refusal floor).\n2. The setup is the matrix's pick (README, \"The rule's pick\"): clause chunks, dense\n   retrieval, the reranker BAAI/bge-reranker-v2-m3 over the top 20, k = 5, qwen2.5:7b-8k\n   answering and qwen2.5:14b-8k judging at an 8,192-token context, temperature 0, seed 0.\n   This departs from S24b and S24d, which measured on the project's default (the same\n   without the reranker); the pick is the setup the matrix chose, and it hasn't been run\n   on new questions before.\n3. Three runs in one session, in this order: default, neighbours, cited-sentences, on one\n   private Ollama server (port 11435, LLAMA_ARG_CACHE_RAM=0, no prompt cache), replies in a\n   cache of their own (data/cache/s24f), both models unloaded before each run, so each\n   run's answers come from one fresh load of the generator and its grades from one fresh\n   load of the judge. The questions' embeddings are made once, before the first run. If\n   the memory watchdog stops or unloads anything during a run, all three runs' replies are\n   thrown away and all three are made again.\n4. Comparison A, neighbours against default. The measure is valid gold citation\n   (`generate.valid_gold_citation`, the S22/S24b measure) on the 40, compared question by\n   question by the exact two-sided McNemar test (`generation_table.mcnemar`). Verdict, in\n   this order: \"fails a floor\" if it refuses fewer than 9 of the 10 unanswerable questions\n   or its answers average under 4.5 on the judge's faithfulness; \"better\" if p < 0.05 with\n   more questions right only in the variant; \"worse\" if p < 0.05 the other way; otherwise\n   \"no detectable difference\".\n5. Comparison B, cited-sentences against default. The measure is a full answer (the S24d\n   measure: not refused, at least 5 words, runs of `\\w`, outside its square brackets) on\n   the 40, by the same test. Two guards: (a) valid gold citation by the same test; (b)\n   bracket-less answers: golden questions answered, not refused, with no citation in\n   square brackets. Verdict, in this order: \"fails a floor\" (as in 4); \"worse: fewer valid\n   gold citations\" if (a) is p < 0.05 with more right only in the default; \"worse: drops\n   brackets\" if the variant has more than 2 bracket-less answers beyond the default's (an\n   absolute count, because a paired test on 40 can't see a loss this size: S24d's 1 to 10\n   would trip it, 9 to 0 being the only way to reach p < 0.05 there); \"better\" if full\n   answers are p < 0.05 with more only in the variant; \"worse: fewer full answers\" if\n   p < 0.05 the other way; otherwise \"no detectable difference\".\n6. Two comparisons, each at 0.05, no correction for the pair. Known before the run: a pass\n   needs nearly one-sided changes (6 to 0 gives p = 0.031, 7 to 1 p = 0.070, 8 to 1\n   p = 0.039); S24b's neighbours result, 6 to 1, would not pass here either; and B can\n   only pass if the default leaves at least 6 of the 40 bare or refused.\n7. Only \"better\" is a pass. The code default doesn't change in this session whatever the\n   verdicts (the gate's recordings depend on it). A pass for neighbours confirms on new\n   questions what S24b saw on the 60: the README then recommends `--neighbours`, and making\n   it the default (re-recording the gate) is left to a later session. A pass for\n   cited-sentences is this wording's first test: it becomes a candidate, as S24d's did.\n   Anything else: the variant is not recommended.\n8. The result is reported whatever it shows. Expectation, written before the run and not\n   part of the rule: neighbours ahead by a few questions but not significantly;\n   cited-sentences fixes most bare answers and keeps its brackets within the guard.",
+  "default": {
+    "valid_gold_citation": 29,
+    "of": 40,
+    "unanswerable_refused": 10,
+    "golden_refused": 8,
+    "faithfulness": 4.78,
+    "helpfulness": 4.19,
+    "citation_precision": 0.919,
+    "clauses_shown": 5.0,
+    "words_shown": 300,
+    "max_tokens": {
+      "generator": 1899,
+      "judge": 3033
+    },
+    "full_answers": 32,
+    "bare": [],
+    "bracketless": [
+      "ho-id-19"
+    ],
+    "gold_clause_retrieved": 36
+  },
+  "neighbours": {
+    "valid_gold_citation": 30,
+    "of": 40,
+    "unanswerable_refused": 10,
+    "golden_refused": 8,
+    "faithfulness": 4.81,
+    "helpfulness": 4.22,
+    "citation_precision": 0.952,
+    "clauses_shown": 9.5,
+    "words_shown": 423,
+    "max_tokens": {
+      "generator": 2201,
+      "judge": 3323
+    },
+    "full_answers": 31,
+    "bare": [
+      "ho-id-12"
+    ],
+    "bracketless": [
+      "ho-id-19"
+    ],
+    "gold_clause_retrieved": 36,
+    "mcnemar_valid_gold_citation": {
+      "only_variant": 3,
+      "only_default": 2,
+      "p": 1.0
+    },
+    "mcnemar_full_answers": {
+      "only_variant": 2,
+      "only_default": 3,
+      "p": 1.0
+    },
+    "valid_only_in_variant": [
+      "ho-en-05",
+      "ho-en-11",
+      "ho-id-15"
+    ],
+    "valid_only_in_default": [
+      "ho-en-03",
+      "ho-id-09"
+    ],
+    "verdict": "no detectable difference"
+  },
+  "cited-sentences": {
+    "valid_gold_citation": 31,
+    "of": 40,
+    "unanswerable_refused": 10,
+    "golden_refused": 4,
+    "faithfulness": 4.83,
+    "helpfulness": 4.19,
+    "citation_precision": 0.871,
+    "clauses_shown": 5.0,
+    "words_shown": 300,
+    "max_tokens": {
+      "generator": 1983,
+      "judge": 3117
+    },
+    "full_answers": 36,
+    "bare": [],
+    "bracketless": [
+      "ho-id-08"
+    ],
+    "gold_clause_retrieved": 36,
+    "mcnemar_valid_gold_citation": {
+      "only_variant": 3,
+      "only_default": 1,
+      "p": 0.625
+    },
+    "mcnemar_full_answers": {
+      "only_variant": 4,
+      "only_default": 0,
+      "p": 0.125
+    },
+    "valid_only_in_variant": [
+      "ho-en-05",
+      "ho-en-11",
+      "ho-id-15"
+    ],
+    "valid_only_in_default": [
+      "ho-id-08"
+    ],
+    "verdict": "no detectable difference"
+  }
+}
