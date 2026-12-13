@@ -86,6 +86,10 @@ def test_golden_loader_checks_against_the_law(tmp_path: Path, pasals: list[law.P
         evaluate.load_questions(write(tmp_path, good.replace("ayat: 1", "ayat: 9")), pasals)
     with pytest.raises(ValueError, match="support quote isn't in Pasal 46"):
         evaluate.load_questions(write(tmp_path, good.replace("3 x 24", "7 x 24")), pasals)
+    with pytest.raises(ValueError, match="a: no gold clause"):
+        evaluate.load_questions(
+            write(tmp_path, good.replace("[{pasal: 46, ayat: 1}]", "[]")), pasals
+        )
     with pytest.raises(ValueError, match="duplicate question ids"):
         evaluate.load_questions(write(tmp_path, good + good), pasals)
 

@@ -82,7 +82,9 @@ def load_questions(path: Path, pasals: Sequence[Pasal]) -> list[Question]:
                 raise ValueError(
                     f"{row['id']}: {field} {row.get(field)!r} not in {sorted(allowed)}"
                 )
-        gold = tuple(Gold(int(g["pasal"]), g.get("ayat")) for g in row["gold"])
+        gold = tuple(Gold(int(g["pasal"]), g.get("ayat")) for g in row.get("gold") or ())
+        if not gold:
+            raise ValueError(f"{row['id']}: no gold clause")
         for g in gold:
             p = by_number.get(g.pasal)
             if p is None or g.ayat not in {a.number for a in p.ayat}:
