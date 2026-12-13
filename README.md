@@ -35,6 +35,10 @@ chat page that trace every request, with an evaluation gate in CI.
 - Citation checks in code catch what the LLM judge misses (citations to clauses that don't
   exist), but not a real clause cited for the wrong point: see
   [the five worst answers](#where-it-goes-wrong-the-five-worst-answers).
+- Neither of the two most promising fixes made a detectable difference on 40 new questions
+  that were written and committed, with each test's rule, before any model saw them: one
+  shows each clause's whole article, the other asks for full sentences that keep their
+  citations ([details](#both-on-40-new-questions-measured)).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -575,6 +579,112 @@ Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OUT=docs/results/sentences
 CACHE=data/cache/s24d bash scripts/variants.sh default sentences` (a server started as above),
 then `uv run python scripts/sentences_table.py`.
 
+## Both, on 40 new questions, measured
+
+Each of the two sections above ended the same way: neighbour context (49 against 44 of 60,
+not significant) and a full-sentences prompt that keeps its bracketed citations each needed
+questions written before any answers were read. These are
+[`data/golden/heldout.yaml`](data/golden/heldout.yaml): 40 new questions, 20 Indonesian and
+20 English, in the golden set's schema. They are not paraphrases of the 60, and they lean on
+what the 60 leave out: 18 of the 19 articles that no golden question used (all but Pasal 61, a
+delegation to a regulation). Claude wrote them, and no lawyer or native speaker has reviewed
+them. A fresh Claude reviewer, given only the file and the loaded law, checked every gold
+citation. It found every first gold clause right and no paraphrase of the 60. On its notes,
+six questions gained a gold clause, two support quotes were extended to the words that
+answer, and four questions were reworded (the file's header lists them).
+
+The new prompt is an opt-in flag, `pdp-rag generate --cited-sentences`. It adds one sentence
+where `--sentences` adds its own: "Write the answer in full sentences that say what the law
+provides, and end each sentence with the label of the excerpt that supports it in square
+brackets, like [Pasal 20 ayat 2]; a citation on its own is not an answer, and an article named
+without square brackets is not a citation." The Indonesian version says the same.
+
+**The rule, committed with the questions and the wording before any model saw them**
+([`scripts/heldout_table.py`](scripts/heldout_table.py), commit `132480f`):
+
+- **The setup** is the matrix's pick: clause/dense with the reranker. S24b and S24d used the
+  project's default, which has no reranker. Three runs ran in one session, in this order:
+  default, `--neighbours`, `--cited-sentences`. They ran on the private Ollama server with
+  its prompt cache off, each run from fresh loads. The same 10 unanswerable questions as
+  before served only for the refusal floor.
+- **A, neighbours against default.** The measure is valid gold citation, by the exact McNemar
+  test. The floors are the same as before: at least 9 of 10 unanswerable questions refused,
+  and faithfulness of at least 4.5.
+- **B, cited-sentences against default.** The measure is full answers (S24d's measure). It has
+  two guards. First, no loss of valid gold citation at p < 0.05. Second, at most 2 more
+  answers without a bracketed citation than the default. That guard is a count, not a test:
+  on 40 questions only 9 to 0 would show S24d's 1 to 10.
+- Two tests, each at 0.05. The code's default doesn't change in this session whatever the
+  verdicts.
+
+From [`docs/results/heldout/`](docs/results/heldout/):
+
+| Run | Valid gold citation | Gained / lost | p | Full answers | Gained / lost | p | Golden refused | No bracketed citation | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Default (the pick) | 29 of 40 | – | – | 32 of 40 | – | – | 8 | 1 | 10/10 | 4.78 | 4.19 | 5 / 300 |
+| `--neighbours` | 30 of 40 | 3 / 2 | 1.0 | 31 of 40 | 2 / 3 | 1.0 | 8 | 1 | 10/10 | 4.81 | 4.22 | 9.5 / 423 |
+| `--cited-sentences` | 31 of 40 | 3 / 1 | 0.625 | 36 of 40 | 4 / 0 | 0.125 | 4 | 1 | 10/10 | 4.83 | 4.19 | 5 / 300 |
+
+**Both verdicts are "no detectable difference".** Neither variant is recommended, and the
+default stays as it is.
+
+- **Neighbours didn't repeat S24b's gain.** It got 30 against 29, gaining and losing about as
+  many questions (3 against 2), where S24b had 6 against 1. It gained en-05 and en-11, which
+  the default refused with the gold clause in its context. It also gained id-15. There the
+  default cited Pasal 71 ayat (4), an individual's substitute prison term, though Pasal 72
+  ayat (1), the corporation's, was ranked first in its own context. It lost en-03 and id-09,
+  both refused with the gold clause shown. The extra context cost 9.5 clauses and 423 words
+  a question, against 5 and 300.
+- **Cited-sentences kept its brackets.** Only id-08 named its article in prose ("sebagaimana
+  diamanatkan pada Pasal 45"); `--sentences` had seven such answers on the 60. The count of
+  answers without a bracketed citation stayed at 1. Valid gold citation rose by 2: it gained
+  en-05, en-11 and id-15, and lost id-08.
+- **It had no bare answers to fix.** The default gave none here, against 6 of 60 before, so
+  full answers could only move through refusals. Of the four gains, two are right answers
+  the default had refused (en-05, en-11). The other two are correct refusals turned into
+  wrong answers, as with `--sentences` in S24d. id-03's gold, Pasal 28, wasn't retrieved, and
+  the answer now cites the data-portability clause, Pasal 13 ayat (2). id-11's Pasal 52 wasn't
+  retrieved either. The answer now says a processor must keep data confidential and cites
+  Pasal 36, which binds the controller. The conclusion is right, by Pasal 52, but the cited
+  clause doesn't support it. The judge gave these two answers faithfulness 5 and 4. Counting
+  only the right gains, it is 2 against 0.
+- **The pick on questions it wasn't chosen on:** 29 of 40 (0.725), against 45 of 60 (0.75) on
+  the 60 it was chosen on. That is no visible drop, though 40 questions can't show a small
+  one. A gold clause was in the top 5 for 36 of the 40.
+
+**Three failures shared by all three runs**, which no prompt here fixed:
+
+- **Refusals with the gold clause in context.** The default refused 5 such questions. id-02,
+  id-16 and en-13 were refused in every run, the last two with the gold article ranked first
+  (Pasal 75 and Pasal 60).
+- **Pasal 1 cited by its definition number.** en-18 asks what an international organisation
+  is, and every run cites `[Pasal 10]`, definition 10 of Pasal 1. Pasal 10 exists, so the
+  citation counts as valid but not gold. en-02 did the same in S24b.
+- **A switch into Chinese.** On id-19 the model switched to Chinese mid-sentence in all three
+  answers. The language check passed all three; only the judge's lower scores show it.
+
+**Against the expectation written before the run:** neighbours was expected to lead by a few
+questions and led by 1. Cited-sentences was expected to fix most bare answers, but there were
+none to fix. It was expected to keep its brackets, and it did.
+
+**How it ran.** The first attempt was stopped by the memory watchdog at 40.9 GB committed. The
+generate process held the reranker's torch, about 4.5 GB committed even after freeing the
+model, while the 14B judge loaded. By rule 3 all replies from that attempt were thrown away.
+While diagnosing, the first four default answers of the stopped attempt were read; the rule
+had already been committed.
+
+The fix was `5f30f07`. The reranker's scores are now cached on disk and the model loads only
+on a miss. [`scripts/rerank_cache.py`](scripts/rerank_cache.py) fills the cache in a process
+of its own, so the generate runs never load torch; `variants.sh` runs it first when
+`RERANK=1`. The second attempt ran all three runs without a stop. Sampled every 10 s, it stayed
+at or under the session's peak of 19.3 GB RAM and 37.5 GB committed, and showed 34.8 GB
+committed with the judge loaded.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435 RERANK=1
+OUT=docs/results/heldout CACHE=data/cache/s24f GOLDEN=data/golden/heldout.yaml bash
+scripts/variants.sh default neighbours cited-sentences` (a server started as above), then
+`uv run python scripts/heldout_table.py`.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -770,15 +880,22 @@ checked).
 1. The failures above: unanswerable questions *inside* the law's topic, written and
    reviewed by a person before looking at answers. The other two parts are
    [measured](#two-fixes-for-the-wrong-point-citations-measured): the compare prompt didn't
-   help; neighbour context answered 49 of 60 against 44, not significant on 60 questions, so
-   it needs new questions, written before any answers are read, before it can be the
-   default.
-2. A prompt that asks for full sentences was
-   [tested on its own](#a-prompt-that-asks-for-full-sentences-measured): it passed its
-   pre-registered rule (full answers 48 to 56, p = 0.008, two of the gains correct refusals
-   turned into wrong answers) but dropped bracketed citations (valid gold citation 44 to 39,
-   not significant), so a wording that keeps the brackets is next, on new
-   questions. A hybrid that weighs BM25 by the question's language has a
+   help. Neighbour context answered 49 of 60 against 44, but
+   [on 40 new questions](#both-on-40-new-questions-measured) it was 30 against 29 (3 against
+   2, p = 1.0), so it is not worth its extra 120 words a question and is dropped.
+2. Two prompts asked for full sentences. The first, `--sentences`, was
+   [tested on its own](#a-prompt-that-asks-for-full-sentences-measured). It passed its
+   pre-registered rule (full answers 48 to 56, p = 0.008; two of the gains were correct
+   refusals turned into wrong answers), but it dropped bracketed citations (valid gold
+   citation 44 to 39, not significant). The second, `--cited-sentences`, keeps the brackets.
+   [On 40 new questions](#both-on-40-new-questions-measured) it kept them, but it made no
+   detectable difference (full answers 36 against 32, 4 against 0, p = 0.125), and two of its
+   four gains were again lost refusals. What these questions point to instead is refusal
+   itself. The default refused 5 of 40 with the gold clause in its context, and both
+   prompts that ask for fuller answers answer wrongly when the gold clause isn't there. So
+   the next test is of refusal, not wording. The fix for Pasal 1 cited by its definition
+   number (`[Pasal 10]` for definition 10) is a smaller one. A hybrid that weighs BM25 by the
+   question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
    detector), can be read from the saved matrix without a new run
