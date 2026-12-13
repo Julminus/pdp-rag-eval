@@ -745,27 +745,30 @@ both settings. hit@3 on clause chunks, from
 
 Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 60 or 40.
 
-- **On the 60, hit@3 falls as BM25's weight rises,** in English and in Indonesian. With the
-  reranker, 0 and 0.25 tie at 53, and the tie goes to 0. Each language alone also chose 0,
-  so the per-language weight is dense too. BM25 doesn't help even the Indonesian questions on
-  clause chunks: 25 of 30 at 0 and at 0.25, 22 at 1.
-- **On the 40, so there was no test against dense, and no answer-level test.** Against the
+- **On the 60, without the reranker, hit@3 falls as BM25's weight rises,** in English and in
+  Indonesian. With the reranker, 0 and 0.25 tie at 53, and the tie goes to 0; the Indonesian
+  questions stay at 26 of 30 at every weight. Each language alone also chose 0, so the
+  per-language weight is dense too. BM25 doesn't help even the Indonesian questions on
+  clause chunks: without the reranker, 25 of 30 at 0 and at 0.25, 22 at 1.
+- **Since the 60 chose dense, there was no test against dense on the 40, and no
+  answer-level test.** Against the
   plain hybrid, the chosen weight (dense) gets 33 against 22 without the reranker (12
   questions against 1, p = 0.0034), and 34 against 32 with it (3 against 1, p = 0.625). That
-  is the known English loss again, this time on new questions: the plain hybrid finds 9 of
-  the 20 English ones (dense: 17). The reranker recovers most of it, as on the 60.
+  is the known English loss again, this time on new questions: without the reranker the
+  plain hybrid finds 9 of the 20 English ones (dense: 17). The reranker recovers most of it, as on the 60.
 - **Exploratory, not a test:** the 40 would have chosen 0 too, in both settings, and every
   weight above 0 is behind dense on hit@3 and MRR (with the reranker, 0.25 ties it on
-  hit@5). Dense with the reranker gave the same
-  top 5 on all 40 questions as the S24f answers' contexts.
+  hit@5). Dense with the reranker gave the same top 5 on all 40 questions as the S24f
+  answers' contexts.
 - **The default doesn't change, and couldn't have from this.** `generate` keeps dense, and
   `--bm25-weight` defaults to 1, so every recorded result stays as it was. A retrieval result
   alone can't change the answer default, which was chosen on answers.
 - **What this leaves open.** The grid is coarse at its low end. Under rank fusion, BM25's
-  first result adds 0.25 / 61 at `w` = 0.25, as much as the gap between 1st and 21st place in
-  the dense ranking, so a much smaller weight, such as 0.02, is untested. Only clause chunks were
-  tested; on 512-word windows the plain hybrid led dense on the 60 (0.87 against 0.80, not
-  significant: 10 against 6, p = 0.45).
+  first result adds 0.25 / 61 at `w` = 0.25, about as much as the gap between 1st and 21st place
+  in the dense ranking, so a much smaller weight, such as 0.02, is untested. Only clause
+  chunks were tested. On 512-word windows, without the reranker, the plain hybrid led dense
+  on the 60 (0.87 against 0.80; 10 questions against 6, p = 0.45; Indonesian 28 against 25,
+  5 against 2); with the reranker the two are identical (54 of 60, no question differs).
 
 Re-run it with the commands in [`scripts/bm25_weight.py`](scripts/bm25_weight.py)'s
 docstring (Postgres with the index, the reranker extra, about 15 s a run once the query
@@ -1007,7 +1010,8 @@ checked).
    chose weight 0, which is dense, with and without the reranker and for each language
    alone, and the 40 would have chosen the same. So there is no answer-level test of a BM25
    weight on clauses. Untested: weights far below 0.25, and 512-word windows, where BM25
-   helps the Indonesian questions.
+   may help the Indonesian questions without the reranker (5 against 2, p = 0.45; with it,
+   hybrid and dense are identical).
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
