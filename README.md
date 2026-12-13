@@ -224,8 +224,8 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-13): 105 (28 against a real pgvector; 5 of the chat page, which CI skips without
-the ui extra), 97% branch coverage, and 3 more with bge-m3 itself (opt-in).
+The tests (2026-12-14): 118 (29 against a real pgvector; 5 of the chat page, which CI skips without
+the ui extra), 93% branch coverage in CI (where those 5 skip), and 3 more with bge-m3 itself (opt-in).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
