@@ -605,8 +605,11 @@ without square brackets is not a citation." The Indonesian version says the same
 - **The setup** is the matrix's pick: clause/dense with the reranker. S24b and S24d used the
   project's default, which has no reranker. Three runs ran in one session, in this order:
   default, `--neighbours`, `--cited-sentences`. They ran on the private Ollama server with
-  its prompt cache off, each run from fresh loads. The same 10 unanswerable questions as
-  before served only for the refusal floor.
+  its prompt cache off, each run from fresh loads. A prompt that an earlier run had already
+  sent was answered from the reply cache: id-11's context had no clause from a longer
+  article, so `--neighbours` sent the default's exact prompt and reused its reply and grade
+  (identical at temperature 0). The same 10 unanswerable questions as before served only for
+  the refusal floor.
 - **A, neighbours against default.** The measure is valid gold citation, by the exact McNemar
   test. The floors are the same as before: at least 9 of 10 unanswerable questions refused,
   and faithfulness of at least 4.5.
@@ -619,11 +622,13 @@ without square brackets is not a citation." The Indonesian version says the same
 
 From [`docs/results/heldout/`](docs/results/heldout/):
 
-| Run | Valid gold citation | Gained / lost | p | Full answers | Gained / lost | p | Golden refused | No bracketed citation | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Default (the pick) | 29 of 40 | – | – | 32 of 40 | – | – | 8 | 1 | 10/10 | 4.78 | 4.19 | 5 / 300 |
-| `--neighbours` | 30 of 40 | 3 / 2 | 1.0 | 31 of 40 | 2 / 3 | 1.0 | 8 | 1 | 10/10 | 4.81 | 4.22 | 9.5 / 423 |
-| `--cited-sentences` | 31 of 40 | 3 / 1 | 0.625 | 36 of 40 | 4 / 0 | 0.125 | 4 | 1 | 10/10 | 4.83 | 4.19 | 5 / 300 |
+| Run | Valid gold citation | Gained / lost | p | Full answers | Gained / lost | p | Bare | Golden refused | No bracketed citation | Citation precision | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Default (the pick) | 29 of 40 | – | – | 32 of 40 | – | – | 0 | 8 | 1 | 0.919 | 10/10 | 4.78 | 4.19 | 5 / 300 |
+| `--neighbours` | 30 of 40 | 3 / 2 | 1.0 | 31 of 40 | 2 / 3 | 1.0 | 1 | 8 | 1 | 0.952 | 10/10 | 4.81 | 4.22 | 9.5 / 423 |
+| `--cited-sentences` | 31 of 40 | 3 / 1 | 0.625 | 36 of 40 | 4 / 0 | 0.125 | 0 | 4 | 1 | 0.871 | 10/10 | 4.83 | 4.19 | 5 / 300 |
+
+¹ Means over all 50 questions, the unanswerable ones included, as in S24b.
 
 **Both verdicts are "no detectable difference".** Neither variant is recommended, and the
 default stays as it is.
@@ -633,12 +638,17 @@ default stays as it is.
   the default refused with the gold clause in its context. It also gained id-15. There the
   default cited Pasal 71 ayat (4), an individual's substitute prison term, though Pasal 72
   ayat (1), the corporation's, was ranked first in its own context. It lost en-03 and id-09,
-  both refused with the gold clause shown. The extra context cost 9.5 clauses and 423 words
-  a question, against 5 and 300.
-- **Cited-sentences kept its brackets.** Only id-08 named its article in prose ("sebagaimana
-  diamanatkan pada Pasal 45"); `--sentences` had seven such answers on the 60. The count of
-  answers without a bracketed citation stayed at 1. Valid gold citation rose by 2: it gained
-  en-05, en-11 and id-15, and lost id-08.
+  both refused with the gold clause shown. Its one new bare answer, id-12 ("Ya, dapat
+  berdasarkan [Pasal 62 ayat 1]."), is the third of its three lost full answers. The extra
+  context cost 9.5 clauses and 423 words a question, against 5 and 300.
+- **Cited-sentences mostly kept its brackets.** Only id-08 named its article in prose
+  ("sebagaimana diamanatkan pada Pasal 45"); `--sentences` had seven such answers on the 60.
+  The count of answers without a bracketed citation stayed at 1, but not on the same
+  question. The default's was id-19. Under `--cited-sentences`, id-19 got its bracket by
+  citing `[Pasal 13]`, which was not in its context and has nothing to do with the question
+  (the judge scored it 1 on every dimension). Citation precision fell from 0.919 to 0.871:
+  more of the articles it cites aren't gold. Valid gold citation rose by 2: it gained en-05,
+  en-11 and id-15, and lost id-08.
 - **It had no bare answers to fix.** The default gave none here, against 6 of 60 before, so
   full answers could only move through refusals. Of the four gains, two are right answers
   the default had refused (en-05, en-11). The other two are correct refusals turned into
@@ -882,18 +892,20 @@ checked).
    [measured](#two-fixes-for-the-wrong-point-citations-measured): the compare prompt didn't
    help. Neighbour context answered 49 of 60 against 44, but
    [on 40 new questions](#both-on-40-new-questions-measured) it was 30 against 29 (3 against
-   2, p = 1.0), so it is not worth its extra 120 words a question and is dropped.
+   2, p = 1.0), so it is not worth its extra 120 words a question (unanswerable questions
+   included) and is dropped.
 2. Two prompts asked for full sentences. The first, `--sentences`, was
    [tested on its own](#a-prompt-that-asks-for-full-sentences-measured). It passed its
    pre-registered rule (full answers 48 to 56, p = 0.008; two of the gains were correct
    refusals turned into wrong answers), but it dropped bracketed citations (valid gold
-   citation 44 to 39, not significant). The second, `--cited-sentences`, keeps the brackets.
-   [On 40 new questions](#both-on-40-new-questions-measured) it kept them, but it made no
-   detectable difference (full answers 36 against 32, 4 against 0, p = 0.125), and two of its
-   four gains were again lost refusals. What these questions point to instead is refusal
-   itself. The default refused 5 of 40 with the gold clause in its context, and both
-   prompts that ask for fuller answers answer wrongly when the gold clause isn't there. So
-   the next test is of refusal, not wording. The fix for Pasal 1 cited by its definition
+   citation 44 to 39, not significant). The second, `--cited-sentences`, asks to keep the
+   brackets. [On 40 new questions](#both-on-40-new-questions-measured) it mostly kept them,
+   but it made no detectable difference (full answers 36 against 32, 4 against 0,
+   p = 0.125), and two of its four gains were again lost refusals. What these questions point
+   to instead is refusal itself. The default refused 5 of 40 with the gold clause in its
+   context. Without the gold clause, `--cited-sentences` turned 2 of the default's 3 correct
+   refusals into wrong answers, as `--sentences` did with 2 on the 60. So the next test is of
+   refusal, not wording. The fix for Pasal 1 cited by its definition
    number (`[Pasal 10]` for definition 10) is a smaller one. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
