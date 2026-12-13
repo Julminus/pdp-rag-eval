@@ -79,6 +79,8 @@ class CachedReranker:
                     continue  # a line cut off by a killed run: score that pair again
 
     def key(self, query: str, text: str) -> str:
+        # shortcut: the key leaves out device and dtype (GPU fp16 and CPU fp32 scores would
+        # mix); give each its own cache dir until one run needs both
         return cache_key(self.name, f"{query}\0{text}")
 
     def scores(self, query: str, texts: Sequence[str]) -> list[float]:

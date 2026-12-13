@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 from typing import ClassVar
@@ -258,6 +259,35 @@ class Recording(Scripted):
         if prompt.system and "impartial evaluator" not in prompt.system:
             Recording.systems.append(prompt.system)
         return await super().generate(prompt, params)
+
+
+@pytest.mark.postgres
+def test_generate_reads_every_score_the_rerank_script_cached(
+    empty_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # S24f: scripts/rerank_cache.py retrieves exactly what `generate --rerank` will, so the
+    # generate process never loads the reranker's model (torch)
+    common = ["--embedder", "fake-hash", "--database-url", empty_db, "--cache", str(tmp_path)]
+    assert cli.main(["ingest", "--strategies", "structural", "--text", str(TEXT), *common]) == 0
+    scripts = Path(__file__).parent.parent / "scripts"
+    spec = importlib.util.spec_from_file_location("rerank_cache", scripts / "rerank_cache.py")
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    golden = Path("data/golden/heldout.yaml")
+    assert script.main(golden, tmp_path, "fake-overlap", "fake-hash", empty_db) == 50
+
+    def loaded(*_: object) -> list[float]:
+        raise AssertionError("generate scored a pair the script didn't cache")
+
+    monkeypatch.setattr(rerank.OverlapReranker, "scores", loaded)
+    monkeypatch.setattr(cli, "make_provider", lambda spec: Recording(spec))
+    monkeypatch.setattr(Recording, "systems", [])
+    out = tmp_path / "g.json"
+    args = ["generate", "--golden", str(golden), "--rerank", "fake-overlap"]
+    assert cli.main([*args, "--runs", str(tmp_path / "r"), "--out", str(out), *common]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["retrieval"]["reranker"] == "fake-overlap"
 
 
 @pytest.mark.postgres

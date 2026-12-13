@@ -9,7 +9,8 @@ import pytest
 
 from pdp_rag_eval import evaluate, law
 
-SCRIPTS = Path(__file__).parent.parent / "scripts"
+ROOT = Path(__file__).parent.parent
+SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))  # the script imports the other tables
 spec = importlib.util.spec_from_file_location("heldout_table", SCRIPTS / "heldout_table.py")
 assert spec is not None
@@ -21,9 +22,9 @@ SAME = (3, 3, 1.0)
 
 
 def test_the_heldout_set_is_new_and_valid() -> None:
-    pasals = law.load(Path("data/uu-27-2022.txt"))
-    held = evaluate.load_questions(Path("data/golden/heldout.yaml"), pasals)
-    old = evaluate.load_questions(Path("data/golden/questions.yaml"), pasals)
+    pasals = law.load(ROOT / "data/uu-27-2022.txt")
+    held = evaluate.load_questions(ROOT / "data/golden/heldout.yaml", pasals)
+    old = evaluate.load_questions(ROOT / "data/golden/questions.yaml", pasals)
     assert len(held) == 40
     assert sum(q.lang == "id" for q in held) == sum(q.lang == "en" for q in held) == 20
     assert not {q.id for q in held} & {q.id for q in old}
@@ -55,6 +56,9 @@ def test_comparison_b_verdicts() -> None:
     assert table.verdict_b((0, 6, 0.031), SAME, 0, 10, 4.7) == "worse: fewer full answers"
     assert table.verdict_b((7, 1, 0.070), SAME, 0, 10, 4.7) == "no detectable difference"
     assert table.verdict_b(better, SAME, 9, 8, 4.7).startswith("fails a floor")  # floors first
+    # fewer valid gold citations is named before dropped brackets
+    both = table.verdict_b(better, (0, 6, 0.031), 9, 10, 4.7)
+    assert both == "worse: fewer valid gold citations"
 
 
 def test_a_bracketless_answer() -> None:
