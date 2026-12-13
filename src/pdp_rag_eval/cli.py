@@ -218,7 +218,9 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--unanswerable", type=Path, default=DEFAULT_UNANSWERABLE)
     p.add_argument("--text", type=Path, default=DEFAULT_TEXT)
     p.add_argument("--embedder", default=embed.DEFAULT_MODEL, help=emb_help)
-    p.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="embeddings and replies")
+    p.add_argument(
+        "--cache", type=Path, default=DEFAULT_CACHE, help="embeddings, replies, reranker scores"
+    )
     p.add_argument("--runs", type=Path, default=Path("runs"), help="evalkit run directories")
     p.add_argument("--out", type=Path, help="write every answer and score as JSON")
     p.add_argument("--database-url", help=url_help)

@@ -275,7 +275,7 @@ def test_generate_reads_every_score_the_rerank_script_cached(
     assert spec.loader is not None
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
-    golden = Path("data/golden/heldout.yaml")
+    golden = scripts.parent / "data/golden/heldout.yaml"
     assert script.main(golden, tmp_path, "fake-overlap", "fake-hash", empty_db) == 50
 
     def loaded(*_: object) -> list[float]:
