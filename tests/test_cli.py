@@ -108,3 +108,15 @@ def test_evaluate(empty_db: str, tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert (
         0 < report["chance"]["structural"]["hit@3"] < report["chance"]["structural"]["hit@10"] < 1
     )
+    # --bm25-weight reaches the retriever: at 0 the hybrid ranks as dense, at 1 it doesn't
+    tops = {}
+    for w in ("0", "1"):
+        argv = [*args[:5], "hybrid", "--bm25-weight", w, "--out", str(out), *common]
+        assert cli.main(argv) == 0
+        report = json.loads(out.read_text(encoding="utf-8"))
+        assert report["bm25_weight"] == float(w)
+        r = report["results"]
+        tops[w] = {q: v["top5"] for q, v in r["structural/hybrid"]["questions"].items()}
+        dense = {q: v["top5"] for q, v in r["structural/dense"]["questions"].items()}
+    assert tops["0"] == dense
+    assert tops["1"] != dense

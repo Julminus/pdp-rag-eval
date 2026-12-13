@@ -72,7 +72,8 @@ def rrf(
     (every weight 1 unless given)."""
     score: dict[tuple[str, str], float] = {}
     first: dict[tuple[str, str], store.Hit] = {}
-    for ranking, weight in zip(rankings, weights or [1.0] * len(rankings), strict=True):
+    weights = [1.0] * len(rankings) if weights is None else weights
+    for ranking, weight in zip(rankings, weights, strict=True):
         for rank, hit in enumerate(ranking, start=1):
             key = (hit.citation, hit.text)
             score[key] = score.get(key, 0.0) + weight / (rrf_k + rank)

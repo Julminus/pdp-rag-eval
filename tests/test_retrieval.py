@@ -52,6 +52,8 @@ def test_rrf_by_hand() -> None:
     assert [h.citation for h in zero] == ["Pasal 1", "Pasal 2", "Pasal 3"]
     with pytest.raises(ValueError, match="shorter"):
         retrieval.rrf([[a], [b]], k=2, weights=(1.0,))
+    with pytest.raises(ValueError, match="shorter"):
+        retrieval.rrf([[a], [b]], k=2, weights=())
 
 
 def q(gold: list[tuple[int, int | None]], lang: str = "id") -> evaluate.Question:
