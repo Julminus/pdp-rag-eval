@@ -51,6 +51,25 @@ def test_errors_exit_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert "is Postgres up?" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("command", [["generate"], ["search", "x"]])
+@pytest.mark.parametrize("k", ["0", "-1"])
+def test_k_must_be_positive(command: list[str], k: str, capsys: pytest.CaptureFixture[str]) -> None:
+    # -k -1 used to reach `dense[:-1]`, a 49-chunk context; -k 0 an empty one
+    with pytest.raises(SystemExit) as exc:
+        cli.main([*command, "-k", k])
+    assert exc.value.code == 2
+    assert "must be at least 1" in capsys.readouterr().err
+
+
+def test_search_with_nothing_indexed_fails(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # an unknown or never-ingested strategy used to print nothing and exit 0
+    monkeypatch.setattr(cli.store, "search", lambda *a, **kw: [])
+    assert cli.main(["search", "x", "--strategy", "fixed-128", "--embedder", "fake-hash"]) == 1
+    assert "no fixed-128 chunks indexed" in capsys.readouterr().err
+
+
 @pytest.mark.postgres
 def test_evaluate(empty_db: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     common = ["--embedder", "fake-hash", "--database-url", empty_db]

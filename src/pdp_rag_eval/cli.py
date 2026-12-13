@@ -138,6 +138,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             embedder = embed.make(args.embedder, args.cache)
             [vector] = embedder.embed([args.query])
             hits = store.search(vector, args.strategy, embedder.name, args.k, args.database_url)
+            if not hits:
+                raise ValueError(f"no {args.strategy} chunks indexed: run `pdp-rag ingest`")
             for hit in hits:
                 lines = hit.text.splitlines()
                 body = (lines[1:2] or lines or [""])[0]  # the clause, not the header line
@@ -185,7 +187,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--judge", default="ollama:qwen2.5:14b", help="the judge (evalkit spec)")
     p.add_argument("--strategy", default="structural", choices=chunking.STRATEGIES)
     p.add_argument("--retriever", default="dense", choices=retrieval.RETRIEVERS)
-    p.add_argument("-k", type=int, default=5, help="chunks in the context")
+    p.add_argument("-k", type=_positive, default=5, help="chunks in the context")
     p.add_argument("--rerank", metavar="MODEL", help=rerank_help)
     p.add_argument(
         "--compare",
@@ -242,11 +244,18 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("search", help="the k nearest chunks to a question")
     p.add_argument("query")
     p.add_argument("--strategy", default="structural")
-    p.add_argument("-k", type=int, default=5)
+    p.add_argument("-k", type=_positive, default=5)
     p.add_argument("--embedder", default=embed.DEFAULT_MODEL, help=emb_help)
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--database-url", help=url_help)
     return parser
+
+
+def _positive(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, not {n}")
+    return n
 
 
 def run_evaluation(args: argparse.Namespace) -> dict[str, object]:
