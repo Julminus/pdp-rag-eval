@@ -39,13 +39,13 @@ chat page that trace every request, with an evaluation gate in CI.
   that were written and committed, with each test's rule, before any model saw them: one
   shows each clause's whole article, the other asks for full sentences that keep their
   citations ([details](#both-on-40-new-questions-measured)).
-- Weighting BM25 down in the hybrid doesn't help clause retrieval: chosen on the 60 by a
-  rule committed first, the best weight is 0, dense alone, and the 40 new questions would
-  have chosen the same
-  ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)). Much smaller weights,
-  and 512-word windows, were then chosen on the 60 the same way: on the 40, each chosen
-  weight found a gold article in the top 3 for exactly as many questions as dense
-  ([details](#bm25-weights-below-025-and-on-512-word-windows)).
+- No BM25 weight in the hybrid was shown to beat dense retrieval alone. On clause chunks,
+  with weights from 0.25 to 1 chosen on the 60 by a rule committed first, the best weight
+  was 0, dense itself ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)).
+  Smaller weights on clauses (the 60 chose 0.1), and 512-word windows (0.75), were then
+  chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
+  many questions as dense, though dense left too few misses for a significant gain to be
+  possible ([details](#bm25-weights-below-025-and-on-512-word-windows)).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -787,13 +787,16 @@ embeddings are cached).
 ## BM25 weights below 0.25, and on 512-word windows
 
 The BM25 weight test above left two things open: weights much smaller than 0.25, and
-512-word windows, where the plain hybrid had led dense on the 60. This closes both, by the
+512-word windows, where the plain hybrid had led dense on the 60. This tests both, by the
 same design: retrieval only, the weight chosen on the 60, tested against dense on the 40.
+As it turned out, the 40 could not have shown a gain big enough to pass (see the last
+bullets).
 
 **The rule, pushed before any of these runs**
 ([`docs/prereg-s24m-bm25-low-weight.md`](docs/prereg-s24m-bm25-low-weight.md), commit
 `0defe0b`, its CI run created 19:10:22Z; the first run started at 02:12:39 by the PC's clock,
-about 19:14:04Z; analysis code [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py),
+about 19:14:01Z, as the PC's clock ran 82 s behind api.github.com's when checked at 19:31Z
+that night; analysis code [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py),
 commit `1433be5`; the choice on the 60 committed in `2abd62f` before any run on the 40):
 
 - **The grid** is `w` = 0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75 and 1, on clause
@@ -831,7 +834,9 @@ matrix's dense cells, 512-word hybrid at `w` = 1 gave the matrix's, and the clau
 | 1 (plain hybrid) | 39 (17 / 22) | 22 | 52 (24 / 28) | 35 |
 
 Without the reranker. Counts of questions with a gold article in the top 3, out of 60 or
-40. With the reranker, every weight gave 53 of 60 on clauses up to 0.25 (34 of 40 up to
+40. Compare rows within a column, not across chunkings: three of the 11 windows of 512
+words hold about a quarter of the law, so a random ranking finds a gold article in the top 3
+for about 0.37 of the 60, against 0.06 for clauses. With the reranker, every weight gave 53 of 60 on clauses up to 0.25 (34 of 40 up to
 0.2), and 54 of 60 and 37 of 40 on 512-word windows at every weight.
 
 - **Clause chunks, without the reranker:** the 60 chose 0.1 (52 against dense's 50). On the
@@ -844,26 +849,37 @@ Without the reranker. Counts of questions with a gold article in the top 3, out 
   against 25 of 30); on the 20 Indonesian held-out ones every weight finds 18, and no question
   differs from dense.
 - **With the reranker,** the 60 chose 0 in both chunkings, by the tie rule (53 from 0 to
-  0.25 on clauses, 54 at every weight on windows), so there was no test. On 512-word windows the reranker reads all 11 windows whatever the weight, so
-  the weight can matter only through tied reranker scores: one question of the 60 (id-18,
-  at rank 5) and none of the 40 differ across weights.
+  0.25 on clauses, 54 at every weight on windows), so there was no test. On 512-word
+  windows the reranker reads all 11 windows whatever the weight, so the weight can matter
+  only through tied reranker scores: one question of the 60 (id-18, at rank 5) and none of
+  the 40 differ across weights.
 - **Registered decision: no answer-level test.** None of the four tests that ran has a
   single question more on one side. `--bm25-weight` keeps its default of 1, and `generate`
   keeps clause/dense.
+- **No outcome could have passed, and the prereg missed it.** A weight gains only on
+  questions dense misses, and dense misses few of the 40: 7 on clauses (6 with the
+  reranker), 4 on 512-word windows (3 with it), and 4 and 2 of the 20 Indonesian ones. A
+  pass needed at least 9 to 0, and even 7 to 0 gives p = 0.016. So dense's ceiling, not the
+  correction for eight tests, decided the verdict. For clauses this could have been seen
+  when the rule was written, since S24h's dense scores on the 40 (33 and 34) were known; the
+  prereg's power note covered only the windows. What the 40 do show is the size of what's
+  left: the chosen weights gained 2 questions and lost 2.
 - **Exploratory, not a test:** the 40 would have chosen 0.05 on clauses (34) and 0.25 on
-  512-word windows (38). The 60's 8-question lead for 0.75 on windows was a choice made on
-  the same questions it was measured on; on new questions it was 0, which is what testing
-  on held-out questions is for. The earlier reading that BM25 may help Indonesian questions on
-  512-word windows (5 against 2 on the 60) didn't carry over: on the 40 every weight finds
-  the same 18 of the 20 Indonesian questions.
+  512-word windows (38). On the 60, the chosen 0.75 on windows was 10 questions against 2 for
+  dense (p = 0.039 uncorrected, the best of ten weights picked on those same questions).
+  On the 40 it was 2 against 2: it fixed 2 of dense's 4 misses and broke 2 of its 36 hits.
+  The earlier reading that BM25 may help Indonesian questions on 512-word windows (5 against
+  2 on the 60) couldn't be tested here: dense already finds 18 of the 20 Indonesian held-out
+  questions, and every weight finds the same 18.
 - **Expectation, written in the prereg before the runs:** clauses would choose 0.1 or less
   by at most one question (it chose 0.1, by two; 0 with the reranker); windows without the
   reranker would choose 0.5 or more (0.75) and beat dense by 1 to 4 on the 40 (it was 0);
   windows with the reranker would tie at every weight and choose 0 (they did).
 
 Re-run it with the commands in [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py)'s
-docstring (Postgres with the index and the reranker extra; about 30 s a run with every query
-embedding already cached, so Ollama isn't needed).
+docstring (Postgres with the index and the reranker extra; about 30 s a run). The query
+embeddings came from this PC's caches, `data/cache` and `data/cache/s24f`, which aren't in
+the repo: from a fresh clone, Ollama with bge-m3 embeds the 100 questions on the first runs.
 
 ## Pasal 1 cited by its definition number, read as Pasal 1
 
@@ -1545,8 +1561,12 @@ checked).
    without the reranker the 60 chose 0.1 on clauses and 0.75 on windows, and each tied dense
    on the 40 (33 and 33, 36 and 36; 2 questions against 2, p = 1.0); the Indonesian weights
    (0.02, 0.5) found the same Indonesian questions as dense; with the reranker the 60 chose 0.
-   So no BM25 weight is worth an answer-level test, and this question is closed for this
-   golden set.
+   So no BM25 weight earned an answer-level test. That isn't proof that none helps: dense
+   misses only 3 to 7 of the 40, fewer than the 9 a pass needed, so a gain the size the 60
+   suggested couldn't have shown, and the 40 are now spent for BM25 choices. Settling it
+   would need new questions that dense finds harder. It also matters little for the
+   default: all six 512-word setups in the matrix answered significantly worse than the
+   default, even those that retrieve as well.
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
