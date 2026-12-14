@@ -3,11 +3,13 @@ against the default prompt re-run in the same session, on the 60 and the 40 held
 questions, with the project's default retrieval (clause chunks, dense, no reranker). The rule
 is docs/prereg-s24k-pasal-1-prompt.md, committed and pushed (e8b8d75) before any model ran.
 
-    OLLAMA_HOST=http://127.0.0.1:11435 OUT=docs/results/pasal-1-prompt/golden \\
-        CACHE=data/cache/s24k bash scripts/variants.sh default cite-pasal-1
-    OLLAMA_HOST=http://127.0.0.1:11435 OUT=docs/results/pasal-1-prompt/heldout \\
-        CACHE=data/cache/s24k GOLDEN=data/golden/heldout.yaml \\
+    # a private server: OLLAMA_HOST=127.0.0.1:11435 LLAMA_ARG_CACHE_RAM=0
+    # OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_MODELS=... ollama serve; then
+    export OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435
+    OUT=docs/results/pasal-1-prompt/golden CACHE=data/cache/s24k \\
         bash scripts/variants.sh default cite-pasal-1
+    OUT=docs/results/pasal-1-prompt/heldout CACHE=data/cache/s24k \\
+        GOLDEN=data/golden/heldout.yaml bash scripts/variants.sh default cite-pasal-1
     uv run python scripts/pasal_1_prompt_table.py   # -> docs/results/pasal-1-prompt/summary.json
 """
 
@@ -142,6 +144,10 @@ def main() -> None:
         per["cite-pasal-1"]["answers_changed"] = {
             "n": sum(a[i]["answer"] != b[i]["answer"] for i in a),
             "of": len(a),
+            "guard_questions": sum(
+                a[i]["answer"] != b[i]["answer"] for i in ids if i not in PASAL_1
+            ),
+            "guard_of": sum(i not in PASAL_1 for i in ids),
         }
         for r in RUNS:
             rows = reports[r]["questions"]

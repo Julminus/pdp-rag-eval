@@ -76,7 +76,9 @@
       },
       "answers_changed": {
         "n": 37,
-        "of": 70
+        "of": 70,
+        "guard_questions": 33,
+        "guard_of": 55
       },
       "full_answers": 48,
       "bare": [
@@ -147,7 +149,9 @@
       },
       "answers_changed": {
         "n": 18,
-        "of": 50
+        "of": 50,
+        "guard_questions": 15,
+        "guard_of": 37
       },
       "full_answers": 33,
       "bare": []

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 from pdp_rag_eval import evaluate, law
 
@@ -54,3 +57,18 @@ def test_forms_counts_definition_numbers_and_bare_pasal_1() -> None:
         "pasal_1_exact": ["b"],
         "pasal_1_read": ["b", "e"],
     }
+
+
+def test_the_committed_summary_is_what_the_script_makes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # every number in summary.json (and so the README's section) comes from the four reports
+    committed = table.OUT / "summary.json"
+    for s in table.SETS:
+        (tmp_path / s).mkdir()
+        for r in table.RUNS:
+            shutil.copy(table.OUT / s / f"{r}.json", tmp_path / s / f"{r}.json")
+    monkeypatch.setattr(table, "OUT", tmp_path)
+    table.main()
+    made = (tmp_path / "summary.json").read_text(encoding="utf-8")
+    assert made == committed.read_text(encoding="utf-8")

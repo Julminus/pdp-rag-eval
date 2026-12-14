@@ -1,0 +1,54 @@
+S24k run log: excerpts copied from the PC's local logs (E:\Claude\portfolio-sprint\logs, not published).
+Times are the PC's clock (UTC+7). Measured that night against api.github.com's Date header:
+the PC clock was 77 s behind (PC 15:02:26Z, GitHub 15:03:43Z).
+
+== first attempt (thrown away by the registered rule)
+lock taken 21:48:38
+commit before: 27.3 GB
+{"version":"0.40.18"}
+== golden 21:48:43
+== default
+cleaned up 21:51:01
+-- memory, last samples (s24k-mem1-stopped.txt)
+21:50:40 ram 18.11 commit 39.31
+21:50:50 ram 18.16 commit 39.39
+21:51:00 ram 18.21 commit 39.90
+-- the RAM watchdog (ram-watchdog.log)
+2026-12-14T21:51:00 LIMIT: RAM 18.16 GB, commit 39.9 GB: stopping jobs matching 'pdp-rag|pdp_rag|evalkit' and unloading models
+-- server (s24k-serve1-stopped.log): OLLAMA_MAX_LOADED_MODELS, mmap, model loads
+OLLAMA_MAX_LOADED_MODELS:0
+time=2026-12-14T21:48:45.148+07:00 level=INFO source=sched.go:1180 msg="disabling mmap for llama-server load by default" model=E:\ollama\models\blobs\sha256-2bada8a7450677000f678be90653b85d364de7db25e
+time=2026-12-14T21:48:45.151+07:00 level=INFO source=llama_server.go:494 msg="starting llama-server"
+print_info: general.name          = Qwen2.5 7B Instruct
+time=2026-12-14T21:49:18.719+07:00 level=INFO source=llama_server.go:494 msg="starting llama-server"
+print_info: general.name          = Qwen2.5 14B Instruct
+
+== second attempt (the results)
+lock taken 21:51:58
+commit before: 28.1 GB
+{"version":"0.40.18"}
+== golden 21:52:02
+== default
+answerable               n 60  errors 0  refused 0.1  cites 0.981  valid 0.943  grounded 1.0  strict_format 0.887  gold_cited 0.87  citation_precision 0.862  language_ok 1.0  faithfulness 4.74  helpfulness 4.19  instruction_following 3.76  judge_errors 0
+unanswerable             n 10  errors 0  refused 1.0  cites None  valid None  grounded None  strict_format None  language_ok 1.0  faithfulness None  helpfulness None  instruction_following None  judge_errors 0
+== cite-pasal-1
+answerable               n 60  errors 0  refused 0.083  cites 0.964  valid 0.962  grounded 1.0  strict_format 0.906  gold_cited 0.818  citation_precision 0.818  language_ok 1.0  faithfulness 4.8  helpfulness 4.13  instruction_following 3.6  judge_errors 0
+unanswerable             n 10  errors 0  refused 1.0  cites None  valid None  grounded None  strict_format None  language_ok 1.0  faithfulness None  helpfulness None  instruction_following None  judge_errors 0
+== heldout 21:57:06
+== default
+answerable               n 40  errors 0  refused 0.2  cites 0.938  valid 0.967  grounded 1.0  strict_format 0.933  gold_cited 0.938  citation_precision 0.983  language_ok 0.946  faithfulness 4.84  helpfulness 4.16  instruction_following 3.88  judge_errors 0
+unanswerable             n 10  errors 0  refused 1.0  cites None  valid None  grounded None  strict_format None  language_ok 1.0  faithfulness None  helpfulness None  instruction_following None  judge_errors 0
+== cite-pasal-1
+answerable               n 40  errors 0  refused 0.175  cites 1.0  valid 1.0  grounded 0.97  strict_format 0.939  gold_cited 0.939  citation_precision 0.924  language_ok 0.975  faithfulness 4.91  helpfulness 4.3  instruction_following 3.91  judge_errors 0
+unanswerable             n 10  errors 0  refused 1.0  cites None  valid None  grounded None  strict_format None  language_ok 1.0  faithfulness None  helpfulness None  instruction_following None  judge_errors 0
+done 21:59:58
+8
+cleaned up 22:00:00
+-- server (s24k-serve.log)
+OLLAMA_MAX_LOADED_MODELS:1
+llama-server loads: 8; 'prompt cache is disabled': 8
+-- memory, sampled every 10 s (s24k-mem.txt): first, peak commit, peak RAM, last
+21:51:58 ram 17.38 commit 28.39
+21:53:19 ram 17.71 commit 38.56
+21:52:38 ram 18.28 commit 36.37
+21:59:52 ram 17.51 commit 38.24
