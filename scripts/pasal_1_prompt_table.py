@@ -55,13 +55,16 @@ def test(a: list[bool], b: list[bool]) -> dict[str, Any]:
 
 
 def forms(rows: dict[str, Any]) -> dict[str, list[str]]:
-    """The manipulation check: answers citing a definition by its number, or Pasal 1 bare."""
+    """The manipulation check: answers citing a definition as a clause of Pasal 1; citing
+    `[Pasal 1]` exactly, as asked; and citing Pasal 1 in any form the check reads so (e.g.
+    `[Pasal 1 nomor 5]`)."""
     answered = {i: r for i, r in rows.items() if r.get("answer") is not None}
     return {
         "pasal_1_ayat": sorted(
             i for i, r in answered.items() if any(c.startswith("Pasal 1 ayat ") for c in r["cited"])
         ),
-        "pasal_1": sorted(i for i, r in answered.items() if "Pasal 1" in r["cited"]),
+        "pasal_1_exact": sorted(i for i, r in answered.items() if "[Pasal 1]" in r["answer"]),
+        "pasal_1_read": sorted(i for i, r in answered.items() if "Pasal 1" in r["cited"]),
     }
 
 

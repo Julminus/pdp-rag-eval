@@ -43,9 +43,14 @@ def test_verdicts_in_the_registered_order() -> None:
 
 def test_forms_counts_definition_numbers_and_bare_pasal_1() -> None:
     rows = {
-        "a": {"answer": "x", "cited": ["Pasal 1 ayat 7"]},
-        "b": {"answer": "x", "cited": ["Pasal 1", "Pasal 19"]},
-        "c": {"answer": "x", "cited": ["Pasal 10", "Pasal 11 ayat 1"]},
+        "a": {"answer": "[Pasal 1 ayat 7]", "cited": ["Pasal 1 ayat 7"]},
+        "b": {"answer": "[Pasal 1] [Pasal 19]", "cited": ["Pasal 1", "Pasal 19"]},
+        "c": {"answer": "[Pasal 10] [Pasal 11 ayat 1]", "cited": ["Pasal 10", "Pasal 11 ayat 1"]},
+        "e": {"answer": "[Pasal 1 nomor 5]", "cited": ["Pasal 1"]},
         "d": {"answer": None},
     }
-    assert table.forms(rows) == {"pasal_1_ayat": ["a"], "pasal_1": ["b"]}
+    assert table.forms(rows) == {
+        "pasal_1_ayat": ["a"],
+        "pasal_1_exact": ["b"],
+        "pasal_1_read": ["b", "e"],
+    }

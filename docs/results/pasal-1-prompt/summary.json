@@ -1,0 +1,222 @@
+{
+  "rule": "docs/prereg-s24k-pasal-1-prompt.md (e8b8d75)",
+  "golden": {
+    "default": {
+      "valid_gold_citation": 44,
+      "of": 60,
+      "unanswerable_refused": 10,
+      "golden_refused": 6,
+      "faithfulness": 4.74,
+      "helpfulness": 4.19,
+      "citation_precision": 0.862,
+      "clauses_shown": 5.0,
+      "words_shown": 274,
+      "max_tokens": {
+        "generator": 1923,
+        "judge": 3035
+      },
+      "pasal_1_ayat": [
+        "en-01",
+        "en-02"
+      ],
+      "pasal_1_exact": [],
+      "pasal_1_read": [
+        "id-01",
+        "id-02"
+      ],
+      "bare_pasal_n_as_definition": [],
+      "against_s24d": {
+        "same_context": 70,
+        "same_answer": 70,
+        "differs": [],
+        "of": 70,
+        "s24d_valid_gold_citation": 44
+      }
+    },
+    "cite-pasal-1": {
+      "valid_gold_citation": 43,
+      "of": 60,
+      "unanswerable_refused": 10,
+      "golden_refused": 5,
+      "faithfulness": 4.8,
+      "helpfulness": 4.13,
+      "citation_precision": 0.818,
+      "clauses_shown": 5.0,
+      "words_shown": 274,
+      "max_tokens": {
+        "generator": 1996,
+        "judge": 3126
+      },
+      "pasal_1_ayat": [
+        "en-02"
+      ],
+      "pasal_1_exact": [
+        "en-01",
+        "id-01"
+      ],
+      "pasal_1_read": [
+        "en-01",
+        "id-01",
+        "id-02"
+      ],
+      "bare_pasal_n_as_definition": [],
+      "mcnemar_valid_gold_citation": {
+        "only_variant": 1,
+        "only_default": 2,
+        "p": 1.0
+      }
+    }
+  },
+  "heldout": {
+    "default": {
+      "valid_gold_citation": 29,
+      "of": 40,
+      "unanswerable_refused": 10,
+      "golden_refused": 8,
+      "faithfulness": 4.84,
+      "helpfulness": 4.16,
+      "citation_precision": 0.983,
+      "clauses_shown": 5.0,
+      "words_shown": 288,
+      "max_tokens": {
+        "generator": 1852,
+        "judge": 2962
+      },
+      "pasal_1_ayat": [
+        "ho-en-18"
+      ],
+      "pasal_1_exact": [],
+      "pasal_1_read": [],
+      "bare_pasal_n_as_definition": []
+    },
+    "cite-pasal-1": {
+      "valid_gold_citation": 31,
+      "of": 40,
+      "unanswerable_refused": 10,
+      "golden_refused": 7,
+      "faithfulness": 4.91,
+      "helpfulness": 4.3,
+      "citation_precision": 0.924,
+      "clauses_shown": 5.0,
+      "words_shown": 288,
+      "max_tokens": {
+        "generator": 1897,
+        "judge": 3019
+      },
+      "pasal_1_ayat": [],
+      "pasal_1_exact": [],
+      "pasal_1_read": [
+        "ho-id-19"
+      ],
+      "bare_pasal_n_as_definition": [
+        "ho-en-18"
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_variant": 3,
+        "only_default": 1,
+        "p": 0.625
+      }
+    }
+  },
+  "primary": {
+    "only_variant": 2,
+    "only_default": 0,
+    "p": 0.5,
+    "questions": {
+      "id-01": [
+        true,
+        true
+      ],
+      "id-02": [
+        true,
+        true
+      ],
+      "en-01": [
+        false,
+        true
+      ],
+      "en-02": [
+        false,
+        false
+      ],
+      "en-03": [
+        true,
+        true
+      ],
+      "ho-id-19": [
+        false,
+        true
+      ],
+      "ho-en-01": [
+        true,
+        true
+      ],
+      "ho-en-18": [
+        false,
+        false
+      ]
+    }
+  },
+  "guard": {
+    "only_variant": 2,
+    "only_default": 3,
+    "p": 1.0,
+    "only_variant_ids": [
+      "ho-en-11",
+      "ho-id-12"
+    ],
+    "only_default_ids": [
+      "en-11",
+      "ho-id-15",
+      "id-22"
+    ]
+  },
+  "with_s24i_and_s24j_readings": {
+    "primary": {
+      "only_variant": 1,
+      "only_default": 1,
+      "p": 1.0,
+      "questions": {
+        "id-01": [
+          true,
+          true
+        ],
+        "id-02": [
+          true,
+          true
+        ],
+        "en-01": [
+          true,
+          true
+        ],
+        "en-02": [
+          true,
+          false
+        ],
+        "en-03": [
+          true,
+          true
+        ],
+        "ho-id-19": [
+          false,
+          true
+        ],
+        "ho-en-01": [
+          true,
+          true
+        ],
+        "ho-en-18": [
+          true,
+          true
+        ]
+      }
+    },
+    "guard": {
+      "only_variant": 2,
+      "only_default": 3,
+      "p": 1.0
+    }
+  },
+  "floor_misses": [],
+  "verdict": "no detectable difference"
+}
