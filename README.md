@@ -872,9 +872,10 @@ validity, so such a citation names the gold article but is invalid (Pasal 1 has 
 and the answer doesn't count as a valid gold citation. Again a reading of the check, scored on
 the saved answers; no model ran.
 
-**The rule, committed before any saved answer was scored with it**
+**The rule, pushed before the code and results commits**
 ([`docs/prereg-s24j-definition-clauses.md`](docs/prereg-s24j-definition-clauses.md), commit
-`93078b1`): `Pasal 1 ayat N`, 1 ≤ N ≤ 11, is read as Pasal 1 when definition N was shown,
+`93078b1`, its CI run created 04:52:49Z; git proves the order of the commits and pushes, not
+when scoring was first run): `Pasal 1 ayat N`, 1 ≤ N ≤ 11, is read as Pasal 1 when definition N was shown,
 that is, when the start of its line in the law ("10. Organisasi Internasional adalah") is in
 the text of a chunk the model was shown. That is how windows holding only some definitions
 work: a 256-word window labelled `Pasal 1` holds definitions 1 to 9, and `Pasal 1-4` holds 10
@@ -915,8 +916,14 @@ ones). Read strictly, the gains are 29.
   against 4 (with S24i's rule too, 7 against 4, p = 0.55); against BM25 with the reranker it
   goes from 12 against 4 (p = 0.077) to 11 against 4 (p = 0.12).
 - **The pick's lead over the 512-word cells grows.** Against 512-word hybrid, 17 against 4
-  (p = 0.007; recorded 17 against 5, p = 0.017); plain clause/dense beats all six 512-word
-  cells with p ≤ 0.012 (recorded ≤ 0.027).
+  (p = 0.007; recorded 17 against 5, p = 0.017; with S24i's rule too, 16 against 4,
+  p = 0.012); plain clause/dense beats all six 512-word cells with p ≤ 0.012 (recorded
+  ≤ 0.027; with both rules ≤ 0.019).
+- **These counts include the 5 wrong-number id-01 answers.** Read strictly (29 gains), the
+  pick's leads only widen: against 256-word BM25 with the reranker it stays 12 against 4
+  (p = 0.077; the 11 against 4 above comes entirely from id-01's `[Pasal 1 ayat 5]`), against
+  256-word dense or hybrid with the reranker it is 9 against 4 (p = 0.27), and against
+  512-word hybrid 18 against 4 (p = 0.004).
 - **S24b's neighbours gain shrinks by one.** Neighbours against the clause/dense baseline was
   6 against 1 (p = 0.125); read this way it is 5 against 1 (p = 0.22), because en-02, one of
   its gains (`[Pasal 1 nomor 7]`, already read as Pasal 1), was the baseline's
