@@ -29,7 +29,8 @@ unload() {
     curl -s -o /dev/null "$OLLAMA/api/generate" -d "{\"model\": \"$m\", \"keep_alive\": 0}"
   done
 }
-for variant in "$@"; do  # default, compare, neighbours, sentences, cited-sentences, cite-pasal-1
+for variant in "$@"; do  # default, compare, neighbours, sentences, cited-sentences, cite-pasal-1,
+  # calibrate-refusal, control-sentence
   echo "== $variant"
   flag=()
   [ "$variant" = default ] || flag=("--$variant")

@@ -85,6 +85,25 @@ CITE_PASAL_1 = {
     "en": "Cite a definition from the excerpt labelled [Pasal 1] as [Pasal 1] alone, without "
     "the definition's number: not [Pasal 1 ayat N] or [Pasal N].",
 }
+# `generate --calibrate-refusal` (opt-in, S24l): refuse only when no excerpt is on the
+# question (S24f: the default refused 5 of 40 with the gold clause in its context)
+CALIBRATE_REFUSAL = {
+    "id": "Gunakan kalimat penolakan di bawah hanya jika tidak ada kutipan di dalam <context> "
+    "yang membahas pertanyaan; jika ada, jawab dari kutipan yang membahasnya dan beri "
+    "sitasinya.",
+    "en": "Use the refusal line below only when no excerpt in <context> addresses the "
+    "question; when one does, answer from the excerpts that do and cite them.",
+}
+# `generate --control-sentence` (opt-in, S24l): a true sentence of the same length that says
+# nothing about answering, refusing or citing, the placebo for a prompt test (S24k: one
+# added sentence changed 37 of 70 answers)
+CONTROL_SENTENCE = {
+    "id": "Kutipan di dalam <context> disusun sesuai urutan yang dikembalikan oleh mesin "
+    "pencarian, dan setiap kutipan dipisahkan dari kutipan yang ada di sebelahnya oleh satu "
+    "baris kosong.",
+    "en": "The excerpts in <context> are listed in the order in which the search returned "
+    "them, and they are separated from one another by single blank lines.",
+}
 
 
 def system(
@@ -93,6 +112,8 @@ def system(
     sentences: bool = False,
     cited: bool = False,
     pasal_1: bool = False,
+    calibrate: bool = False,
+    control: bool = False,
 ) -> str:
     """The system prompt: the default, plus each opt-in instruction before the refusal line."""
     extra = (
@@ -100,6 +121,8 @@ def system(
         + [SENTENCES[lang]] * sentences
         + [CITED_SENTENCES[lang]] * cited
         + [CITE_PASAL_1[lang]] * pasal_1
+        + [CALIBRATE_REFUSAL[lang]] * calibrate
+        + [CONTROL_SENTENCE[lang]] * control
     )
     return " ".join([_RULES[lang], *extra, _REFUSE[lang]])
 
@@ -187,13 +210,15 @@ def case(
     sentences: bool = False,
     cited: bool = False,
     pasal_1: bool = False,
+    calibrate: bool = False,
+    control: bool = False,
 ) -> dict[str, Any]:
     """One llm-evalkit case. Its automatic language check covers the answer's language."""
     return {
         "id": id_,
         "prompt": question,
         "language": lang,
-        "system": system(lang, compare, sentences, cited, pasal_1),
+        "system": system(lang, compare, sentences, cited, pasal_1, calibrate, control),
         "context": context(hits),
         "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
         "tags": tags,

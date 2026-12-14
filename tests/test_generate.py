@@ -224,6 +224,24 @@ def test_cite_pasal_1_adds_only_its_instruction() -> None:
     assert c["system"] == generate.system("en", pasal_1=True)
 
 
+def test_calibrate_refusal_and_its_control_add_only_their_sentence() -> None:
+    for lang in ("id", "en"):
+        for flag, extra in (
+            ("calibrate", generate.CALIBRATE_REFUSAL),
+            ("control", generate.CONTROL_SENTENCE),
+        ):
+            on = generate.system(lang, **{flag: True})
+            assert on.replace(f" {extra[lang]}", "") == generate.SYSTEM[lang]
+            assert on.endswith(generate.REFUSAL[lang])  # before the refusal line
+        # the placebo matches the sentence it controls for in words, and nearly in length
+        calibrate, control = generate.CALIBRATE_REFUSAL[lang], generate.CONTROL_SENTENCE[lang]
+        assert len(calibrate.split()) == len(control.split()) == 26
+        assert abs(len(calibrate) - len(control)) <= 5
+        assert not any(w in control.lower() for w in ("refus", "tolak", "jawab", "answer", "cit"))
+    c = generate.case("en-1", "en", "What is?", [hit(1, None)], ["a"], control=True)
+    assert c["system"] == generate.system("en", control=True)
+
+
 def test_neighbours_show_each_article_once_in_rank_order(pasals: list[law.Pasal]) -> None:
     clauses = chunking.structural(pasals)
     top = [hit(46, 2), hit(5, None), hit(46, 1)]
@@ -427,6 +445,14 @@ def test_generate_variants_end_to_end(
     assert cli.main([*args, *common, "--out", str(pasal_1_out), "--cite-pasal-1"]) == 0
     assert set(Recording.systems) == {generate.system(lang, pasal_1=True) for lang in ("id", "en")}
     assert json.loads(pasal_1_out.read_text(encoding="utf-8"))["variants"] == ["cite-pasal-1"]
+    for flag, kw in (("calibrate-refusal", "calibrate"), ("control-sentence", "control")):
+        Recording.systems.clear()
+        out = tmp_path / f"{kw}.json"
+        assert cli.main([*args, *common, "--out", str(out), f"--{flag}"]) == 0
+        assert set(Recording.systems) == {
+            generate.system(lang, **{kw: True}) for lang in ("id", "en")
+        }
+        assert json.loads(out.read_text(encoding="utf-8"))["variants"] == [flag]
     read_out = tmp_path / "dc.json"
     assert cli.main([*args, *common, "--out", str(read_out), "--definition-citations"]) == 0
     dc = json.loads(read_out.read_text(encoding="utf-8"))

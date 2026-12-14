@@ -221,6 +221,16 @@ def _parser() -> argparse.ArgumentParser:
         help="ask the model to cite a definition as [Pasal 1], without its number (S24k)",
     )
     p.add_argument(
+        "--calibrate-refusal",
+        action="store_true",
+        help="ask the model to refuse only when no excerpt addresses the question (S24l)",
+    )
+    p.add_argument(
+        "--control-sentence",
+        action="store_true",
+        help="add a neutral sentence of the same length, a placebo for prompt tests (S24l)",
+    )
+    p.add_argument(
         "--definition-citations",
         action="store_true",
         help="check: read a bare [Pasal N] as Pasal 1's definition N when Pasal 1 was in the "
@@ -461,6 +471,8 @@ def run_generation(
     sentences = getattr(args, "sentences", False)
     cited = getattr(args, "cited_sentences", False)
     pasal_1 = getattr(args, "cite_pasal_1", False)
+    calibrate = getattr(args, "calibrate_refusal", False)
+    control = getattr(args, "control_sentence", False)
     definitions = getattr(args, "definition_citations", False)
     clauses = getattr(args, "definition_clauses", False)
     if neighbours and args.strategy != "structural":
@@ -491,6 +503,8 @@ def run_generation(
                     sentences,
                     cited,
                     pasal_1,
+                    calibrate,
+                    control,
                 )
                 for i, lang, text, q in asked
             ],
@@ -565,6 +579,8 @@ def run_generation(
         ("sentences", sentences),
         ("cited-sentences", cited),
         ("cite-pasal-1", pasal_1),
+        ("calibrate-refusal", calibrate),
+        ("control-sentence", control),
         ("definition-citations", definitions),
         ("definition-clauses", clauses),
     )
