@@ -1,0 +1,679 @@
+{
+  "rule": "docs/prereg-s24i-definition-citations.md (a8291d9)",
+  "definitions": 11,
+  "runs": {
+    "generation-s21.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        43,
+        43
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        69
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/fixed-256-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        37,
+        37
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/fixed-256-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        19,
+        19
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/fixed-256-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        42
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "en-02",
+          "read_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        37,
+        38
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "en-03",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        42
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "en-02",
+          "read_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        25,
+        26
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "id-02",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        30,
+        31
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "id-02",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        24,
+        24
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/fixed-512-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        31,
+        32
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "id-02",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        28,
+        28
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/fixed-512-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        31,
+        32
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "id-02",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        33,
+        34
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        69,
+        70
+      ],
+      "answered": 70,
+      "changed": [
+        {
+          "id": "id-02",
+          "read_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/structural-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        27,
+        27
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/structural-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        16,
+        16
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/structural-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        45,
+        45
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/structural-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        44,
+        44
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/structural-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        42,
+        42
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "generation-s22/structural-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        34,
+        34
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "variants/compare.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        41
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "variants/neighbours.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        49,
+        49
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "sentences/default.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        44,
+        44
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "sentences/sentences.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        39,
+        39
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        70,
+        70
+      ],
+      "answered": 70,
+      "changed": []
+    },
+    "heldout/default.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        29,
+        30
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        49,
+        50
+      ],
+      "answered": 50,
+      "changed": [
+        {
+          "id": "ho-en-18",
+          "read_as_definition": [
+            10
+          ],
+          "cited_before": [
+            "Pasal 10"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "heldout/neighbours.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        30,
+        31
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        49,
+        50
+      ],
+      "answered": 50,
+      "changed": [
+        {
+          "id": "ho-en-18",
+          "read_as_definition": [
+            10
+          ],
+          "cited_before": [
+            "Pasal 10"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "heldout/cited-sentences.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        31,
+        32
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "grounded": [
+        48,
+        49
+      ],
+      "answered": 50,
+      "changed": [
+        {
+          "id": "ho-en-18",
+          "read_as_definition": [
+            10
+          ],
+          "cited_before": [
+            "Pasal 10"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "read_was_gold": false,
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    }
+  },
+  "totals": {
+    "answers_changed": 11,
+    "runs_with_a_change": 11,
+    "gained": 11,
+    "lost": 0,
+    "read_was_gold": 0
+  }
+}
