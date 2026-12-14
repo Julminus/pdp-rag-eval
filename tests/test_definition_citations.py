@@ -38,3 +38,17 @@ def test_the_saved_runs_rescore_as_recorded_and_as_committed(tmp_path: Path) -> 
     got = json.loads(script.OUT.read_text(encoding="utf-8"))
     committed = ROOT / "docs/results/definition-citations.json"
     assert got == json.loads(committed.read_text(encoding="utf-8"))
+
+
+def test_s24j_rescores_as_recorded_and_as_committed(tmp_path: Path) -> None:
+    """The same for S24j's [Pasal 1 ayat N] rule (scripts/definition_clauses.py)."""
+    spec = importlib.util.spec_from_file_location("clauses", SCRIPTS / "definition_clauses.py")
+    assert spec is not None
+    assert spec.loader is not None
+    clauses = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clauses)
+    clauses.OUT = tmp_path / "out.json"
+    clauses.main()
+    got = json.loads(clauses.OUT.read_text(encoding="utf-8"))
+    committed = ROOT / "docs/results/definition-clauses.json"
+    assert got == json.loads(committed.read_text(encoding="utf-8"))

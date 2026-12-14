@@ -1,0 +1,1722 @@
+{
+  "rule": "docs/prereg-s24j-definition-clauses.md (93078b1)",
+  "definition_starts": [
+    "1. Data Pribadi adalah",
+    "2. Pelindungan Data Pribadi adalah",
+    "3. Informasi adalah",
+    "4. Pengendali Data Pribadi adalah",
+    "5. Prosesor Data Pribadi adalah",
+    "6. Subjek Data Pribadi adalah",
+    "7. Setiap Orang adalah",
+    "8. Korporasi adalah",
+    "9. Badan Publik adalah",
+    "10. Organisasi Internasional adalah",
+    "11. Pemerintah Pusat yang selanjutnya disebut Pemerintah adalah"
+  ],
+  "runs": {
+    "generation-s21.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        43,
+        45
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 45,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        37,
+        40
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 3,
+        "only_without": 0,
+        "p": 0.25
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 40,
+        "mcnemar": {
+          "only_with": 3,
+          "only_without": 0,
+          "p": 0.25
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "id-02",
+          "read_clause_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        19,
+        19
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 19,
+        "mcnemar": {
+          "only_with": 0,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "generation-s22/fixed-256-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        43
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 44,
+        "mcnemar": {
+          "only_with": 3,
+          "only_without": 0,
+          "p": 0.25
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        37,
+        39
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 40,
+        "mcnemar": {
+          "only_with": 3,
+          "only_without": 0,
+          "p": 0.25
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        43
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 44,
+        "mcnemar": {
+          "only_with": 3,
+          "only_without": 0,
+          "p": 0.25
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            5
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 5"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-256-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        25,
+        28
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 3,
+        "only_without": 0,
+        "p": 0.25
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 29,
+        "mcnemar": {
+          "only_with": 4,
+          "only_without": 0,
+          "p": 0.125
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            6
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 6"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        30,
+        31
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 32,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        24,
+        24
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 24,
+        "mcnemar": {
+          "only_with": 0,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "generation-s22/fixed-512-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        31,
+        32
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 33,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        28,
+        29
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 29,
+        "mcnemar": {
+          "only_with": 1,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        31,
+        32
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 33,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/fixed-512-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        33,
+        34
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 35,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/structural-bm25-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        27,
+        27
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 27,
+        "mcnemar": {
+          "only_with": 0,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "generation-s22/structural-bm25.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        16,
+        16
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 16,
+        "mcnemar": {
+          "only_with": 0,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "generation-s22/structural-dense-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        45,
+        47
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 47,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7,
+            8
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7",
+            "Pasal 1 ayat 8"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/structural-dense.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        44,
+        46
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 46,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/structural-hybrid-rerank.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        42,
+        44
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 44,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7,
+            8
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7",
+            "Pasal 1 ayat 8"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "generation-s22/structural-hybrid.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        34,
+        36
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 36,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "id-01",
+          "read_clause_as_definition": [
+            3
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 3"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "variants/compare.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        41,
+        43
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 43,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "variants/neighbours.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        49,
+        50
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 1,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 50,
+        "mcnemar": {
+          "only_with": 1,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "sentences/default.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        44,
+        46
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 46,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "sentences/sentences.json": {
+      "answerable": 60,
+      "valid_gold_citation": [
+        39,
+        41
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 2,
+        "only_without": 0,
+        "p": 0.5
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 41,
+        "mcnemar": {
+          "only_with": 2,
+          "only_without": 0,
+          "p": 0.5
+        }
+      },
+      "changed": [
+        {
+          "id": "en-01",
+          "read_clause_as_definition": [
+            1
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 1"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        },
+        {
+          "id": "en-02",
+          "read_clause_as_definition": [
+            7,
+            9,
+            10
+          ],
+          "cited_before": [
+            "Pasal 1 ayat 7",
+            "Pasal 1 ayat 9",
+            "Pasal 1 ayat 10"
+          ],
+          "cited_after": [
+            "Pasal 1"
+          ],
+          "valid_gold_citation": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    "heldout/default.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        29,
+        29
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 30,
+        "mcnemar": {
+          "only_with": 1,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "heldout/neighbours.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        30,
+        30
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 31,
+        "mcnemar": {
+          "only_with": 1,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    },
+    "heldout/cited-sentences.json": {
+      "answerable": 40,
+      "valid_gold_citation": [
+        31,
+        31
+      ],
+      "mcnemar_valid_gold_citation": {
+        "only_with": 0,
+        "only_without": 0,
+        "p": 1.0
+      },
+      "with_s24i_too": {
+        "valid_gold_citation": 32,
+        "mcnemar": {
+          "only_with": 1,
+          "only_without": 0,
+          "p": 1.0
+        }
+      },
+      "changed": []
+    }
+  },
+  "totals": {
+    "answers_changed": 34,
+    "runs_with_a_change": 19,
+    "gained": 34,
+    "lost": 0,
+    "unchanged_still_not_right": 0
+  },
+  "s22_comparisons": {
+    "structural-dense-rerank vs fixed-256-bm25-rerank": {
+      "recorded": [
+        12,
+        4,
+        0.076812744140625
+      ],
+      "s24j": [
+        11,
+        4,
+        0.11846923828125
+      ],
+      "both": [
+        11,
+        4,
+        0.11846923828125
+      ]
+    },
+    "structural-dense-rerank vs fixed-256-bm25": {
+      "recorded": [
+        27,
+        1,
+        2.1606683731079102e-07
+      ],
+      "s24j": [
+        29,
+        1,
+        5.774199962615967e-08
+      ],
+      "both": [
+        29,
+        1,
+        5.774199962615967e-08
+      ]
+    },
+    "structural-dense-rerank vs fixed-256-dense-rerank": {
+      "recorded": [
+        8,
+        4,
+        0.3876953125
+      ],
+      "s24j": [
+        8,
+        4,
+        0.3876953125
+      ],
+      "both": [
+        7,
+        4,
+        0.548828125
+      ]
+    },
+    "structural-dense-rerank vs fixed-256-dense": {
+      "recorded": [
+        13,
+        5,
+        0.09625244140625
+      ],
+      "s24j": [
+        13,
+        5,
+        0.09625244140625
+      ],
+      "both": [
+        12,
+        5,
+        0.143463134765625
+      ]
+    },
+    "structural-dense-rerank vs fixed-256-hybrid-rerank": {
+      "recorded": [
+        8,
+        4,
+        0.3876953125
+      ],
+      "s24j": [
+        8,
+        4,
+        0.3876953125
+      ],
+      "both": [
+        7,
+        4,
+        0.548828125
+      ]
+    },
+    "structural-dense-rerank vs fixed-256-hybrid": {
+      "recorded": [
+        22,
+        2,
+        3.5881996154785156e-05
+      ],
+      "s24j": [
+        21,
+        2,
+        6.604194641113281e-05
+      ],
+      "both": [
+        20,
+        2,
+        0.00012111663818359375
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-bm25-rerank": {
+      "recorded": [
+        19,
+        4,
+        0.002599477767944336
+      ],
+      "s24j": [
+        20,
+        4,
+        0.001543879508972168
+      ],
+      "both": [
+        19,
+        4,
+        0.002599477767944336
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-bm25": {
+      "recorded": [
+        23,
+        2,
+        1.9431114196777344e-05
+      ],
+      "s24j": [
+        25,
+        2,
+        5.647540092468262e-06
+      ],
+      "both": [
+        25,
+        2,
+        5.647540092468262e-06
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-dense-rerank": {
+      "recorded": [
+        18,
+        4,
+        0.004343509674072266
+      ],
+      "s24j": [
+        19,
+        4,
+        0.002599477767944336
+      ],
+      "both": [
+        18,
+        4,
+        0.004343509674072266
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-dense": {
+      "recorded": [
+        19,
+        2,
+        0.00022125244140625
+      ],
+      "s24j": [
+        20,
+        2,
+        0.00012111663818359375
+      ],
+      "both": [
+        20,
+        2,
+        0.00012111663818359375
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-hybrid-rerank": {
+      "recorded": [
+        18,
+        4,
+        0.004343509674072266
+      ],
+      "s24j": [
+        19,
+        4,
+        0.002599477767944336
+      ],
+      "both": [
+        18,
+        4,
+        0.004343509674072266
+      ]
+    },
+    "structural-dense-rerank vs fixed-512-hybrid": {
+      "recorded": [
+        17,
+        5,
+        0.01690053939819336
+      ],
+      "s24j": [
+        17,
+        4,
+        0.007197380065917969
+      ],
+      "both": [
+        16,
+        4,
+        0.01181793212890625
+      ]
+    },
+    "structural-dense-rerank vs structural-bm25-rerank": {
+      "recorded": [
+        20,
+        2,
+        0.00012111663818359375
+      ],
+      "s24j": [
+        22,
+        2,
+        3.5881996154785156e-05
+      ],
+      "both": [
+        22,
+        2,
+        3.5881996154785156e-05
+      ]
+    },
+    "structural-dense-rerank vs structural-bm25": {
+      "recorded": [
+        29,
+        0,
+        3.725290298461914e-09
+      ],
+      "s24j": [
+        31,
+        0,
+        9.313225746154785e-10
+      ],
+      "both": [
+        31,
+        0,
+        9.313225746154785e-10
+      ]
+    },
+    "structural-dense-rerank vs structural-dense": {
+      "recorded": [
+        5,
+        4,
+        1.0
+      ],
+      "s24j": [
+        5,
+        4,
+        1.0
+      ],
+      "both": [
+        5,
+        4,
+        1.0
+      ]
+    },
+    "structural-dense-rerank vs structural-hybrid-rerank": {
+      "recorded": [
+        7,
+        4,
+        0.548828125
+      ],
+      "s24j": [
+        7,
+        4,
+        0.548828125
+      ],
+      "both": [
+        7,
+        4,
+        0.548828125
+      ]
+    },
+    "structural-dense-rerank vs structural-hybrid": {
+      "recorded": [
+        13,
+        2,
+        0.00738525390625
+      ],
+      "s24j": [
+        13,
+        2,
+        0.00738525390625
+      ],
+      "both": [
+        13,
+        2,
+        0.00738525390625
+      ]
+    },
+    "structural-dense vs fixed-256-bm25-rerank": {
+      "recorded": [
+        12,
+        5,
+        0.143463134765625
+      ],
+      "s24j": [
+        11,
+        5,
+        0.210113525390625
+      ],
+      "both": [
+        11,
+        5,
+        0.210113525390625
+      ]
+    },
+    "structural-dense vs fixed-256-bm25": {
+      "recorded": [
+        29,
+        4,
+        1.0928604751825333e-05
+      ],
+      "s24j": [
+        31,
+        4,
+        3.4654513001441956e-06
+      ],
+      "both": [
+        31,
+        4,
+        3.4654513001441956e-06
+      ]
+    },
+    "structural-dense vs fixed-256-dense-rerank": {
+      "recorded": [
+        8,
+        5,
+        0.5810546875
+      ],
+      "s24j": [
+        8,
+        5,
+        0.5810546875
+      ],
+      "both": [
+        7,
+        5,
+        0.7744140625
+      ]
+    },
+    "structural-dense vs fixed-256-dense": {
+      "recorded": [
+        11,
+        4,
+        0.11846923828125
+      ],
+      "s24j": [
+        11,
+        4,
+        0.11846923828125
+      ],
+      "both": [
+        10,
+        4,
+        0.1795654296875
+      ]
+    },
+    "structural-dense vs fixed-256-hybrid-rerank": {
+      "recorded": [
+        8,
+        5,
+        0.5810546875
+      ],
+      "s24j": [
+        8,
+        5,
+        0.5810546875
+      ],
+      "both": [
+        7,
+        5,
+        0.7744140625
+      ]
+    },
+    "structural-dense vs fixed-256-hybrid": {
+      "recorded": [
+        22,
+        3,
+        0.00015652179718017578
+      ],
+      "s24j": [
+        21,
+        3,
+        0.0002771615982055664
+      ],
+      "both": [
+        20,
+        3,
+        0.00048828125
+      ]
+    },
+    "structural-dense vs fixed-512-bm25-rerank": {
+      "recorded": [
+        18,
+        4,
+        0.004343509674072266
+      ],
+      "s24j": [
+        19,
+        4,
+        0.002599477767944336
+      ],
+      "both": [
+        18,
+        4,
+        0.004343509674072266
+      ]
+    },
+    "structural-dense vs fixed-512-bm25": {
+      "recorded": [
+        25,
+        5,
+        0.00032491423189640045
+      ],
+      "s24j": [
+        27,
+        5,
+        0.00011307420209050179
+      ],
+      "both": [
+        27,
+        5,
+        0.00011307420209050179
+      ]
+    },
+    "structural-dense vs fixed-512-dense-rerank": {
+      "recorded": [
+        17,
+        4,
+        0.007197380065917969
+      ],
+      "s24j": [
+        18,
+        4,
+        0.004343509674072266
+      ],
+      "both": [
+        17,
+        4,
+        0.007197380065917969
+      ]
+    },
+    "structural-dense vs fixed-512-dense": {
+      "recorded": [
+        16,
+        0,
+        3.0517578125e-05
+      ],
+      "s24j": [
+        17,
+        0,
+        1.52587890625e-05
+      ],
+      "both": [
+        17,
+        0,
+        1.52587890625e-05
+      ]
+    },
+    "structural-dense vs fixed-512-hybrid-rerank": {
+      "recorded": [
+        17,
+        4,
+        0.007197380065917969
+      ],
+      "s24j": [
+        18,
+        4,
+        0.004343509674072266
+      ],
+      "both": [
+        17,
+        4,
+        0.007197380065917969
+      ]
+    },
+    "structural-dense vs fixed-512-hybrid": {
+      "recorded": [
+        16,
+        5,
+        0.02660369873046875
+      ],
+      "s24j": [
+        16,
+        4,
+        0.01181793212890625
+      ],
+      "both": [
+        15,
+        4,
+        0.0192108154296875
+      ]
+    },
+    "structural-dense vs structural-bm25-rerank": {
+      "recorded": [
+        22,
+        5,
+        0.0015137195587158203
+      ],
+      "s24j": [
+        24,
+        5,
+        0.0005461126565933228
+      ],
+      "both": [
+        24,
+        5,
+        0.0005461126565933228
+      ]
+    },
+    "structural-dense vs structural-bm25": {
+      "recorded": [
+        29,
+        1,
+        5.774199962615967e-08
+      ],
+      "s24j": [
+        31,
+        1,
+        1.5366822481155396e-08
+      ],
+      "both": [
+        31,
+        1,
+        1.5366822481155396e-08
+      ]
+    },
+    "structural-dense vs structural-dense-rerank": {
+      "recorded": [
+        4,
+        5,
+        1.0
+      ],
+      "s24j": [
+        4,
+        5,
+        1.0
+      ],
+      "both": [
+        4,
+        5,
+        1.0
+      ]
+    },
+    "structural-dense vs structural-hybrid-rerank": {
+      "recorded": [
+        7,
+        5,
+        0.7744140625
+      ],
+      "s24j": [
+        7,
+        5,
+        0.7744140625
+      ],
+      "both": [
+        7,
+        5,
+        0.7744140625
+      ]
+    },
+    "structural-dense vs structural-hybrid": {
+      "recorded": [
+        14,
+        4,
+        0.0308837890625
+      ],
+      "s24j": [
+        14,
+        4,
+        0.0308837890625
+      ],
+      "both": [
+        14,
+        4,
+        0.0308837890625
+      ]
+    }
+  }
+}
