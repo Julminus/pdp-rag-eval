@@ -259,12 +259,37 @@ def as_definitions(
     return list(dict.fromkeys(out)), read
 
 
+def definition_starts(pasals: Sequence[Pasal]) -> list[str]:
+    """Each Pasal 1 definition's line up to its first "adalah" ("10. Organisasi Internasional
+    adalah"), in order: text found only in Pasal 1."""
+    text = "\n".join(a.text for p in pasals if p.number == 1 for a in p.ayat)
+    return re.findall(r"^\d+\. .*?\badalah\b", text, re.MULTILINE)
+
+
+def as_definition_clauses(
+    cited: Sequence[tuple[int, int | None]], hits: Sequence[Hit], starts: Sequence[str]
+) -> tuple[list[tuple[int, int | None]], list[int]]:
+    """S24j (docs/prereg-s24j-definition-clauses.md): `Pasal 1 ayat N` read as Pasal 1 (its
+    definition N) when definition N's start (`starts[N - 1]`) is in some shown chunk's text,
+    whitespace collapsed. Returns the citations, repeats dropped, and the Ns read so."""
+    shown = [" ".join(h.text.split()) for h in hits if 1 in h.pasals]
+    read = [
+        a
+        for p, a in cited
+        if p == 1 and a is not None and 1 <= a <= len(starts)
+        if any(starts[a - 1] in t for t in shown)
+    ]
+    out = [(1, None) if p == 1 and a in read else (p, a) for p, a in cited]
+    return list(dict.fromkeys(out)), read
+
+
 def check(
     answer: str,
     hits: Sequence[Hit],
     law: Mapping[int, set[int | None]],
     gold: set[int] | None,
     definitions: int = 0,
+    definition_starts: Sequence[str] = (),
 ) -> dict[str, Any]:
     """The deterministic checks on one answer.
 
@@ -277,11 +302,16 @@ def check(
 
     `definitions` (opt-in, S24i; 0, the default, is off): Pasal 1's definition count, for
     `as_definitions`; the row then also lists the Ns it read as definitions.
+    `definition_starts` (opt-in, S24j; empty, the default, is off): for
+    `as_definition_clauses`; the row then lists the Ns of `Pasal 1 ayat N` it read so.
     """
     cited, strict = citations(answer)
     read: list[int] = []
+    read_clauses: list[int] = []
     if definitions:
         cited, read = as_definitions(answer, cited, hits, definitions)
+    if definition_starts:
+        cited, read_clauses = as_definition_clauses(cited, hits, definition_starts)
     articles = list(dict.fromkeys(p for p, _ in cited))
     row: dict[str, Any] = {
         "refused": refused(answer),
@@ -290,6 +320,7 @@ def check(
         "valid": all(exists(p, a, law) for p, a in cited),
         "grounded": all(in_context(p, a, hits) for p, a in cited),
         **({"read_as_definition": read} if definitions else {}),
+        **({"read_clause_as_definition": read_clauses} if definition_starts else {}),
     }
     if gold is not None:
         row["gold_cited"] = bool(set(articles) & gold)

@@ -123,6 +123,44 @@ def test_definition_citations_read_a_bare_pasal_n_as_pasal_1(pasals: list[law.Pa
     assert generate.check("[Pasal 7]", [window(1, 2, 3, 4)], law_, None, n)["cited"] == ["Pasal 1"]
 
 
+def test_definition_clauses_read_pasal_1_ayat_n_when_definition_n_was_shown(
+    pasals: list[law.Pasal],
+) -> None:
+    starts = generate.definition_starts(pasals)
+    assert len(starts) == generate.definition_count(pasals) == 11
+    assert starts[9] == "10. Organisasi Internasional adalah"
+    law_ = generate.clause_index(pasals)
+    p1 = next(c for c in chunking.structural(pasals) if c.pasals == (1,))
+    whole = Hit(p1.citation, (1,), None, p1.text, 0.9)
+    off = generate.check("[Pasal 1 ayat 7]", [whole], law_, gold={1})
+    assert (off["cited"], off["valid"], off["gold_cited"]) == (["Pasal 1 ayat 7"], False, True)
+    assert "read_clause_as_definition" not in off  # off by default: rows as recorded
+    on = generate.check("[Pasal 1 ayat 7] [Pasal 1 ayat 8]", [whole], law_, {1}, 0, starts)
+    assert on["cited"] == ["Pasal 1"]
+    assert on["valid"]
+    assert on["read_clause_as_definition"] == [7, 8]
+    # a window holding definitions 1-9 only: 7 is read, 10 isn't; whitespace doesn't matter
+    head = Hit("Pasal 1", (1,), None, " ".join(whole.text.split("10. ")[0].split()), 0.5)
+    part = generate.check("[Pasal 1 ayat 7] [Pasal 1 ayat 10]", [head], law_, None, 0, starts)
+    assert part["cited"] == ["Pasal 1", "Pasal 1 ayat 10"]
+    assert not part["valid"]
+    # untouched: no Pasal 1 shown (another article's "7." point doesn't count), past the
+    # last definition, another article's clause, and a bare Pasal N (S24i's form)
+    other = hit(2, 1, "1. di wilayah hukum 7. Setiap Orang")
+    for answer, shown in (
+        ("[Pasal 1 ayat 7]", [other]),
+        ("[Pasal 1 ayat 12]", [whole]),
+        ("[Pasal 20 ayat 2]", [whole, hit(20, 2)]),
+        ("[Pasal 7]", [whole]),
+    ):
+        row = generate.check(answer, shown, law_, None, 0, starts)
+        assert not row["read_clause_as_definition"], answer
+    # both rules together, each on its own form
+    both = generate.check("[Pasal 10] [Pasal 1 ayat 7]", [whole], law_, {1}, 11, starts)
+    assert both["cited"] == ["Pasal 1"]
+    assert (both["read_as_definition"], both["read_clause_as_definition"]) == ([10], [7])
+
+
 def test_context_labels_replace_the_header_line() -> None:
     ctx = generate.context([hit(20, 2, "Pengendali wajib ..."), window(5, 6)])
     assert ctx.startswith("[Pasal 20 ayat 2]\nPengendali wajib ...\n\n[Pasal 5-6]\nPasal 5")
@@ -380,6 +418,11 @@ def test_generate_variants_end_to_end(
     assert dc["variants"] == ["definition-citations"]
     assert all("read_as_definition" in r for r in dc["questions"].values() if r["answer"])
     assert not any("read_as_definition" in r for r in cs["questions"].values())
+    clause_out = tmp_path / "dcl.json"
+    assert cli.main([*args, *common, "--out", str(clause_out), "--definition-clauses"]) == 0
+    dcl = json.loads(clause_out.read_text(encoding="utf-8"))
+    assert dcl["variants"] == ["definition-clauses"]
+    assert all("read_clause_as_definition" in r for r in dcl["questions"].values() if r["answer"])
     p, c, n, s = (
         json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened, full)
     )

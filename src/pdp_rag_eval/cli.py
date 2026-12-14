@@ -222,6 +222,12 @@ def _parser() -> argparse.ArgumentParser:
         "context and Pasal N wasn't (S24i)",
     )
     p.add_argument(
+        "--definition-clauses",
+        action="store_true",
+        help="check: read [Pasal 1 ayat N] as Pasal 1 when definition N's text was in the "
+        "context (S24j)",
+    )
+    p.add_argument(
         "--num-ctx",
         type=int,
         default=4096,
@@ -450,6 +456,7 @@ def run_generation(
     sentences = getattr(args, "sentences", False)
     cited = getattr(args, "cited_sentences", False)
     definitions = getattr(args, "definition_citations", False)
+    clauses = getattr(args, "definition_clauses", False)
     if neighbours and args.strategy != "structural":
         raise ValueError("--neighbours needs clause chunks (--strategy structural)")
     if embedder is None:
@@ -487,6 +494,7 @@ def run_generation(
     grades: dict[str, JudgeRecord] = {rec.id: rec for rec in judged.records}
     index = generate.clause_index(pasals)
     n_definitions = generate.definition_count(pasals) if definitions else 0
+    starts = generate.definition_starts(pasals) if clauses else []
 
     rows: dict[str, dict[str, object]] = {}
 
@@ -517,7 +525,7 @@ def run_generation(
         }
         if rec.response is not None:
             gold = q.articles if q else None
-            row.update(generate.check(rec.response, shown[i], index, gold, n_definitions))
+            row.update(generate.check(rec.response, shown[i], index, gold, n_definitions, starts))
         if grade is not None:
             row["language_check"] = grade.check_status.value
             row["judge"] = {d.value: s for d, s in grade.scores.items()} if grade.ok else None
@@ -550,6 +558,7 @@ def run_generation(
         ("sentences", sentences),
         ("cited-sentences", cited),
         ("definition-citations", definitions),
+        ("definition-clauses", clauses),
     )
     variants = [name for name, on in flags if on]
     return {
