@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -54,3 +55,18 @@ def test_the_script_reads_three_identical_arms_as_no_difference(
     assert made["golden"]["default"]["against_s24k"]["same_answer"] == 70
     assert made["heldout"]["control-sentence"]["answers_changed_from_default"]["n"] == 0
     assert made["reported"]["answered_only_under_calibrate"] == []
+
+
+def test_the_committed_summary_is_what_the_script_makes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # every number in summary.json (and so the README's section) comes from the six reports
+    committed = table.OUT / "summary.json"
+    for s in table.SETS:
+        (tmp_path / s).mkdir()
+        for r in table.RUNS:
+            shutil.copy(table.OUT / s / f"{r}.json", tmp_path / s / f"{r}.json")
+    monkeypatch.setattr(table, "OUT", tmp_path)
+    table.main()
+    made = (tmp_path / "summary.json").read_text(encoding="utf-8")
+    assert made == committed.read_text(encoding="utf-8")

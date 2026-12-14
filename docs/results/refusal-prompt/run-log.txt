@@ -1,0 +1,39 @@
+S24l run log: excerpts copied from the PC's local logs (E:\Claude\portfolio-sprint\logs, not published).
+Times are the PC's clock (UTC+7). Measured that night against api.github.com's Date header:
+the PC clock was 85 s behind (PC 17:33:15Z, GitHub 17:34:40Z).
+
+Pre-registration 602c70e pushed alone; its CI run 49349388904 was created 17:34:31Z (green).
+The flags and the scoring script, 9832d01, were pushed before the runs (CI run 49350054074, green).
+First model load 00:38:07 PC, about 17:39:32Z.
+
+lock taken 00:38:00
+commit before: 29.86 GB
+{"version":"0.40.18"}
+== phase 1: answers 00:38:06      (generator only; the judge was a mock whose grades were thrown away)
+== golden default 00:38:06
+== golden calibrate-refusal 00:38:45
+== golden control-sentence 00:39:19
+== heldout default 00:39:52
+== heldout calibrate-refusal 00:40:13
+== heldout control-sentence 00:40:32
+== phase 2: judge 00:40:50        (answers from the reply cache; the 14B judge alone)
+commit 29.83 GB > 28.0, waiting
+commit 29.93 GB > 28.0, waiting
+== golden default 00:42:54 commit 27.45 GB
+== golden calibrate-refusal 00:44:52 commit 26.75 GB
+== golden control-sentence 00:46:49 commit 26.61 GB
+== heldout default 00:48:45 commit 26.63 GB
+== heldout calibrate-refusal 00:49:54 commit 26.73 GB
+== heldout control-sentence 00:51:03 commit 26.71 GB
+done 00:52:09
+stopped server (the private one on 11435; the main server on 11434 untouched)
+cleaned up 00:52:10
+
+-- server (s24l-serve.log)
+OLLAMA_MAX_LOADED_MODELS:1  OLLAMA_MODELS:E:\ollama\models  LLAMA_ARG_CACHE_RAM=0
+llama-server loads: 14 (6 x Qwen2.5 7B in phase 1, 6 x Qwen2.5 14B in phase 2, 2 x bge-m3
+for the question embeddings); 'prompt cache is disabled': 14
+-- memory (s24l-mem.csv, typeperf every 10 s; GB = 2^30 bytes)
+peak committed: 36.27 GB in phase 1 (00:38:51), 38.37 GB in phase 2 (00:44:31)
+peak RAM in use (total minus available): 21.04 GB (00:38:11)
+-- the RAM watchdog (ram-watchdog.log): no LIMIT line during the runs (its last is 2026-12-14T21:51:00)

@@ -1,0 +1,294 @@
+{
+  "rule": "docs/prereg-s24l-refusal-prompt.md (602c70e)",
+  "golden": {
+    "default": {
+      "valid_gold_citation": 44,
+      "of": 60,
+      "unanswerable_refused": 10,
+      "golden_refused": 6,
+      "faithfulness": 4.74,
+      "helpfulness": 4.19,
+      "citation_precision": 0.862,
+      "clauses_shown": 5.0,
+      "words_shown": 274,
+      "max_tokens": {
+        "generator": 1923,
+        "judge": 3035
+      },
+      "full_answers": 48,
+      "refused_gold_clause_shown": [
+        "en-18",
+        "en-22"
+      ],
+      "of_gold_clause_shown": 52,
+      "refused_gold_clause_not_shown": [
+        "en-09",
+        "en-14",
+        "id-03",
+        "id-27"
+      ],
+      "of_gold_clause_not_shown": 8,
+      "against_s24k": {
+        "same_context": 70,
+        "same_answer": 70,
+        "differs": [],
+        "of": 70,
+        "s24k_valid_gold_citation": 44
+      }
+    },
+    "calibrate-refusal": {
+      "valid_gold_citation": 48,
+      "of": 60,
+      "unanswerable_refused": 10,
+      "golden_refused": 3,
+      "faithfulness": 4.77,
+      "helpfulness": 4.12,
+      "citation_precision": 0.851,
+      "clauses_shown": 5.0,
+      "words_shown": 274,
+      "max_tokens": {
+        "generator": 2018,
+        "judge": 3134
+      },
+      "answers_changed_from_default": {
+        "n": 33,
+        "of": 70
+      },
+      "full_answers": 52,
+      "refused_gold_clause_shown": [
+        "en-22"
+      ],
+      "of_gold_clause_shown": 52,
+      "refused_gold_clause_not_shown": [
+        "en-14",
+        "id-27"
+      ],
+      "of_gold_clause_not_shown": 8
+    },
+    "control-sentence": {
+      "valid_gold_citation": 45,
+      "of": 60,
+      "unanswerable_refused": 10,
+      "golden_refused": 5,
+      "faithfulness": 4.82,
+      "helpfulness": 3.96,
+      "citation_precision": 0.898,
+      "clauses_shown": 5.0,
+      "words_shown": 274,
+      "max_tokens": {
+        "generator": 1999,
+        "judge": 3111
+      },
+      "answers_changed_from_default": {
+        "n": 30,
+        "of": 70
+      },
+      "full_answers": 50,
+      "refused_gold_clause_shown": [
+        "en-22"
+      ],
+      "of_gold_clause_shown": 52,
+      "refused_gold_clause_not_shown": [
+        "en-09",
+        "en-14",
+        "id-03",
+        "id-27"
+      ],
+      "of_gold_clause_not_shown": 8
+    }
+  },
+  "heldout": {
+    "default": {
+      "valid_gold_citation": 29,
+      "of": 40,
+      "unanswerable_refused": 10,
+      "golden_refused": 8,
+      "faithfulness": 4.84,
+      "helpfulness": 4.16,
+      "citation_precision": 0.983,
+      "clauses_shown": 5.0,
+      "words_shown": 288,
+      "max_tokens": {
+        "generator": 1852,
+        "judge": 2962
+      },
+      "full_answers": 29,
+      "refused_gold_clause_shown": [
+        "ho-en-11",
+        "ho-en-13",
+        "ho-id-16",
+        "ho-id-18"
+      ],
+      "of_gold_clause_shown": 35,
+      "refused_gold_clause_not_shown": [
+        "ho-id-02",
+        "ho-id-03",
+        "ho-id-11",
+        "ho-id-14"
+      ],
+      "of_gold_clause_not_shown": 5,
+      "against_s24k": {
+        "same_context": 50,
+        "same_answer": 50,
+        "differs": [],
+        "of": 50,
+        "s24k_valid_gold_citation": 29
+      }
+    },
+    "calibrate-refusal": {
+      "valid_gold_citation": 30,
+      "of": 40,
+      "unanswerable_refused": 10,
+      "golden_refused": 6,
+      "faithfulness": 4.88,
+      "helpfulness": 4.15,
+      "citation_precision": 0.924,
+      "clauses_shown": 5.0,
+      "words_shown": 288,
+      "max_tokens": {
+        "generator": 1886,
+        "judge": 3014
+      },
+      "answers_changed_from_default": {
+        "n": 25,
+        "of": 50
+      },
+      "full_answers": 32,
+      "refused_gold_clause_shown": [
+        "ho-id-16",
+        "ho-id-18"
+      ],
+      "of_gold_clause_shown": 35,
+      "refused_gold_clause_not_shown": [
+        "ho-id-02",
+        "ho-id-03",
+        "ho-id-11",
+        "ho-id-14"
+      ],
+      "of_gold_clause_not_shown": 5
+    },
+    "control-sentence": {
+      "valid_gold_citation": 30,
+      "of": 40,
+      "unanswerable_refused": 10,
+      "golden_refused": 6,
+      "faithfulness": 4.94,
+      "helpfulness": 4.38,
+      "citation_precision": 0.924,
+      "clauses_shown": 5.0,
+      "words_shown": 288,
+      "max_tokens": {
+        "generator": 1885,
+        "judge": 3009
+      },
+      "answers_changed_from_default": {
+        "n": 18,
+        "of": 50
+      },
+      "full_answers": 32,
+      "refused_gold_clause_shown": [
+        "ho-id-16",
+        "ho-id-18"
+      ],
+      "of_gold_clause_shown": 35,
+      "refused_gold_clause_not_shown": [
+        "ho-id-02",
+        "ho-id-03",
+        "ho-id-11",
+        "ho-id-14"
+      ],
+      "of_gold_clause_not_shown": 5
+    }
+  },
+  "primary": {
+    "measure": "refused, the 87 answerable questions with the gold clause in the context",
+    "first": "calibrate-refusal",
+    "second": "control-sentence",
+    "only_first": 0,
+    "only_second": 0,
+    "p": 1.0,
+    "refused": {
+      "default": 6,
+      "calibrate-refusal": 3,
+      "control-sentence": 3
+    }
+  },
+  "guard_citations": {
+    "measure": "valid gold citation, the 100 answerable questions",
+    "first": "calibrate-refusal",
+    "second": "control-sentence",
+    "only_first": 5,
+    "only_second": 2,
+    "p": 0.453125,
+    "valid_gold_citation": {
+      "default": 73,
+      "calibrate-refusal": 78,
+      "control-sentence": 75
+    }
+  },
+  "guard_no_gold_clause": {
+    "measure": "answered (not refused), the 13 answerable questions without the gold clause",
+    "answered": {
+      "default": 5,
+      "calibrate-refusal": 7,
+      "control-sentence": 5
+    },
+    "calibrate_minus_control": 2,
+    "limit": 3
+  },
+  "floor_misses": [],
+  "verdict": "no detectable difference",
+  "reported": {
+    "refusals_against_default": {
+      "calibrate-refusal": {
+        "gold_clause_shown": {
+          "only_first": 0,
+          "only_second": 3,
+          "p": 0.25
+        },
+        "gold_clause_not_shown": {
+          "only_first": 0,
+          "only_second": 2,
+          "p": 0.5
+        }
+      },
+      "control-sentence": {
+        "gold_clause_shown": {
+          "only_first": 0,
+          "only_second": 3,
+          "p": 0.25
+        },
+        "gold_clause_not_shown": {
+          "only_first": 0,
+          "only_second": 0,
+          "p": 1.0
+        }
+      }
+    },
+    "citations_against_default": {
+      "calibrate-refusal": {
+        "only_first": 6,
+        "only_second": 1,
+        "p": 0.125
+      },
+      "control-sentence": {
+        "only_first": 4,
+        "only_second": 2,
+        "p": 0.6875
+      }
+    },
+    "answered_only_under_calibrate": [
+      {
+        "id": "en-09",
+        "valid_gold_citation": false,
+        "faithfulness": 4
+      },
+      {
+        "id": "id-03",
+        "valid_gold_citation": true,
+        "faithfulness": 4
+      }
+    ],
+    "answered_only_under_control": []
+  }
+}
