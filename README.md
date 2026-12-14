@@ -42,7 +42,10 @@ chat page that trace every request, with an evaluation gate in CI.
 - Weighting BM25 down in the hybrid doesn't help clause retrieval: chosen on the 60 by a
   rule committed first, the best weight is 0, dense alone, and the 40 new questions would
   have chosen the same
-  ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)).
+  ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)). Much smaller weights,
+  and 512-word windows, were then chosen on the 60 the same way: on the 40, each chosen
+  weight found a gold article in the top 3 for exactly as many questions as dense
+  ([details](#bm25-weights-below-025-and-on-512-word-windows)).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -228,7 +231,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-15): 140 (135 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-15): 143 (138 run in CI, 29 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests.
 
@@ -775,10 +778,92 @@ Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 6
   chunks were tested. On 512-word windows, without the reranker, the plain hybrid led dense
   on the 60 (0.87 against 0.80; 10 questions against 6, p = 0.45; Indonesian 28 against 25,
   5 against 2); with the reranker the two tie on hit@3 (54 of 60, no question differs).
+  Both are now [measured](#bm25-weights-below-025-and-on-512-word-windows).
 
 Re-run it with the commands in [`scripts/bm25_weight.py`](scripts/bm25_weight.py)'s
 docstring (Postgres with the index, the reranker extra, about 15 s a run once the query
 embeddings are cached).
+
+## BM25 weights below 0.25, and on 512-word windows
+
+The BM25 weight test above left two things open: weights much smaller than 0.25, and
+512-word windows, where the plain hybrid had led dense on the 60. This closes both, by the
+same design: retrieval only, the weight chosen on the 60, tested against dense on the 40.
+
+**The rule, pushed before any of these runs**
+([`docs/prereg-s24m-bm25-low-weight.md`](docs/prereg-s24m-bm25-low-weight.md), commit
+`0defe0b`, its CI run created 19:10:22Z; the first run started at 02:12:39 by the PC's clock,
+about 19:14:04Z; analysis code [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py),
+commit `1433be5`; the choice on the 60 committed in `2abd62f` before any run on the 40):
+
+- **The grid** is `w` = 0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75 and 1, on clause
+  chunks and on 512-word windows, each without the reranker and with it: four cells. For
+  clauses, 0.25 and up repeat S24h and can't win, so that family is the weights below 0.25.
+- **The choice, on the 60:** the weight with the best hit@3, a tie going to the lower
+  weight; as a secondary, the same rule on the 30 Indonesian questions alone.
+- **The tests, on the 40:** the chosen weight against dense on all 40, and the Indonesian
+  weight against dense on the 20 Indonesian ones, by the exact McNemar test. Eight tests,
+  so each is read at p < 0.00625 (at least 9 to 0, or 12 to 1). A chosen weight of 0 is
+  dense, so it isn't tested.
+- **What the 40 had already been used for.** S24h's clause results on them were known, so
+  the clause family isn't fresh there; no ranking of 512-word windows had been computed on
+  them.
+
+**First, a check:** on the 60, every run's dense cell and its hybrid at `w` = 0 gave the
+matrix's dense cells, 512-word hybrid at `w` = 1 gave the matrix's, and the clause hybrid at
+0.25 to 1 gave S24h's, question by question, in both settings.
+
+**The choice and the tests.** hit@3 on the 60 (English / Indonesian) and on the 40, from
+[`docs/results/bm25-low-weight/`](docs/results/bm25-low-weight/) (`selection.json`,
+`summary.json`):
+
+| BM25 weight | clause, 60 | clause, 40 | 512 words, 60 | 512 words, 40 |
+|---|---|---|---|---|
+| 0 (dense) | 50 (25 / 25) | 33 | 48 (23 / 25) | 36 |
+| 0.02 | 51 (25 / 26) | 33 | 48 (23 / 25) | 36 |
+| 0.05 | 51 (25 / 26) | 34 | 48 (23 / 25) | 36 |
+| 0.1 | **52** (26 / 26) | 33 | 48 (23 / 25) | 36 |
+| 0.15 | 51 (25 / 26) | 31 | 50 (24 / 26) | 36 |
+| 0.2 | 49 (24 / 25) | 29 | 51 (24 / 27) | 37 |
+| 0.25 | 49 (24 / 25) | 29 | 51 (24 / 27) | 38 |
+| 0.5 | 44 (20 / 24) | 24 | 55 (26 / 29) | 38 |
+| 0.75 | 43 (19 / 24) | 22 | **56** (27 / 29) | 36 |
+| 1 (plain hybrid) | 39 (17 / 22) | 22 | 52 (24 / 28) | 35 |
+
+Without the reranker. Counts of questions with a gold article in the top 3, out of 60 or
+40. With the reranker, every weight gave 53 of 60 on clauses up to 0.25 (34 of 40 up to
+0.2), and 54 of 60 and 37 of 40 on 512-word windows at every weight.
+
+- **Clause chunks, without the reranker:** the 60 chose 0.1 (52 against dense's 50). On the
+  40 it ties dense, 33 and 33 (2 questions against 2, p = 1.0), with a lower MRR (0.70
+  against 0.76). The Indonesian questions chose 0.02 (26 against 25 of 30); on the 20
+  Indonesian held-out ones it finds a gold article in the top 3 for the same 16 as dense.
+- **512-word windows, without the reranker:** the 60 chose 0.75 (56 against 48, an 8-question
+  lead). On the 40 it ties dense, 36 and 36 (2 against 2, p = 1.0; all four are English
+  questions), with a lower MRR (0.72 against 0.78). The Indonesian questions chose 0.5 (29
+  against 25 of 30); on the 20 Indonesian held-out ones every weight finds 18, and no question
+  differs from dense.
+- **With the reranker,** the 60 chose 0 in both chunkings, by the tie rule (53 from 0 to
+  0.25 on clauses, 54 at every weight on windows), so there was no test. On 512-word windows the reranker reads all 11 windows whatever the weight, so
+  the weight can matter only through tied reranker scores: one question of the 60 (id-18,
+  at rank 5) and none of the 40 differ across weights.
+- **Registered decision: no answer-level test.** None of the four tests that ran has a
+  single question more on one side. `--bm25-weight` keeps its default of 1, and `generate`
+  keeps clause/dense.
+- **Exploratory, not a test:** the 40 would have chosen 0.05 on clauses (34) and 0.25 on
+  512-word windows (38). The 60's 8-question lead for 0.75 on windows was a choice made on
+  the same questions it was measured on; on new questions it was 0, which is what testing
+  on held-out questions is for. The earlier reading that BM25 may help Indonesian questions on
+  512-word windows (5 against 2 on the 60) didn't carry over: on the 40 every weight finds
+  the same 18 of the 20 Indonesian questions.
+- **Expectation, written in the prereg before the runs:** clauses would choose 0.1 or less
+  by at most one question (it chose 0.1, by two; 0 with the reranker); windows without the
+  reranker would choose 0.5 or more (0.75) and beat dense by 1 to 4 on the 40 (it was 0);
+  windows with the reranker would tie at every weight and choose 0 (they did).
+
+Re-run it with the commands in [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py)'s
+docstring (Postgres with the index and the reranker extra; about 30 s a run with every query
+embedding already cached, so Ollama isn't needed).
 
 ## Pasal 1 cited by its definition number, read as Pasal 1
 
@@ -1455,9 +1540,13 @@ checked).
    [measured](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40) on clause chunks: the 60
    chose weight 0, which is dense, with and without the reranker and for each language
    alone, and the 40 would have chosen the same. So there is no answer-level test of a BM25
-   weight on clauses. Untested: weights far below 0.25, and 512-word windows, where BM25
-   may help the Indonesian questions without the reranker (5 against 2, p = 0.45; with it,
-   hybrid and dense tie).
+   weight on clauses. Weights far below 0.25, and 512-word windows, were then
+   [chosen on the 60 and tested on the 40 the same way](#bm25-weights-below-025-and-on-512-word-windows):
+   without the reranker the 60 chose 0.1 on clauses and 0.75 on windows, and each tied dense
+   on the 40 (33 and 33, 36 and 36; 2 questions against 2, p = 1.0); the Indonesian weights
+   (0.02, 0.5) found the same Indonesian questions as dense; with the reranker the 60 chose 0.
+   So no BM25 weight is worth an answer-level test, and this question is closed for this
+   golden set.
 3. A lawyer's and a native speaker's read of the golden set.
 
 ## License
