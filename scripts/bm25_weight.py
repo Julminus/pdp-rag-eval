@@ -85,9 +85,9 @@ def lang(qid: str) -> str:
     return code
 
 
-def cell(path: Path, retriever: str, setting: str) -> Rows:
+def cell(path: Path, retriever: str, setting: str, strategy: str = "structural") -> Rows:
     report = json.loads(path.read_text(encoding="utf-8"))
-    rows: Rows = report["results"][f"structural/{retriever}{setting}"]["questions"]
+    rows: Rows = report["results"][f"{strategy}/{retriever}{setting}"]["questions"]
     return rows
 
 
@@ -101,8 +101,8 @@ def runs(prefix: str, setting: str) -> tuple[Rows, dict[float, Rows]]:
 
 def choose(by_weight: dict[float, Rows], ids: list[str]) -> float:
     """The weight with the highest mean hit@3 over `ids`; a tie goes to the lower weight."""
-    best = max(mean(by_weight[w][q]["hit@3"] for q in ids) for w in GRID)
-    return min(w for w in GRID if mean(by_weight[w][q]["hit@3"] for q in ids) == best)
+    hit3 = {w: mean(rows[q]["hit@3"] for q in ids) for w, rows in by_weight.items()}
+    return min(w for w in hit3 if hit3[w] == max(hit3.values()))
 
 
 def combine(by_weight: dict[float, Rows], weights: dict[str, float]) -> Rows:
@@ -120,7 +120,8 @@ def compare(a: Rows, b: Rows) -> dict[str, Any]:
 
 
 def describe(rows: Rows) -> dict[str, float]:
-    out = {m: round(mean(r[m] for r in rows.values()), 4) for m in DESCRIBED}
+    some = next(iter(rows.values()))  # clause_hit@3 exists for clause chunks only
+    out = {m: round(mean(r[m] for r in rows.values()), 4) for m in DESCRIBED if m in some}
     for code in ("id", "en"):
         out[f"hit@3 {code}"] = round(
             mean(r["hit@3"] for q, r in rows.items() if lang(q) == code), 4
