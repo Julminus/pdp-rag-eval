@@ -77,12 +77,29 @@ CITED_SENTENCES = {
     "[Pasal 20 ayat 2]; a citation on its own is not an answer, and an article named "
     "without square brackets is not a citation.",
 }
+# `generate --cite-pasal-1` (opt-in, S24k): a definition cited as [Pasal 1], not by its
+# number (S24i/S24j: [Pasal 10], [Pasal 1 ayat 7])
+CITE_PASAL_1 = {
+    "id": "Sitasi definisi dari kutipan berlabel [Pasal 1] sebagai [Pasal 1] saja, tanpa "
+    "nomor definisinya: bukan [Pasal 1 ayat N] atau [Pasal N].",
+    "en": "Cite a definition from the excerpt labelled [Pasal 1] as [Pasal 1] alone, without "
+    "the definition's number: not [Pasal 1 ayat N] or [Pasal N].",
+}
 
 
-def system(lang: str, compare: bool = False, sentences: bool = False, cited: bool = False) -> str:
+def system(
+    lang: str,
+    compare: bool = False,
+    sentences: bool = False,
+    cited: bool = False,
+    pasal_1: bool = False,
+) -> str:
     """The system prompt: the default, plus each opt-in instruction before the refusal line."""
     extra = (
-        [COMPARE[lang]] * compare + [SENTENCES[lang]] * sentences + [CITED_SENTENCES[lang]] * cited
+        [COMPARE[lang]] * compare
+        + [SENTENCES[lang]] * sentences
+        + [CITED_SENTENCES[lang]] * cited
+        + [CITE_PASAL_1[lang]] * pasal_1
     )
     return " ".join([_RULES[lang], *extra, _REFUSE[lang]])
 
@@ -169,13 +186,14 @@ def case(
     compare: bool = False,
     sentences: bool = False,
     cited: bool = False,
+    pasal_1: bool = False,
 ) -> dict[str, Any]:
     """One llm-evalkit case. Its automatic language check covers the answer's language."""
     return {
         "id": id_,
         "prompt": question,
         "language": lang,
-        "system": system(lang, compare, sentences, cited),
+        "system": system(lang, compare, sentences, cited, pasal_1),
         "context": context(hits),
         "rubric": {"criteria": CRITERIA, "dimensions": DIMENSIONS},
         "tags": tags,

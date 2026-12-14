@@ -216,6 +216,11 @@ def _parser() -> argparse.ArgumentParser:
         help="ask for full sentences, each ending with its bracketed citation",
     )
     p.add_argument(
+        "--cite-pasal-1",
+        action="store_true",
+        help="ask the model to cite a definition as [Pasal 1], without its number (S24k)",
+    )
+    p.add_argument(
         "--definition-citations",
         action="store_true",
         help="check: read a bare [Pasal N] as Pasal 1's definition N when Pasal 1 was in the "
@@ -455,6 +460,7 @@ def run_generation(
     compare, neighbours = getattr(args, "compare", False), getattr(args, "neighbours", False)
     sentences = getattr(args, "sentences", False)
     cited = getattr(args, "cited_sentences", False)
+    pasal_1 = getattr(args, "cite_pasal_1", False)
     definitions = getattr(args, "definition_citations", False)
     clauses = getattr(args, "definition_clauses", False)
     if neighbours and args.strategy != "structural":
@@ -484,6 +490,7 @@ def run_generation(
                     compare,
                     sentences,
                     cited,
+                    pasal_1,
                 )
                 for i, lang, text, q in asked
             ],
@@ -557,6 +564,7 @@ def run_generation(
         ("neighbours", neighbours),
         ("sentences", sentences),
         ("cited-sentences", cited),
+        ("cite-pasal-1", pasal_1),
         ("definition-citations", definitions),
         ("definition-clauses", clauses),
     )

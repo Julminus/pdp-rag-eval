@@ -214,6 +214,16 @@ def test_cited_sentences_adds_its_own_instruction_and_keeps_the_brackets() -> No
     assert c["system"] == generate.system("id", cited=True)
 
 
+def test_cite_pasal_1_adds_only_its_instruction() -> None:
+    for lang in ("id", "en"):
+        on = generate.system(lang, pasal_1=True)
+        assert on.replace(f" {generate.CITE_PASAL_1[lang]}", "") == generate.SYSTEM[lang]
+        assert on.endswith(generate.REFUSAL[lang])  # before the refusal line
+        assert "[Pasal 1]" in generate.CITE_PASAL_1[lang]
+    c = generate.case("en-1", "en", "What is?", [hit(1, None)], ["a"], pasal_1=True)
+    assert c["system"] == generate.system("en", pasal_1=True)
+
+
 def test_neighbours_show_each_article_once_in_rank_order(pasals: list[law.Pasal]) -> None:
     clauses = chunking.structural(pasals)
     top = [hit(46, 2), hit(5, None), hit(46, 1)]
@@ -412,6 +422,11 @@ def test_generate_variants_end_to_end(
     assert set(Recording.systems) == {generate.system(lang, cited=True) for lang in ("id", "en")}
     cs = json.loads(cited_out.read_text(encoding="utf-8"))
     assert cs["variants"] == ["cited-sentences"]
+    Recording.systems.clear()
+    pasal_1_out = tmp_path / "p1.json"
+    assert cli.main([*args, *common, "--out", str(pasal_1_out), "--cite-pasal-1"]) == 0
+    assert set(Recording.systems) == {generate.system(lang, pasal_1=True) for lang in ("id", "en")}
+    assert json.loads(pasal_1_out.read_text(encoding="utf-8"))["variants"] == ["cite-pasal-1"]
     read_out = tmp_path / "dc.json"
     assert cli.main([*args, *common, "--out", str(read_out), "--definition-citations"]) == 0
     dc = json.loads(read_out.read_text(encoding="utf-8"))
