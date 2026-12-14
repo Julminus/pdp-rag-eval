@@ -231,7 +231,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-15): 143 (138 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-15): 144 (139 run in CI, 29 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests.
 
@@ -797,7 +797,9 @@ bullets).
 `0defe0b`, its CI run created 19:10:22Z; the first run started at 02:12:39 by the PC's clock,
 about 19:14:01Z, as the PC's clock ran 82 s behind api.github.com's when checked at 19:31Z
 that night; analysis code [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py),
-commit `1433be5`; the choice on the 60 committed in `2abd62f` before any run on the 40):
+commit `1433be5`; the choice on the 60 committed and pushed in `2abd62f`, its CI run created
+19:20:25Z, before the first run on the 40 started at 02:19:08 by the PC's clock, about
+19:20:30Z):
 
 - **The grid** is `w` = 0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75 and 1, on clause
   chunks and on 512-word windows, each without the reranker and with it: four cells. For
@@ -874,7 +876,11 @@ for about 0.37 of the 60, against 0.06 for clauses. With the reranker, every wei
 - **Expectation, written in the prereg before the runs:** clauses would choose 0.1 or less
   by at most one question (it chose 0.1, by two; 0 with the reranker); windows without the
   reranker would choose 0.5 or more (0.75) and beat dense by 1 to 4 on the 40 (it was 0);
-  windows with the reranker would tie at every weight and choose 0 (they did).
+  windows with the reranker would tie at every weight and choose 0 (they did); the
+  Indonesian weights would be the same or lower and not significant (they were).
+- hit@5, clause-level hit@3 and every weight's scores by language on the 40 are in
+  `summary.json`. Besides MRR, the only one that moves against a chosen weight is hit@5 on
+  windows at 0.75 (38 of 40 against dense's 39).
 
 Re-run it with the commands in [`scripts/bm25_low_weight.py`](scripts/bm25_low_weight.py)'s
 docstring (Postgres with the index and the reranker extra; about 30 s a run). The query
