@@ -1151,7 +1151,7 @@ uv run pdp-rag search "Can I ask a company to delete my data?" --strategy fixed-
 ```bash
 uv run pdp-rag evaluate                   # retrieval over the golden set
 uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b qwen2.5:14b)
-uv sync --extra rerank                    # torch + bge-reranker-v2-m3, for --rerank
+uv sync --extra rerank --extra ui        # torch + bge-reranker-v2-m3, for --rerank (uv sync keeps only the extras named)
 uv run pdp-rag evaluate --rerank BAAI/bge-reranker-v2-m3   # the retrieval matrix
 bash scripts/generation_matrix.sh         # answers for every cell (8k models from ollama/)
 ```
