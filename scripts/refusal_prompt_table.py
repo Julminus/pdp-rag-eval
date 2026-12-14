@@ -1,5 +1,5 @@
 """S24l: a prompt that calibrates refusal (`generate --calibrate-refusal`) against a control
-sentence of the same length (`generate --control-sentence`), with the default prompt re-run
+sentence of the same word count (`generate --control-sentence`), with the default prompt re-run
 in the same session, on the 60 and the 40 held-out questions, with the project's default
 retrieval (clause chunks, dense, no reranker). The rule is docs/prereg-s24l-refusal-prompt.md,
 committed and pushed (602c70e) before any model ran.
@@ -13,6 +13,9 @@ committed and pushed (602c70e) before any model ran.
         GOLDEN=data/golden/heldout.yaml \\
         bash scripts/variants.sh default calibrate-refusal control-sentence
     uv run python scripts/refusal_prompt_table.py   # -> docs/results/refusal-prompt/summary.json
+
+The runs themselves were made in two passes (all answers, then the judge alone; the README's
+"How it ran" has the commands); at temperature 0 the commands above should give the same.
 """
 
 from __future__ import annotations
@@ -70,8 +73,8 @@ def refused(row: dict[str, Any]) -> bool:
 def whole_refusal(row: dict[str, Any]) -> bool:
     """Added after the run (review), not registered: the whole reply is a refusal line, not an
     answer that also contains one (`generate.refused`, the registered measure)."""
-    answer = (row.get("answer") or "").strip().strip("[].").strip()
-    return answer in {line.rstrip(".") for line in generate.REFUSAL.values()}
+    norm = generate._words(row.get("answer") or "")  # the registered measure's normalising
+    return norm in {generate._words(line) for line in generate.REFUSAL.values()}
 
 
 def main() -> None:
@@ -125,7 +128,7 @@ def main() -> None:
                 group = [i for i in ids if base[i]["gold_clause_retrieved"] is gold_in]
                 per[r][f"refused_{name}"] = sorted(i for i in group if refused(q[i]))
                 per[r][f"of_{name}"] = len(group)
-                if r != "default":  # reported, not tested
+                if r != "default":  # reported, not part of the rule
                     per[r][f"mcnemar_refused_{name}_against_default"] = test(
                         [refused(q[i]) for i in group], [refused(base[i]) for i in group]
                     )
@@ -196,7 +199,7 @@ def main() -> None:
         misses,
     )
 
-    # reported, not tested
+    # reported, not part of the rule
     def moved(a: str, b: str, qs: list[str]) -> list[dict[str, Any]]:
         """Questions answered under a and refused under b: does the answer hold up?"""
         return [

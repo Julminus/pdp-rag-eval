@@ -228,7 +228,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-15): 139 (134 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-15): 140 (135 run in CI, 29 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests.
 
@@ -1116,22 +1116,24 @@ What it shows, read with the answers:
   `[Terikat] [Pasal 2 ayat 1]`, "bound", the opposite. The judge gave them faithfulness 4 and
   4. id-03 even counts as a valid gold citation, because the check matches the gold article,
   Pasal 2. These are the same failure as `--sentences` and `--cited-sentences`.
-- **Guard 3 passed on the edge of its measure.** A third question without its gold clause,
-  id-27, went from the bare refusal line to a sentence about "the institution in Pasal 58
-  ayat (2)" (not shown, and named without brackets) followed by "Tidak ditemukan dalam UU
-  PDP ..." about the rest. The registered measure counts any reply containing the refusal
-  line as a refusal, so it stays one. Counting only whole-reply refusals (checked after the
-  run, not registered), the calibrate arm answers 8 of the 13 against the control's 5, which
-  would have met the limit of 3 and given "answers without the gold clause". Either way the
-  flag is not recommended.
+- **Guard 3 passed only because of how it counts refusals.** A third question without its
+  gold clause, id-27 (who forms the supervisory authority, and to whom it reports), went from
+  the bare refusal line to a sentence restating Pasal 60 huruf b (shown, but not cited) about
+  the institution's powers, followed by "Tidak ditemukan dalam UU PDP" for what was asked: a
+  fair partial answer. The registered measure counts any reply containing the refusal line as
+  a refusal, so it stays one. Counting only whole-reply refusals (checked after the run, not
+  registered), the calibrate arm answers 8 of the 13 against the control's 5, which would
+  have met the limit of 3 and given "answers without the gold clause", though on this reply
+  without a wrong statement. Either way the flag is not recommended.
 - **The citation guard's 5 against 2 is 3 citation forms and 2 broken answers.** The forms:
   en-02 (`[Pasal 1 nomor 7]`, which the check reads as Pasal 1, against the control's
   `[Pasal 1 ayat 7]`), en-03 (`[Pasal 19]` against the control's `[Pasal 19 ayat 1]`, a
   clause that doesn't exist) and id-24 (the control's answer has no bracketed citation). The
   broken ones: id-03 above, and ho-id-19, where both arms switch into Chinese mid-answer (as
-  the default does); the calibrate arm's cites `[Pasal 1 nomor 8]` before switching, the
-  definition of a corporation, not of a public body (nomor 9), and the check counts it as
-  Pasal 1. The control's two are id-25 (the calibrate arm cites Pasal 56 ayat (2), not the
+  the default does); the calibrate arm's answer cites `[Pasal 1 nomor 8]` before switching,
+  the definition of a corporation, not of a public body (nomor 9), and the check counts it as
+  Pasal 1 (the Chinese part then quotes the right definition and reaches the right
+  conclusion). The control's two are id-25 (the calibrate arm cites Pasal 56 ayat (2), not the
   gold Pasal 55 ayat (2)) and ho-id-12 (`[Pasal 62 ayat 1]` against the calibrate arm's
   `[Batasan 62 ayat 1]`).
 - **Either sentence moves many answers:** 33 and 30 of 70 on the 60, 25 and 18 of 50 on the
@@ -1144,7 +1146,8 @@ What it shows, read with the answers:
   notify) was shown, not the exception in Pasal 50 the question asks about; ho-id-18 was
   shown Pasal 17 ayat (1), not the law-enforcement exception in ayat (2). Refusing those is
   arguably right. ho-id-16 had its whole gold, Pasal 75, in the context: a real false
-  refusal, in every arm. All three are "negative" questions (is there an exception?).
+  refusal, in every arm. All three are type "negative" in the gold set (en-22 and ho-id-18 ask about an
+  exception, ho-id-16 whether the old rules lapse).
 
 What it doesn't show: it is one wording, one placebo, one model and one retrieval setup. The
 primary's 87 questions include questions with two gold clauses where only the one that
@@ -1421,13 +1424,13 @@ checked).
    length, is not a priority. The refusal test then
    [ran, with that control](#a-prompt-that-calibrates-refusal-against-a-control-sentence-measured):
    a sentence asking the model to refuse only when no excerpt addresses the question made no
-   detectable difference against a neutral sentence of the same length (both refused the
+   detectable difference against a neutral sentence of the same word count (both refused the
    same 3 of the 87 questions with the gold clause shown, against the default's 6; p = 1.0).
    The placebo stopped the same refusals (only one of them a real fix), and the calibrating
    sentence's only refusal difference of its own was to answer 2 questions without their
    gold clause, both wrongly. So no prompt sentence tested here fixes refusal. Of the 3
    refusals left, en-22 and ho-id-18 were shown only the gold clause that doesn't answer
-   (retrieval), and ho-id-16 is a real false refusal on an exception question with its gold
+   (retrieval), and ho-id-16 is a real false refusal on a negative question (do old rules lapse?) with its gold
    shown. The wrong answers without the gold clause point to in-topic unanswerable questions
    (item 1) and a check of what an answer says, not to another wording. A hybrid that weighs BM25 by the
    question's language has a
