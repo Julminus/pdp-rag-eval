@@ -57,3 +57,25 @@ def test_check_names_a_question_that_doesnt_reproduce(monkeypatch: pytest.Monkey
     assert lw.check("fixed-512", "+rerank", same, moved) == [
         "fixed-512+rerank w1 ho-en-01: ['Pasal 1-4'] != []"
     ]
+    # clauses are checked against S24h at 0.25 and up, not against the matrix's hybrid
+    assert lw.check("structural", "", same, moved) == [
+        "structural hybrid w1 vs S24h ho-en-01: ['Pasal 1-4'] != []"
+    ]
+
+
+def test_select_chooses_per_language_and_stops_on_a_failed_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    saved = rows(set())
+    hybrid = dict.fromkeys(lw.GRID, saved)
+    hybrid[0.5] = rows({"ho-en-01", "ho-en-02"})  # best overall
+    hybrid[0.2] = rows({"ho-id-01"})  # best among the Indonesian questions
+    monkeypatch.setattr(lw, "cell", lambda *_: saved)
+    monkeypatch.setattr(lw, "check", lambda *_: [])
+    monkeypatch.setattr(lw, "runs", lambda *_: (dict.fromkeys(lw.GRID, saved), hybrid))
+    out = lw.select()["fixed-512"]
+    assert (out["weight"], out["weight_id"]) == (0.5, 0.2)
+    assert out["hit@3_by_weight"]["0.5"] == {"all": 2, "en": 2, "id": 0}
+    monkeypatch.setattr(lw, "check", lambda *_: ["a row moved"])
+    with pytest.raises(SystemExit, match="a row moved"):
+        lw.select()
