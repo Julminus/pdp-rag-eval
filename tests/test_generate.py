@@ -146,7 +146,7 @@ def test_definition_clauses_read_pasal_1_ayat_n_when_definition_n_was_shown(
     assert not part["valid"]
     # untouched: no Pasal 1 shown (another article's "7." point doesn't count), past the
     # last definition, another article's clause, and a bare Pasal N (S24i's form)
-    other = hit(2, 1, "1. di wilayah hukum 7. Setiap Orang")
+    other = hit(2, 1, "1. di wilayah hukum 7. Setiap Orang adalah orang perseorangan")
     for answer, shown in (
         ("[Pasal 1 ayat 7]", [other]),
         ("[Pasal 1 ayat 12]", [whole]),

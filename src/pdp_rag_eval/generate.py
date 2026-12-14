@@ -263,7 +263,11 @@ def definition_starts(pasals: Sequence[Pasal]) -> list[str]:
     """Each Pasal 1 definition's line up to its first "adalah" ("10. Organisasi Internasional
     adalah"), in order: text found only in Pasal 1."""
     text = "\n".join(a.text for p in pasals if p.number == 1 for a in p.ayat)
-    return re.findall(r"^\d+\. .*?\badalah\b", text, re.MULTILINE)
+    starts: list[str] = re.findall(r"^\d+\. .*?\badalah\b", text, re.MULTILINE)
+    # starts[N - 1] must be definition N: a line without "adalah" would shift the rest
+    if any(not s.startswith(f"{i}. ") for i, s in enumerate(starts, 1)):
+        raise ValueError("Pasal 1's definitions aren't numbered 1, 2, ... with 'adalah'")
+    return starts
 
 
 def as_definition_clauses(

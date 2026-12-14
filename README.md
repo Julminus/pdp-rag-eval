@@ -892,7 +892,12 @@ the result is a count, not a test.
 rule off, the check reproduces every recorded row. With it on, all 34 answers change, in 19
 of the 26 runs; definition N was shown in every one, and all 34 go from not counted to a valid
 gold citation, none lost. No run gains more than 3 (3 against 0 is p = 0.25), so, as
-registered, no run shows a detectable difference. The held-out runs have none.
+registered, no run shows a detectable difference. The held-out runs have none. **Five of the
+34 cite the wrong definition:** id-01 asks for Subjek Data Pribadi (definition 6), and five
+answers quote that definition but cite it as `ayat 5` (three 256-word runs with the reranker),
+`ayat 7` (512-word hybrid) or `ayat 3` (clause hybrid). The gold is the whole of Pasal 1, so
+they count. The other 29 cite the asked definition (three en-02 answers also cite neighbouring
+ones). Read strictly, the gains are 29.
 
 | Runs | Valid gold citation, recorded → read (→ with S24i's rule too) | Questions |
 |---|---|---|
@@ -906,8 +911,9 @@ registered, no run shows a detectable difference. The held-out runs have none.
 
 - **The pick stays the pick.** Clause/dense with the reranker gains 2, to 47 of 60, still the
   best cell; plain clause/dense gains the same 2 (46), so their comparison is unchanged (5
-  against 4). Against 256-word windows with the reranker it stays 8 against 4 (with S24i's
-  rule too, 7 against 4, p = 0.55).
+  against 4). Against 256-word windows with dense or hybrid and the reranker it stays 8
+  against 4 (with S24i's rule too, 7 against 4, p = 0.55); against BM25 with the reranker it
+  goes from 12 against 4 (p = 0.077) to 11 against 4 (p = 0.12).
 - **The pick's lead over the 512-word cells grows.** Against 512-word hybrid, 17 against 4
   (p = 0.007; recorded 17 against 5, p = 0.017); plain clause/dense beats all six 512-word
   cells with p ≤ 0.012 (recorded ≤ 0.027).
@@ -1139,7 +1145,8 @@ checked).
    definition 10) is now [read as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1)
    by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. The commoner
    `[Pasal 1 ayat N]` is [read as Pasal 1 too](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1)
-   by a second opt-in check: 34 answers, all gains, none lost. What is left is a prompt that
+   by a second opt-in check: 34 answers, all gains, none lost, though 5 of them cite the
+   wrong definition number (the gold is the whole article). What is left is a prompt that
    asks for `[Pasal 1]` on a definition, which needs a new run. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
