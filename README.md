@@ -1136,9 +1136,9 @@ flowchart LR
 
 ## Quickstart
 
-The commands below build and measure everything; [Use it](#use-it) is the short way to the
-API and the page. Needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com) with
-`ollama pull bge-m3`.
+The first block builds the index and asks it two questions; the second measures everything.
+[Use it](#use-it) is the short way to the API and the page. Needs
+[uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com) with `ollama pull bge-m3`.
 
 ```bash
 uv sync
@@ -1146,6 +1146,9 @@ docker compose up -d --wait postgres      # Postgres 17 + pgvector on 127.0.0.1:
 uv run pdp-rag ingest                     # the three chunkings, embedded and indexed
 uv run pdp-rag search "Berapa denda maksimal untuk mengumpulkan data pribadi secara melawan hukum?"
 uv run pdp-rag search "Can I ask a company to delete my data?" --strategy fixed-512
+```
+
+```bash
 uv run pdp-rag evaluate                   # retrieval over the golden set
 uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b qwen2.5:14b)
 uv sync --extra rerank                    # torch + bge-reranker-v2-m3, for --rerank
@@ -1153,9 +1156,11 @@ uv run pdp-rag evaluate --rerank BAAI/bge-reranker-v2-m3   # the retrieval matri
 bash scripts/generation_matrix.sh         # answers for every cell (8k models from ollama/)
 ```
 
-`make test` runs the tests with a fake embedder (no Ollama needed; CI does the same);
-`make test-ollama` runs the three that call bge-m3. `pdp-rag fetch` re-downloads the text
-from Wikisource; the corrections then tell you if the transcription changed under them.
+`make test` runs the tests with a fake embedder (no Ollama needed; CI does the same) on the
+compose Postgres (`make db`); without it the database tests skip and the run fails its 90%
+coverage floor, while `uv run pytest` runs the rest without the floor. `make test-ollama`
+runs the three that call bge-m3. `pdp-rag fetch` re-downloads the text from Wikisource;
+the corrections then tell you if the transcription changed under them.
 
 ## Design decisions and trade-offs
 
