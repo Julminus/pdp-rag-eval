@@ -1,4 +1,4 @@
-S24l run log: excerpts copied from the PC's local logs (E:\Claude\portfolio-sprint\logs, not published).
+S24l run log: excerpts copied from the PC's local logs (not published).
 Times are the PC's clock (UTC+7). Measured that night against api.github.com's Date header:
 the PC clock was 85 s behind (PC 17:33:15Z, GitHub 17:34:40Z).
 
@@ -30,7 +30,7 @@ stopped server (the private one on 11435; the main server on 11434 untouched)
 cleaned up 00:52:10
 
 -- server (s24l-serve.log)
-OLLAMA_MAX_LOADED_MODELS:1  OLLAMA_MODELS:E:\ollama\models  LLAMA_ARG_CACHE_RAM=0
+OLLAMA_MAX_LOADED_MODELS:1  LLAMA_ARG_CACHE_RAM=0
 llama-server loads: 14 (6 x Qwen2.5 7B in phase 1, 6 x Qwen2.5 14B in phase 2, 2 x bge-m3
 for the question embeddings); 'prompt cache is disabled': 14
 -- memory (s24l-mem.csv, typeperf every 10 s; GB = 2^30 bytes)

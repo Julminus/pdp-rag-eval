@@ -1077,14 +1077,19 @@ From [`docs/results/refusal-prompt/`](docs/results/refusal-prompt/)
 ([`summary.json`](docs/results/refusal-prompt/summary.json)). The last four columns were
 reported but not part of the rule:
 
-| Set | Run | Refused, gold clause shown | Refused, gold clause not shown | Valid gold citation | Unanswerable refused | Faithfulness | Helpfulness | Citation precision | Full answers | Answers changed from default |
+| Set | Run | Refused, gold clause shown | Refused, gold clause not shown | Valid gold citation | Unanswerable refused¹ | Faithfulness² | Helpfulness | Citation precision | Full answers | Answers changed from default |
 |---|---|---|---|---|---|---|---|---|---|---|
 | The 60 | default | 2 of 52 (en-18, en-22) | 4 of 8 | 44 of 60 | 10/10 | 4.74 | 4.19 | 0.862 | 48 | – |
 | The 60 | `--calibrate-refusal` | 1 (en-22) | 2 | 48 of 60 | 10/10 | 4.77 | 4.12 | 0.851 | 52 | 33 of 70 |
 | The 60 | `--control-sentence` | 1 (en-22) | 4 | 45 of 60 | 10/10 | 4.82 | 3.96 | 0.898 | 50 | 30 of 70 |
-| The 40 | default | 4 of 35 | 4 of 5 | 29 of 40 | 10/10 | 4.84 | 4.16 | 0.983 | 29 | – |
+| The 40 | default | 4 of 35 (ho-en-11, ho-en-13, ho-id-16, ho-id-18) | 4 of 5 | 29 of 40 | 10/10 | 4.84 | 4.16 | 0.983 | 29 | – |
 | The 40 | `--calibrate-refusal` | 2 (ho-id-16, ho-id-18) | 4 | 30 of 40 | 10/10 | 4.88 | 4.15 | 0.924 | 32 | 25 of 50 |
 | The 40 | `--control-sentence` | 2 (ho-id-16, ho-id-18) | 4 | 30 of 40 | 10/10 | 4.94 | 4.38 | 0.924 | 32 | 18 of 50 |
+
+¹ The same 10 questions with the same prompts in both sets, so the 40's runs took the 60's
+replies from the reply cache: one observation per arm, shown twice. ² The judge's mean over
+the answers that weren't refusals. The judge sees each arm's own system prompt, so the
+calibrate arm was graded against an instruction the others didn't have.
 
 **The registered verdict is "no detectable difference".** On the 87 questions the two
 sentences refused exactly the same 3 (en-22, ho-id-16, ho-id-18): no discordant pair,
@@ -1094,15 +1099,15 @@ no floor was missed. The flag stays opt-in and is not recommended.
 
 What it shows, read with the answers:
 
-- **The control sentence fixed the same false refusals.** Against the default (6 refused),
-  each sentence answered the same three: en-18, ho-en-11 and ho-en-13 (3 against 0 for each,
-  p = 0.25, reported, not tested). So the drop from 6 to 3 comes from adding *a* sentence,
-  not from what the calibrating one says. Without the control arm this would have read as
-  the calibration working. And the three aren't all fixes: en-18's default was a full answer
-  with the refusal line tacked on (counted as a refusal), which both arms dropped, and
-  ho-en-13's "fix" is the bare citation `[Pasal 56 ayat 2]` in both arms, the wrong article
-  (the gold is Pasal 60). Only ho-en-11 became a right answer, identical in both arms.
-- **What the calibrating sentence did on its own was answer 2 questions it should have
+- **Both sentences stopped refusing the same 3, and only one of those is a real fix.**
+  Against the default (6 refused), each sentence answered en-18, ho-en-11 and ho-en-13
+  (3 against 0 for each, p = 0.25, reported, not tested). en-18's default was a full answer
+  with the refusal line tacked on (counted as a refusal), which both arms dropped; ho-en-13
+  became the bare citation `[Pasal 56 ayat 2]` in both arms, the wrong article (the gold,
+  Pasal 60, was shown); only ho-en-11 became a right answer, identical in both arms. So the
+  calibrating sentence did no more here than a neutral sentence about the layout. Without
+  the control arm, 6 down to 3 would have read as the calibration working.
+- **Its only refusal difference from the control was to answer 2 questions it should have
   refused, both wrongly.** en-09 asks whether a business can rely on its legitimate
   interests; the gold, Pasal 20 ayat (2), wasn't shown. The answer says it can't without
   explicit consent, citing Pasal 23 (a contract clause without consent is void). id-03 asks
@@ -1110,25 +1115,44 @@ What it shows, read with the answers:
   (the law doesn't apply to personal or household processing), wasn't shown. The answer is
   `[Terikat] [Pasal 2 ayat 1]`, "bound", the opposite. The judge gave them faithfulness 4 and
   4. id-03 even counts as a valid gold citation, because the check matches the gold article,
-  Pasal 2. These are the same failure as `--sentences` and `--cited-sentences`, under the
-  limit only because the limit was 3.
-- **The citation guard's 5 against 2 is mostly citation form.** Besides id-03, the calibrate
-  arm's gains are en-02 (`[Pasal 1 nomor 7]`, which the check reads as Pasal 1, against the
-  control's `[Pasal 1 ayat 7]`), en-03 (`[Pasal 19]` against the control's
-  `[Pasal 19 ayat 1]`, a clause that doesn't exist), id-24 (the control's answer has no
-  bracketed citation) and ho-id-19 (the control's answer switches into Chinese, with no
-  bracket). The control's are id-25 (the calibrate arm cites Pasal 56 ayat (2), not the gold
-  Pasal 55 ayat (2)) and ho-id-12 (`[Pasal 62 ayat 1]` against the calibrate arm's
+  Pasal 2. These are the same failure as `--sentences` and `--cited-sentences`.
+- **Guard 3 passed on the edge of its measure.** A third question without its gold clause,
+  id-27, went from the bare refusal line to a sentence about "the institution in Pasal 58
+  ayat (2)" (not shown, and named without brackets) followed by "Tidak ditemukan dalam UU
+  PDP ..." about the rest. The registered measure counts any reply containing the refusal
+  line as a refusal, so it stays one. Counting only whole-reply refusals (checked after the
+  run, not registered), the calibrate arm answers 8 of the 13 against the control's 5, which
+  would have met the limit of 3 and given "answers without the gold clause". Either way the
+  flag is not recommended.
+- **The citation guard's 5 against 2 is 3 citation forms and 2 broken answers.** The forms:
+  en-02 (`[Pasal 1 nomor 7]`, which the check reads as Pasal 1, against the control's
+  `[Pasal 1 ayat 7]`), en-03 (`[Pasal 19]` against the control's `[Pasal 19 ayat 1]`, a
+  clause that doesn't exist) and id-24 (the control's answer has no bracketed citation). The
+  broken ones: id-03 above, and ho-id-19, where both arms switch into Chinese mid-answer (as
+  the default does); the calibrate arm's cites `[Pasal 1 nomor 8]` before switching, the
+  definition of a corporation, not of a public body (nomor 9), and the check counts it as
+  Pasal 1. The control's two are id-25 (the calibrate arm cites Pasal 56 ayat (2), not the
+  gold Pasal 55 ayat (2)) and ho-id-12 (`[Pasal 62 ayat 1]` against the calibrate arm's
   `[Batasan 62 ayat 1]`).
 - **Either sentence moves many answers:** 33 and 30 of 70 on the 60, 25 and 18 of 50 on the
-  40, against S24k's one sentence at 37 and 18. A neutral sentence about the layout moved
-  almost as many as one about refusing. On 100 questions, a few gains or losses from any
-  one-sentence prompt change are within that churn.
+  40, against S24k's one sentence at 37 and 18; the two sentences' answers differ from each
+  other on 36 of 70 and 20 of 50. On outcomes, the neutral sentence alone moved 3 refusals
+  (3 against 0) and 6 valid gold citations (4 against 2) against the default. A few gains or
+  losses from a one-sentence change on 100 questions are within that.
+- **Of the 3 refusals left, two are defensible.** "Gold clause shown" means any gold clause.
+  en-22's gold is Pasal 50 ayat (1) and Pasal 46 ayat (1), and only Pasal 46 (the duty to
+  notify) was shown, not the exception in Pasal 50 the question asks about; ho-id-18 was
+  shown Pasal 17 ayat (1), not the law-enforcement exception in ayat (2). Refusing those is
+  arguably right. ho-id-16 had its whole gold, Pasal 75, in the context: a real false
+  refusal, in every arm. All three are "negative" questions (is there an exception?).
 
 What it doesn't show: it is one wording, one placebo, one model and one retrieval setup. The
-10 unanswerable questions are off-topic, so they can't show whether a prompt makes the model
+primary's 87 questions include questions with two gold clauses where only the one that
+doesn't answer was shown (en-22, ho-id-18), a weakness of the registered measure. The 10
+unanswerable questions are off-topic, so they can't show whether a prompt makes the model
 answer in-topic questions the law doesn't cover; the 13 answerable questions without their
 gold clause are the nearest check, and that is where the calibrating sentence went wrong.
+A guard for a later test should count wrong or unsupported answers, not answers.
 
 **The re-run default reproduced S24k's** on all 120 prompts (70 on the 60, 50 on the 40): the
 same contexts and the same answers, 44 of 60 and 29 of 40 valid gold citations.
@@ -1139,7 +1163,13 @@ then the 14B judge alone graded all six from the cached answers, each judge load
 until the PC's committed memory was at or under 28.0 GB (it waited 2 minutes, at 29.9 GB, for
 the first). The report's `generation_run` ids are that second pass, whose answers all came
 from the cache. There was no stop: peaks of 21.0 GB RAM in use and 38.4 GB committed (sampled
-every 10 s).
+every 10 s). Each pass was one `pdp-rag generate` per run, in the order above, with
+`--model ollama:qwen2.5:7b-8k --num-ctx 8192 --cache data/cache/s24l` plus the arm's flag (and
+`--golden data/golden/heldout.yaml` for the 40), both models unloaded first: in the first pass
+with `--judge mock:none` (which exits with an error for the missing grades, by design; those
+reports were thrown away), in the second with `--judge ollama:qwen2.5:14b-8k --out
+docs/results/refusal-prompt/<set>/<arm>.json`. The server log shows 6 loads of the 7B in the
+first pass and 6 of the 14B, none of the 7B, in the second.
 
 **Against the expectation written before the run:** the calibrate arm did answer 3 of the 6
 false refusals and turn 2 refusals without the gold clause into answers, as expected, but
@@ -1393,11 +1423,13 @@ checked).
    a sentence asking the model to refuse only when no excerpt addresses the question made no
    detectable difference against a neutral sentence of the same length (both refused the
    same 3 of the 87 questions with the gold clause shown, against the default's 6; p = 1.0).
-   The placebo fixed the same false refusals, and the calibrating sentence's only effect of
-   its own was to answer 2 questions without their gold clause, both wrongly. So no prompt
-   sentence tested here fixes refusal; the remaining false refusals (en-22, ho-id-16,
-   ho-id-18) and the wrong answers without the gold clause point back to retrieval and to
-   in-topic unanswerable questions (item 1), not to another wording. A hybrid that weighs BM25 by the
+   The placebo stopped the same refusals (only one of them a real fix), and the calibrating
+   sentence's only refusal difference of its own was to answer 2 questions without their
+   gold clause, both wrongly. So no prompt sentence tested here fixes refusal. Of the 3
+   refusals left, en-22 and ho-id-18 were shown only the gold clause that doesn't answer
+   (retrieval), and ho-id-16 is a real false refusal on an exception question with its gold
+   shown. The wrong answers without the gold clause point to in-topic unanswerable questions
+   (item 1) and a check of what an answer says, not to another wording. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
