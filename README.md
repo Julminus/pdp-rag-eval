@@ -228,7 +228,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-14): 125 (29 against a real pgvector; 5 of the chat page, which CI skips without
+The tests (2026-12-14): 128 (29 against a real pgvector; 5 of the chat page, which CI skips without
 the ui extra), 93% branch coverage in CI (where those 5 skip), and 3 more with bge-m3 itself (opt-in).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
@@ -674,7 +674,9 @@ default stays as it is.
   (Pasal 75 and Pasal 60).
 - **Pasal 1 cited by its definition number.** en-18 asks what an international organisation
   is, and every run cites `[Pasal 10]`, definition 10 of Pasal 1. Pasal 10 exists, so the
-  citation counts as valid but not gold. en-02 did the same in S24b.
+  citation counts as valid but not gold. en-02 did the same in S24b. (An opt-in reading of
+  the check, added later, [counts it as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1);
+  the numbers here are as recorded.)
 - **A switch into Chinese.** On id-19 the model switched to Chinese mid-sentence in all three
   answers. The language check passed all three; only the judge's lower scores show it.
 
@@ -775,6 +777,61 @@ Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 6
 Re-run it with the commands in [`scripts/bm25_weight.py`](scripts/bm25_weight.py)'s
 docstring (Postgres with the index, the reranker extra, about 15 s a run once the query
 embeddings are cached).
+
+## Pasal 1 cited by its definition number, read as Pasal 1
+
+Pasal 1 is the definitions article: 11 numbered definitions, no clauses. Some answers cite
+definition N as if it were an article, `[Pasal 10]` for definition 10 (Organisasi
+Internasional). The check reads that as Pasal 10, which exists, so the citation is valid but
+not grounded, and not gold. This is a deterministic reading of the citation, scored on the
+saved answers. No model ran.
+
+**The rule, committed before any saved answer was scored with it**
+([`docs/prereg-s24i-definition-citations.md`](docs/prereg-s24i-definition-citations.md),
+commit `a8291d9`): a bracketed `Pasal N` with no clause, 2 ≤ N ≤ 11, is read as Pasal 1 when
+Pasal 1 was in the context the model was shown and Pasal N wasn't. A Pasal N the model was
+shown is never changed. The rule reads no gold and no question. It is opt-in
+(`pdp-rag generate --definition-citations`, or `generate.check(..., definitions=11)`), so every
+recorded number stays as it was.
+
+**How often.** Of the 1,760 saved answers (26 runs: S21, the 18 S22 cells, the four S24b and
+S24d runs, the three S24f held-out runs), 11 have the pattern, on 4 questions: en-02
+(`[Pasal 7]`, two 256-word-window runs), en-03 (`[Pasal 5]`, one), id-02
+(`Prosesor Data Pribadi [Pasal 5]`, five window runs) and held-out en-18 (`[Pasal 10]`, all
+three runs). Eight of the 11 are on windows, where a window labelled `Pasal 1-4` holds the
+definitions; no clause-chunk run on the 60 has it.
+
+**Results** ([`scripts/definition_citations.py`](scripts/definition_citations.py) →
+[`docs/results/definition-citations.json`](docs/results/definition-citations.json)). With the
+rule off, the check reproduces every recorded row. With it on, all 11 answers go from not
+counted to a valid gold citation; none is lost, and no citation the rule changed was a gold
+article before. That is 1 question against 0 in each of the 11 runs (exact McNemar p = 1.0),
+so, as registered, no run shows a detectable difference; the result is the count.
+
+| Run | Valid gold citation, as recorded → read | Question |
+|---|---|---|
+| 256-word windows, dense + reranker | 41 → 42 of 60 | en-02 |
+| 256-word windows, hybrid + reranker | 41 → 42 of 60 | en-02 |
+| 256-word windows, dense | 37 → 38 of 60 | en-03 |
+| 256-word windows, hybrid | 25 → 26 of 60 | id-02 |
+| 512-word windows, BM25 / dense / hybrid + reranker | 30 → 31, 31 → 32, 31 → 32 of 60 | id-02 |
+| 512-word windows, hybrid | 33 → 34 of 60 | id-02 |
+| Held-out default / neighbours / cited-sentences | 29 → 30, 30 → 31, 31 → 32 of 40 | en-18 |
+
+**What it changes, and what it doesn't:**
+
+- **No comparison already reported changes.** The matrix's best cell, clauses with dense and
+  the reranker (45 of 60), has no such answer. The three held-out runs gain the same
+  question, so S24f's comparisons between them keep their counts.
+- **It credits the article, not the answer.** en-02's answer is only `[Pasal 7]` (the judge
+  gave it helpfulness 1), id-02's is the term and a citation, and en-03 describes a
+  controller (definition 4) while citing definition 5. Pasal 1 holds all of them, and the
+  check is article-level.
+- **It reads the check, not the model.** The model still writes `[Pasal 10]`. A prompt that
+  asks for `[Pasal 1]` on a definition would fix the answer itself, but needs a new run, and
+  is untested.
+
+Re-run it with `uv run python scripts/definition_citations.py` (no Postgres, no models).
 
 ## The text, and the six corrections
 
@@ -959,7 +1016,9 @@ wrong-point citations (their rule committed before any answer was generated; two
 reviews) and the routed-hybrid reading in What's next (computed from saved results; one
 fresh review). On 2026-12-12 the full-sentences prompt followed the same pattern (its rule
 committed before the variant existed). On 2026-12-14 a BM25 weight in the hybrid was chosen
-on the 60 and tested on the 40, retrieval only (its rule committed first; two fresh reviews).
+on the 60 and tested on the 40, retrieval only (its rule committed first; two fresh reviews),
+and Pasal 1's definition numbers were read as Pasal 1 in the saved answers (its rule
+committed first; one fresh review).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -988,8 +1047,10 @@ checked).
    context. Without the gold clause, `--cited-sentences` turned 2 of the default's 3 correct
    refusals into answers citing a clause that doesn't support them (id-03's is also wrong;
    id-11's conclusion is right), as `--sentences` did with 2 on the 60. So the next test is of
-   refusal, not wording. The fix for Pasal 1 cited by its definition
-   number (`[Pasal 10]` for definition 10) is a smaller one. A hybrid that weighs BM25 by the
+   refusal, not wording. Pasal 1 cited by its definition number (`[Pasal 10]` for
+   definition 10) is now [read as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1)
+   by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. What is left
+   there is a prompt that asks for `[Pasal 1]`, which needs a new run. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
