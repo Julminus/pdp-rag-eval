@@ -45,6 +45,9 @@ def test_confirm_decides_by_the_rule(monkeypatch: pytest.MonkeyPatch) -> None:
     assert out["decision"] == "answer-level test justified"
     hybrid[0.1] = rows({f"ho-id-{i:02d}" for i in range(1, 9)})  # 8 to 0: p = 0.0078 > 0.00625
     assert lw.confirm(selection)["decision"] == "no answer-level test"
+    hybrid[0.0] = rows({"ho-en-01"})  # w = 0 must rank as dense
+    with pytest.raises(AssertionError):
+        lw.confirm(selection)
 
 
 def test_check_names_a_question_that_doesnt_reproduce(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,7 +73,6 @@ def test_select_chooses_per_language_and_stops_on_a_failed_check(
     hybrid = dict.fromkeys(lw.GRID, saved)
     hybrid[0.5] = rows({"ho-en-01", "ho-en-02"})  # best overall
     hybrid[0.2] = rows({"ho-id-01"})  # best among the Indonesian questions
-    monkeypatch.setattr(lw, "cell", lambda *_: saved)
     monkeypatch.setattr(lw, "check", lambda *_: [])
     monkeypatch.setattr(lw, "runs", lambda *_: (dict.fromkeys(lw.GRID, saved), hybrid))
     out = lw.select()["fixed-512"]
