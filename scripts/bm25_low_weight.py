@@ -111,6 +111,7 @@ def confirm(selection: dict[str, Any]) -> dict[str, Any]:
             dense = dense_by_run[0.0]
             # dense doesn't depend on the weight; a run that differs would mean a broken run
             assert all(d == dense for d in dense_by_run.values()), strategy + setting
+            assert hybrid[0.0] == dense, strategy + setting  # w = 0 ranks as dense
             ids = sorted(dense)
             tests: dict[str, Any] = {}
             for name, w, subset in (
