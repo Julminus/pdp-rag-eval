@@ -97,6 +97,13 @@ def test_definition_citations_read_a_bare_pasal_n_as_pasal_1(pasals: list[law.Pa
     # and so does one a window covers ("Pasal 4-12" covers Pasal 10)
     covered = generate.check("[Pasal 10]", [hit(1, None), window(*range(4, 13))], law_, {1}, n)
     assert covered["cited"] == ["Pasal 10"]
+    # a clause of Pasal 5 shown is Pasal 5 shown
+    clause = generate.check("[Pasal 5]", [hit(1, None), hit(5, 1)], law_, None, n)
+    assert clause["cited"] == ["Pasal 5"]
+    # a range: each article on its own (Pasal 19 shown, so only 5 and 6 are read)
+    ranged = generate.check("[Pasal 5-6] [Pasal 19]", hits, law_, None, n)
+    assert ranged["cited"] == ["Pasal 1", "Pasal 19"]
+    assert ranged["read_as_definition"] == [5, 6]
     for answer, shown in (
         ("[Pasal 10]", [hit(19, None)]),  # Pasal 1 wasn't in the context
         ("[Pasal 10 ayat 1]", hits),  # a clause: not a definition number

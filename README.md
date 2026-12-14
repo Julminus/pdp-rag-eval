@@ -675,8 +675,9 @@ default stays as it is.
 - **Pasal 1 cited by its definition number.** en-18 asks what an international organisation
   is, and every run cites `[Pasal 10]`, definition 10 of Pasal 1. Pasal 10 exists, so the
   citation counts as valid but not gold. en-02 did the same in S24b. (An opt-in reading of
-  the check, added later, [counts it as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1);
-  the numbers here are as recorded.)
+  the check, added later, [counts en-18's `[Pasal 10]` as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1);
+  en-02's S24b citations, `[Pasal 1 ayat 7]` and `[Pasal 1 nomor 7]`, are another form it
+  doesn't touch. The numbers here are as recorded.)
 - **A switch into Chinese.** On id-19 the model switched to Chinese mid-sentence in all three
   answers. The language check passed all three; only the judge's lower scores show it.
 
@@ -792,14 +793,22 @@ commit `a8291d9`): a bracketed `Pasal N` with no clause, 2 ≤ N ≤ 11, is read
 Pasal 1 was in the context the model was shown and Pasal N wasn't. A Pasal N the model was
 shown is never changed. The rule reads no gold and no question. It is opt-in
 (`pdp-rag generate --definition-citations`, or `generate.check(..., definitions=11)`), so every
-recorded number stays as it was.
+recorded number stays as it was. How blind it was: the 11 answers below were found (by
+reading the saved answers) before the rule was written, and three of the four questions ask
+for a definition, so the direction was close to certain; their gold was not looked up, except
+en-18's, which the README already gave.
 
 **How often.** Of the 1,760 saved answers (26 runs: S21, the 18 S22 cells, the four S24b and
-S24d runs, the three S24f held-out runs), 11 have the pattern, on 4 questions: en-02
+S24d runs, the three S24f held-out runs), 11 meet the rule, on 4 questions: en-02
 (`[Pasal 7]`, two 256-word-window runs), en-03 (`[Pasal 5]`, one), id-02
 (`Prosesor Data Pribadi [Pasal 5]`, five window runs) and held-out en-18 (`[Pasal 10]`, all
-three runs). Eight of the 11 are on windows, where a window labelled `Pasal 1-4` holds the
-definitions; no clause-chunk run on the 60 has it.
+three runs). Eight of the 11 are on windows, where the first windows (labelled `Pasal 1`
+and `Pasal 1-4`) hold the definitions; no clause-chunk run on the 60 has it. The rule can't
+read definitions 2 to 4 while a `Pasal 1-4` window is shown (Pasal N is then in the
+context): fixed-512 dense's en-03 cites `[Pasal 4]` for the controller and stays Pasal 4.
+The commoner form of the same failure, `[Pasal 1 ayat N]` (34 of the 1,760 answers, on en-01,
+en-02, id-01 and id-02), is scored invalid, since Pasal 1 has no clauses, and the rule
+doesn't touch it. It is why the clause/dense runs miss en-02 (`[Pasal 1 ayat 7]`).
 
 **Results** ([`scripts/definition_citations.py`](scripts/definition_citations.py) →
 [`docs/results/definition-citations.json`](docs/results/definition-citations.json)). With the
@@ -820,9 +829,22 @@ so, as registered, no run shows a detectable difference; the result is the count
 
 **What it changes, and what it doesn't:**
 
-- **No comparison already reported changes.** The matrix's best cell, clauses with dense and
-  the reranker (45 of 60), has no such answer. The three held-out runs gain the same
-  question, so S24f's comparisons between them keep their counts.
+- **No conclusion already reported flips, though some counts move by one.** The matrix's
+  best cell, clauses with dense and the reranker (45 of 60), has no such answer, but the
+  window cells it is compared with gain one: against 256-word windows with the reranker it
+  would be 8 against 5 (p = 0.58, reported 8 against 4, p = 0.39), against 512-word hybrid
+  16 against 5 (p = 0.027, reported 0.017), and plain clause/dense still beats all six
+  512-word cells with p ≤ 0.041 (reported ≤ 0.027). The window rows of the matrix rise by up
+  to 0.02. The three held-out runs gain the same question, so S24f's comparisons between
+  them keep their counts.
+- **"Grounded" is loose for a read citation.** It means some chunk holding part of Pasal 1
+  was shown, not definition N itself (a 256-word `Pasal 1-4` window holds only definitions
+  10 and 11). And Pasal 5 to 11 are real articles (data subjects' rights): a Pasal 7 cited
+  from memory, not shown, would be read as Pasal 1 whenever Pasal 1 was shown. The guard
+  counts that only when Pasal N was gold; in these answers it never was.
+- **A range counts too.** `[Pasal 5-7]` is read as Pasal 5, 6 and 7, and each is read as
+  Pasal 1 on its own if the conditions hold. The registration says "names Pasal N"; no saved
+  answer has such a range, so no number depends on it.
 - **It credits the article, not the answer.** en-02's answer is only `[Pasal 7]` (the judge
   gave it helpfulness 1), id-02's is the term and a citation, and en-03 describes a
   controller (definition 4) while citing definition 5. Pasal 1 holds all of them, and the
@@ -1049,8 +1071,9 @@ checked).
    id-11's conclusion is right), as `--sentences` did with 2 on the 60. So the next test is of
    refusal, not wording. Pasal 1 cited by its definition number (`[Pasal 10]` for
    definition 10) is now [read as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1)
-   by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. What is left
-   there is a prompt that asks for `[Pasal 1]`, which needs a new run. A hybrid that weighs BM25 by the
+   by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. What is left:
+   the commoner `[Pasal 1 ayat N]` (34 answers, scored invalid, untouched by the rule), and a
+   prompt that asks for `[Pasal 1]` on a definition, which needs a new run. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language

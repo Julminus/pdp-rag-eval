@@ -237,7 +237,8 @@ def as_definitions(
 ) -> tuple[list[tuple[int, int | None]], list[int]]:
     """S24i (docs/prereg-s24i-definition-citations.md): a bare `Pasal N`, 2 <= N <= n, is
     read as Pasal 1 (its definition N) when Pasal 1 was in the context and Pasal N was not.
-    Returns the citations, repeats dropped, and the Ns read so."""
+    A range `[Pasal 5-7]` arrives as bare 5, 6 and 7, each read on its own. Returns the
+    citations, repeats dropped, and the Ns read so."""
     if not in_context(1, None, hits):
         return list(cited), []
     read = [p for p, a in cited if a is None and 2 <= p <= n and not in_context(p, None, hits)]
