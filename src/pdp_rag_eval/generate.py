@@ -226,8 +226,31 @@ def cite(pasal: int, ayat: int | None) -> str:
     return f"Pasal {pasal}" + (f" ayat {ayat}" if ayat is not None else "")
 
 
+def definition_count(pasals: Sequence[Pasal]) -> int:
+    """The number of numbered definitions in Pasal 1 (11 in UU PDP)."""
+    text = "\n".join(a.text for p in pasals if p.number == 1 for a in p.ayat)
+    return len(re.findall(r"^\d+\. ", text, re.MULTILINE))
+
+
+def as_definitions(
+    cited: Sequence[tuple[int, int | None]], hits: Sequence[Hit], n: int
+) -> tuple[list[tuple[int, int | None]], list[int]]:
+    """S24i (docs/prereg-s24i-definition-citations.md): a bare `Pasal N`, 2 <= N <= n, is
+    read as Pasal 1 (its definition N) when Pasal 1 was in the context and Pasal N was not.
+    Returns the citations, repeats dropped, and the Ns read so."""
+    if not in_context(1, None, hits):
+        return list(cited), []
+    read = [p for p, a in cited if a is None and 2 <= p <= n and not in_context(p, None, hits)]
+    out = [(1, None) if a is None and p in read else (p, a) for p, a in cited]
+    return list(dict.fromkeys(out)), read
+
+
 def check(
-    answer: str, hits: Sequence[Hit], law: Mapping[int, set[int | None]], gold: set[int] | None
+    answer: str,
+    hits: Sequence[Hit],
+    law: Mapping[int, set[int | None]],
+    gold: set[int] | None,
+    definitions: int = 0,
 ) -> dict[str, Any]:
     """The deterministic checks on one answer.
 
@@ -237,8 +260,14 @@ def check(
       "covers" any clause number, so a citation can be grounded and still not valid)
     - gold_cited / citation_precision (answerable questions): some cited article is a gold
       article / the share of cited articles that are
+
+    `definitions` (opt-in, S24i; 0, the default, is off): Pasal 1's definition count, for
+    `as_definitions`; the row then also lists the Ns it read as definitions.
     """
     cited, strict = citations(answer)
+    read: list[int] = []
+    if definitions:
+        cited, read = as_definitions(cited, hits, definitions)
     articles = list(dict.fromkeys(p for p, _ in cited))
     row: dict[str, Any] = {
         "refused": refused(answer),
@@ -246,6 +275,7 @@ def check(
         "strict_format": strict,
         "valid": all(exists(p, a, law) for p, a in cited),
         "grounded": all(in_context(p, a, hits) for p, a in cited),
+        **({"read_as_definition": read} if definitions else {}),
     }
     if gold is not None:
         row["gold_cited"] = bool(set(articles) & gold)

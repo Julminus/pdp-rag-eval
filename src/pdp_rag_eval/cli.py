@@ -216,6 +216,12 @@ def _parser() -> argparse.ArgumentParser:
         help="ask for full sentences, each ending with its bracketed citation",
     )
     p.add_argument(
+        "--definition-citations",
+        action="store_true",
+        help="check: read a bare [Pasal N] as Pasal 1's definition N when Pasal 1 was in the "
+        "context and Pasal N wasn't (S24i)",
+    )
+    p.add_argument(
         "--num-ctx",
         type=int,
         default=4096,
@@ -443,6 +449,7 @@ def run_generation(
     compare, neighbours = getattr(args, "compare", False), getattr(args, "neighbours", False)
     sentences = getattr(args, "sentences", False)
     cited = getattr(args, "cited_sentences", False)
+    definitions = getattr(args, "definition_citations", False)
     if neighbours and args.strategy != "structural":
         raise ValueError("--neighbours needs clause chunks (--strategy structural)")
     if embedder is None:
@@ -479,6 +486,7 @@ def run_generation(
     answers: dict[str, RunRecord] = {rec.id: rec for rec in run.records}
     grades: dict[str, JudgeRecord] = {rec.id: rec for rec in judged.records}
     index = generate.clause_index(pasals)
+    n_definitions = generate.definition_count(pasals) if definitions else 0
 
     rows: dict[str, dict[str, object]] = {}
 
@@ -508,7 +516,8 @@ def run_generation(
             "error": rec.error,
         }
         if rec.response is not None:
-            row.update(generate.check(rec.response, shown[i], index, q.articles if q else None))
+            gold = q.articles if q else None
+            row.update(generate.check(rec.response, shown[i], index, gold, n_definitions))
         if grade is not None:
             row["language_check"] = grade.check_status.value
             row["judge"] = {d.value: s for d, s in grade.scores.items()} if grade.ok else None
@@ -540,6 +549,7 @@ def run_generation(
         ("neighbours", neighbours),
         ("sentences", sentences),
         ("cited-sentences", cited),
+        ("definition-citations", definitions),
     )
     variants = [name for name, on in flags if on]
     return {

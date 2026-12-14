@@ -75,6 +75,39 @@ def test_check_validity_grounding_and_gold() -> None:
     assert "gold_cited" not in generate.check("x", hits, LAW, gold=None)
 
 
+def test_definition_citations_read_a_bare_pasal_n_as_pasal_1(pasals: list[law.Pasal]) -> None:
+    n = generate.definition_count(pasals)
+    assert n == 11
+    law_ = generate.clause_index(pasals)
+    hits = [hit(1, None), hit(19, None)]
+    off = generate.check("[Pasal 10]", hits, law_, gold={1})
+    assert (off["cited"], off["grounded"], off["gold_cited"]) == (["Pasal 10"], False, False)
+    assert "read_as_definition" not in off  # off by default: rows as recorded
+    on = generate.check("x [Pasal 10] y [Pasal 1] z [Pasal 19]", hits, law_, {1}, n)
+    assert on["cited"] == ["Pasal 1", "Pasal 19"]  # repeats dropped
+    assert on["grounded"]
+    assert on["valid"]
+    assert on["gold_cited"]
+    assert on["read_as_definition"] == [10]
+    # a genuine Pasal N stays: Pasal 5 was in the context, so it's Pasal 5 even with Pasal 1
+    genuine = generate.check("[Pasal 5]", [hit(1, None), hit(5, None)], law_, {5}, n)
+    assert genuine["cited"] == ["Pasal 5"]
+    assert genuine["gold_cited"]
+    assert genuine["read_as_definition"] == []
+    # and so does one a window covers ("Pasal 4-12" covers Pasal 10)
+    covered = generate.check("[Pasal 10]", [hit(1, None), window(*range(4, 13))], law_, {1}, n)
+    assert covered["cited"] == ["Pasal 10"]
+    for answer, shown in (
+        ("[Pasal 10]", [hit(19, None)]),  # Pasal 1 wasn't in the context
+        ("[Pasal 10 ayat 1]", hits),  # a clause: not a definition number
+        ("[Pasal 12]", hits),  # past the last definition
+        ("Pasal 10 tanpa kurung", hits),  # not a citation at all
+    ):
+        assert not generate.check(answer, shown, law_, None, n)["read_as_definition"]
+    # a window over Pasal 1 counts as Pasal 1 in the context
+    assert generate.check("[Pasal 7]", [window(1, 2, 3, 4)], law_, None, n)["cited"] == ["Pasal 1"]
+
+
 def test_context_labels_replace_the_header_line() -> None:
     ctx = generate.context([hit(20, 2, "Pengendali wajib ..."), window(5, 6)])
     assert ctx.startswith("[Pasal 20 ayat 2]\nPengendali wajib ...\n\n[Pasal 5-6]\nPasal 5")
@@ -326,6 +359,12 @@ def test_generate_variants_end_to_end(
     assert set(Recording.systems) == {generate.system(lang, cited=True) for lang in ("id", "en")}
     cs = json.loads(cited_out.read_text(encoding="utf-8"))
     assert cs["variants"] == ["cited-sentences"]
+    read_out = tmp_path / "dc.json"
+    assert cli.main([*args, *common, "--out", str(read_out), "--definition-citations"]) == 0
+    dc = json.loads(read_out.read_text(encoding="utf-8"))
+    assert dc["variants"] == ["definition-citations"]
+    assert all("read_as_definition" in r for r in dc["questions"].values() if r["answer"])
+    assert not any("read_as_definition" in r for r in cs["questions"].values())
     p, c, n, s = (
         json.loads(f.read_text(encoding="utf-8")) for f in (plain, compared, widened, full)
     )
