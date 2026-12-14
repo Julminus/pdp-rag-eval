@@ -59,11 +59,21 @@
         "en-22"
       ],
       "of_gold_clause_shown": 52,
+      "mcnemar_refused_gold_clause_shown_against_default": {
+        "only_first": 0,
+        "only_second": 1,
+        "p": 1.0
+      },
       "refused_gold_clause_not_shown": [
         "en-14",
         "id-27"
       ],
-      "of_gold_clause_not_shown": 8
+      "of_gold_clause_not_shown": 8,
+      "mcnemar_refused_gold_clause_not_shown_against_default": {
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5
+      }
     },
     "control-sentence": {
       "valid_gold_citation": 45,
@@ -88,13 +98,27 @@
         "en-22"
       ],
       "of_gold_clause_shown": 52,
+      "mcnemar_refused_gold_clause_shown_against_default": {
+        "only_first": 0,
+        "only_second": 1,
+        "p": 1.0
+      },
       "refused_gold_clause_not_shown": [
         "en-09",
         "en-14",
         "id-03",
         "id-27"
       ],
-      "of_gold_clause_not_shown": 8
+      "of_gold_clause_not_shown": 8,
+      "mcnemar_refused_gold_clause_not_shown_against_default": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "answers_differ_from_calibrate": {
+        "n": 36,
+        "of": 70
+      }
     }
   },
   "heldout": {
@@ -159,13 +183,23 @@
         "ho-id-18"
       ],
       "of_gold_clause_shown": 35,
+      "mcnemar_refused_gold_clause_shown_against_default": {
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5
+      },
       "refused_gold_clause_not_shown": [
         "ho-id-02",
         "ho-id-03",
         "ho-id-11",
         "ho-id-14"
       ],
-      "of_gold_clause_not_shown": 5
+      "of_gold_clause_not_shown": 5,
+      "mcnemar_refused_gold_clause_not_shown_against_default": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      }
     },
     "control-sentence": {
       "valid_gold_citation": 30,
@@ -191,13 +225,27 @@
         "ho-id-18"
       ],
       "of_gold_clause_shown": 35,
+      "mcnemar_refused_gold_clause_shown_against_default": {
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5
+      },
       "refused_gold_clause_not_shown": [
         "ho-id-02",
         "ho-id-03",
         "ho-id-11",
         "ho-id-14"
       ],
-      "of_gold_clause_not_shown": 5
+      "of_gold_clause_not_shown": 5,
+      "mcnemar_refused_gold_clause_not_shown_against_default": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "answers_differ_from_calibrate": {
+        "n": 20,
+        "of": 50
+      }
     }
   },
   "primary": {
@@ -289,6 +337,11 @@
         "faithfulness": 4
       }
     ],
-    "answered_only_under_control": []
+    "answered_only_under_control": [],
+    "answered_no_gold_clause_whole_reply_refusals": {
+      "default": 5,
+      "calibrate-refusal": 8,
+      "control-sentence": 5
+    }
   }
 }

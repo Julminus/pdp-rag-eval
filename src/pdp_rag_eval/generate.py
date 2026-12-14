@@ -94,7 +94,7 @@ CALIBRATE_REFUSAL = {
     "en": "Use the refusal line below only when no excerpt in <context> addresses the "
     "question; when one does, answer from the excerpts that do and cite them.",
 }
-# `generate --control-sentence` (opt-in, S24l): a true sentence of the same length that says
+# `generate --control-sentence` (opt-in, S24l): a true sentence of the same word count that says
 # nothing about answering, refusing or citing, the placebo for a prompt test (S24k: one
 # added sentence changed 37 of 70 answers)
 CONTROL_SENTENCE = {

@@ -70,3 +70,10 @@ def test_the_committed_summary_is_what_the_script_makes(
     table.main()
     made = (tmp_path / "summary.json").read_text(encoding="utf-8")
     assert made == committed.read_text(encoding="utf-8")
+
+
+def test_a_whole_reply_refusal_is_only_the_line() -> None:
+    assert table.whole_refusal({"answer": "Not found in the PDP Law."})
+    assert table.whole_refusal({"answer": "[Tidak ditemukan dalam UU PDP.]"})
+    assert not table.whole_refusal({"answer": "X [Pasal 5]. Tidak ditemukan dalam UU PDP."})
+    assert not table.whole_refusal({"answer": None})

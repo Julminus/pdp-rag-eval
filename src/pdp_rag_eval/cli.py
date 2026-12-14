@@ -228,7 +228,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--control-sentence",
         action="store_true",
-        help="add a neutral sentence of the same length, a placebo for prompt tests (S24l)",
+        help="add a neutral sentence of the same word count, a placebo for prompt tests (S24l)",
     )
     p.add_argument(
         "--definition-citations",

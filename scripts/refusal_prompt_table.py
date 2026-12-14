@@ -67,10 +67,18 @@ def refused(row: dict[str, Any]) -> bool:
     return bool(row.get("refused"))
 
 
+def whole_refusal(row: dict[str, Any]) -> bool:
+    """Added after the run (review), not registered: the whole reply is a refusal line, not an
+    answer that also contains one (`generate.refused`, the registered measure)."""
+    answer = (row.get("answer") or "").strip().strip("[].").strip()
+    return answer in {line.rstrip(".") for line in generate.REFUSAL.values()}
+
+
 def main() -> None:
     clauses = chunking.structural(law.load(ROOT / "data/uu-27-2022.txt"))
     words = {generate.label(c): len(c.text.split("\n", 1)[1].split()) for c in clauses}
-    rows: dict[str, dict[str, dict[str, Any]]] = {r: {} for r in RUNS}  # pooled, by run
+    # the answerable questions of both sets, by run (the 10 unanswerable ids are in both sets)
+    rows: dict[str, dict[str, dict[str, Any]]] = {r: {} for r in RUNS}
     summary: dict[str, Any] = {"rule": "docs/prereg-s24l-refusal-prompt.md (602c70e)"}
     misses: list[str] = []
     for set_name in SETS:
@@ -87,7 +95,13 @@ def main() -> None:
             }, (set_name, r)
             assert report.get("variants", []) == ([] if r == "default" else [r]), (set_name, r)
             assert report["judge"] == "ollama:qwen2.5:14b-8k", (set_name, r)
-            rows[r].update(report["questions"])
+            qs = report["questions"]
+            assert not [i for i, x in qs.items() if x["error"] or x.get("judge_error")], (
+                set_name,
+                r,
+            )
+            assert not set(rows[r]) & {i for i, x in qs.items() if x["answerable"]}, (set_name, r)
+            rows[r].update({i: x for i, x in qs.items() if x["answerable"]})
             c = cell(report, words)
             per[r] = {k: v for k, v in c.items() if not k.startswith("_")}
             if r == "calibrate-refusal":
@@ -111,6 +125,16 @@ def main() -> None:
                 group = [i for i in ids if base[i]["gold_clause_retrieved"] is gold_in]
                 per[r][f"refused_{name}"] = sorted(i for i in group if refused(q[i]))
                 per[r][f"of_{name}"] = len(group)
+                if r != "default":  # reported, not tested
+                    per[r][f"mcnemar_refused_{name}_against_default"] = test(
+                        [refused(q[i]) for i in group], [refused(base[i]) for i in group]
+                    )
+        # added after the run (review), not registered: how far the two sentences' answers differ
+        cal_q, con_q = (reports[r]["questions"] for r in RUNS[1:])
+        per["control-sentence"]["answers_differ_from_calibrate"] = {
+            "n": sum(cal_q[i]["answer"] != con_q[i]["answer"] for i in base),
+            "of": len(base),
+        }
         # the re-run default against S24k's default (same setup, same prompt)
         old = json.loads((S24K / set_name / "default.json").read_text(encoding="utf-8"))
         old_q = old["questions"]
@@ -124,7 +148,7 @@ def main() -> None:
         summary[set_name] = per
 
     base = rows["default"]
-    answerable = sorted(i for i, row in base.items() if row["answerable"])
+    answerable = sorted(base)
     shown = [i for i in answerable if base[i]["gold_clause_retrieved"]]
     not_shown = [i for i in answerable if not base[i]["gold_clause_retrieved"]]
     assert (len(answerable), len(shown), len(not_shown)) == (100, 87, 13)
@@ -166,8 +190,8 @@ def main() -> None:
     }
     summary["floor_misses"] = misses
     summary["verdict"] = verdict(
-        tuple(primary.values()),
-        tuple(guard_citations.values()),
+        (primary["only_first"], primary["only_second"], primary["p"]),
+        (guard_citations["only_first"], guard_citations["only_second"], guard_citations["p"]),
         answered[cal] - answered[con],
         misses,
     )
@@ -196,6 +220,11 @@ def main() -> None:
         "citations_against_default": {r: citations(r, "default") for r in RUNS[1:]},
         "answered_only_under_calibrate": moved(cal, con, answerable),
         "answered_only_under_control": moved(con, cal, answerable),
+        # added after the run (review): guard 3 with a refusal counted only when it is the
+        # whole reply (calibrate's id-27 answers and also contains the refusal line)
+        "answered_no_gold_clause_whole_reply_refusals": {
+            r: sum(not whole_refusal(rows[r][i]) for i in not_shown) for r in RUNS
+        },
     }
     body = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
     (OUT / "summary.json").write_text(body, encoding="utf-8", newline="\n")
