@@ -204,12 +204,15 @@ def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
             continue  # a bracket that isn't a citation, e.g. "[sic]"
         strict = strict and STRICT.fullmatch(inside.strip()) is not None
         for first, last, clauses in found:
-            a, b = int(first), int(last or first)
-            pasals = range(a, b + 1) if a <= b <= a + MAX_SPAN else (a, b)
-            for pasal in pasals:
+            for pasal in _span(int(first), int(last or first)):
                 for ayat in re.findall(r"\d+", clauses) or [None]:
                     cited[(pasal, int(ayat) if ayat else None)] = None
     return list(cited), strict
+
+
+def _span(a: int, b: int) -> Sequence[int]:
+    """The articles a citation `Pasal a-b` names (`a` alone when b == a)."""
+    return range(a, b + 1) if a <= b <= a + MAX_SPAN else (a, b)
 
 
 def exists(pasal: int, ayat: int | None, law: Mapping[int, set[int | None]]) -> bool:
@@ -233,15 +236,25 @@ def definition_count(pasals: Sequence[Pasal]) -> int:
 
 
 def as_definitions(
-    cited: Sequence[tuple[int, int | None]], hits: Sequence[Hit], n: int
+    answer: str, cited: Sequence[tuple[int, int | None]], hits: Sequence[Hit], n: int
 ) -> tuple[list[tuple[int, int | None]], list[int]]:
-    """S24i (docs/prereg-s24i-definition-citations.md): a bare `Pasal N`, 2 <= N <= n, is
+    """S24i (docs/prereg-s24i-definition-citations.md): a bare `[Pasal N]`, 2 <= N <= n, is
     read as Pasal 1 (its definition N) when Pasal 1 was in the context and Pasal N was not.
-    A range `[Pasal 5-7]` arrives as bare 5, 6 and 7, each read on its own. Returns the
-    citations, repeats dropped, and the Ns read so."""
+    Only a single article counts: not one inside a range (`[Pasal 5-7]`), and not an N the
+    answer also cites with a clause (`[Pasal 5 ayat 1]` shows the article is meant).
+    Returns the citations, repeats dropped, and the Ns read so."""
     if not in_context(1, None, hits):
         return list(cited), []
-    read = [p for p, a in cited if a is None and 2 <= p <= n and not in_context(p, None, hits)]
+    found = [m for inside in BRACKET.findall(answer) for m in CITE.findall(inside)]
+    bare = {int(first) for first, last, clauses in found if not last and not clauses}
+    ranged = {p for first, last, _ in found if last for p in _span(int(first), int(last))}
+    skip = ranged | {p for p, a in cited if a is not None}
+    read = [
+        p
+        for p, a in cited
+        if a is None and p in bare and p not in skip and 2 <= p <= n
+        if not in_context(p, None, hits)
+    ]
     out = [(1, None) if a is None and p in read else (p, a) for p, a in cited]
     return list(dict.fromkeys(out)), read
 
@@ -268,7 +281,7 @@ def check(
     cited, strict = citations(answer)
     read: list[int] = []
     if definitions:
-        cited, read = as_definitions(cited, hits, definitions)
+        cited, read = as_definitions(answer, cited, hits, definitions)
     articles = list(dict.fromkeys(p for p, _ in cited))
     row: dict[str, Any] = {
         "refused": refused(answer),

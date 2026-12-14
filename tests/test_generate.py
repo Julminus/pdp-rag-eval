@@ -100,10 +100,18 @@ def test_definition_citations_read_a_bare_pasal_n_as_pasal_1(pasals: list[law.Pa
     # a clause of Pasal 5 shown is Pasal 5 shown
     clause = generate.check("[Pasal 5]", [hit(1, None), hit(5, 1)], law_, None, n)
     assert clause["cited"] == ["Pasal 5"]
-    # a range: each article on its own (Pasal 19 shown, so only 5 and 6 are read)
-    ranged = generate.check("[Pasal 5-6] [Pasal 19]", hits, law_, None, n)
-    assert ranged["cited"] == ["Pasal 1", "Pasal 19"]
-    assert ranged["read_as_definition"] == [5, 6]
+    # only a single bare article: a range names articles, even with Pasal 1 and 6 shown and
+    # gold {5, 7}, where reading it would turn a right citation wrong
+    ranged = generate.check("[Pasal 5-7]", [hit(1, None), hit(6, None)], law_, {5, 7}, n)
+    assert ranged["cited"] == ["Pasal 5", "Pasal 6", "Pasal 7"]
+    assert ranged["gold_cited"]
+    assert ranged["read_as_definition"] == []
+    # a bare N inside a range too stays ([Pasal 5] alone would be read)
+    assert generate.check("[Pasal 5] [Pasal 4-6]", hits, law_, None, n)["read_as_definition"] == []
+    # a bare N the answer also cites with a clause means the article
+    both = generate.check("[Pasal 5] [Pasal 5 ayat 1]", hits, law_, None, n)
+    assert both["cited"] == ["Pasal 5", "Pasal 5 ayat 1"]
+    assert both["read_as_definition"] == []
     for answer, shown in (
         ("[Pasal 10]", [hit(19, None)]),  # Pasal 1 wasn't in the context
         ("[Pasal 10 ayat 1]", hits),  # a clause: not a definition number

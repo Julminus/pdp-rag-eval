@@ -228,8 +228,9 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-14): 128 (29 against a real pgvector; 5 of the chat page, which CI skips without
-the ui extra), 94% branch coverage in CI (where those 5 skip), and 3 more with bge-m3 itself (opt-in).
+The tests (2026-12-14): 128 (123 run in CI, 29 of them against a real pgvector; the 5 chat-page
+tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
+Ollama/bge-m3 tests.
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -842,9 +843,14 @@ so, as registered, no run shows a detectable difference; the result is the count
   10 and 11). And Pasal 5 to 11 are real articles (data subjects' rights): a Pasal 7 cited
   from memory, not shown, would be read as Pasal 1 whenever Pasal 1 was shown. The guard
   counts that only when Pasal N was gold; in these answers it never was.
-- **A range counts too.** `[Pasal 5-7]` is read as Pasal 5, 6 and 7, and each is read as
-  Pasal 1 on its own if the conditions hold. The registration says "names Pasal N"; no saved
-  answer has such a range, so no number depends on it.
+- **Only a single bare article is read.** Not one inside a range (`[Pasal 5-7]`), and not an
+  N the same answer also cites with a clause (`[Pasal 5 ayat 1]` shows the article is meant).
+  The first version read each article of a range on its own, beyond the registered rule
+  (with Pasal 1 and 6 shown and gold 5 and 7, that would turn a right citation wrong); it was
+  corrected after review, back to the rule. No number changes: the saved answers have 4
+  bracketed ranges (en-16 `[Pasal 35-41]` twice, en-21 `[Pasal 48-49]`, en-18
+  `[Pasal 40-48]`), none within 2 to 11, and none cites an N from 2 to 11 both bare and with
+  a clause. The results file came out byte-identical.
 - **It credits the article, not the answer.** en-02's answer is only `[Pasal 7]` (the judge
   gave it helpfulness 1), id-02's is the term and a citation, and en-03 describes a
   controller (definition 4) while citing definition 5. Pasal 1 holds all of them, and the

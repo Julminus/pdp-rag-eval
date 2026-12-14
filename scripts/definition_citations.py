@@ -121,7 +121,8 @@ def main() -> None:
         "lost": sum(c["valid_gold_citation"] == [True, False] for c in changed),
         "read_was_gold": sum(c["read_was_gold"] for c in changed),
     }
-    OUT.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    body = json.dumps(out, indent=2, ensure_ascii=False) + "\n"
+    OUT.write_text(body, encoding="utf-8", newline="\n")
     print("| run | valid gold citation (without, with) | gained-lost, p | grounded | changed |")
     print("|---|---|---|---|---|")
     for name, r in out["runs"].items():
