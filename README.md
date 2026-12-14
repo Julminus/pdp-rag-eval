@@ -228,7 +228,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-14): 128 (123 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-14): 130 (125 run in CI, 29 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests.
 
@@ -809,7 +809,9 @@ read definitions 2 to 4 while a `Pasal 1-4` window is shown (Pasal N is then in 
 context): fixed-512 dense's en-03 cites `[Pasal 4]` for the controller and stays Pasal 4.
 The commoner form of the same failure, `[Pasal 1 ayat N]` (34 of the 1,760 answers, on en-01,
 en-02, id-01 and id-02), is scored invalid, since Pasal 1 has no clauses, and the rule
-doesn't touch it. It is why the clause/dense runs miss en-02 (`[Pasal 1 ayat 7]`).
+doesn't touch it. It is why the clause/dense runs miss en-02 (`[Pasal 1 ayat 7]`). A second
+rule, [below](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1), reads
+that form.
 
 **Results** ([`scripts/definition_citations.py`](scripts/definition_citations.py) →
 [`docs/results/definition-citations.json`](docs/results/definition-citations.json)). With the
@@ -860,6 +862,64 @@ so, as registered, no run shows a detectable difference; the result is the count
   is untested.
 
 Re-run it with `uv run python scripts/definition_citations.py` (no Postgres, no models).
+
+## Pasal 1 cited with its definition number as a clause, read as Pasal 1
+
+The commoner form of the same failure cites definition N as a clause: `[Pasal 1 ayat 7]` for
+definition 7. Every golden question about a definition has the whole of Pasal 1 as its gold
+(`{pasal: 1, ayat: null}`), and the check is article-level for gold but clause-level for
+validity, so such a citation names the gold article but is invalid (Pasal 1 has no clauses),
+and the answer doesn't count as a valid gold citation. Again a reading of the check, scored on
+the saved answers; no model ran.
+
+**The rule, committed before any saved answer was scored with it**
+([`docs/prereg-s24j-definition-clauses.md`](docs/prereg-s24j-definition-clauses.md), commit
+`93078b1`): `Pasal 1 ayat N`, 1 ≤ N ≤ 11, is read as Pasal 1 when definition N was shown,
+that is, when the start of its line in the law ("10. Organisasi Internasional adalah") is in
+the text of a chunk the model was shown. That is how windows holding only some definitions
+work: a 256-word window labelled `Pasal 1` holds definitions 1 to 9, and `Pasal 1-4` holds 10
+and 11. The start of a definition line appears nowhere else in the law, so other articles'
+numbered points don't count. It is a flag of its own, `pdp-rag generate --definition-clauses`
+(`generate.check(..., definition_starts=...)`), off by default, separate from S24i's
+`--definition-citations` so that S24i's results stay exactly reproducible. For saved answers,
+the shown text is rebuilt from each row's labels by chunking the law again; each label names
+one chunk. How blind it was: the 34 answers were counted (in S24i's review) before the rule
+was written, the gold of all four questions is Pasal 1, and all four ask for a definition, so
+the result is a count, not a test.
+
+**Results** ([`scripts/definition_clauses.py`](scripts/definition_clauses.py) →
+[`docs/results/definition-clauses.json`](docs/results/definition-clauses.json)). With the
+rule off, the check reproduces every recorded row. With it on, all 34 answers change, in 19
+of the 26 runs; definition N was shown in every one, and all 34 go from not counted to a valid
+gold citation, none lost. No run gains more than 3 (3 against 0 is p = 0.25), so, as
+registered, no run shows a detectable difference. The held-out runs have none.
+
+| Runs | Valid gold citation, recorded → read (→ with S24i's rule too) | Questions |
+|---|---|---|
+| Clauses: dense + reranker (the pick) / dense / hybrid + reranker / hybrid | 45 → 47, 44 → 46, 42 → 44, 34 → 36 of 60 | en-01, en-02 (hybrid: id-01, en-02) |
+| S21, S24b compare, S24d default and sentences (clause/dense) | 43 → 45, 41 → 43, 44 → 46, 39 → 41 | en-01, en-02 |
+| S24b neighbours | 49 → 50 | en-01 |
+| 256-word windows: BM25 + reranker / dense + reranker / dense / hybrid + reranker / hybrid | 37 → 40, 41 → 43 (→ 44), 37 → 39 (→ 40), 41 → 43 (→ 44), 25 → 28 (→ 29) | 2 or 3 of en-01, en-02, id-01, id-02 |
+| 512-word windows: BM25 + reranker / dense + reranker / dense / hybrid + reranker / hybrid | 30 → 31 (→ 32), 31 → 32 (→ 33), 28 → 29, 31 → 32 (→ 33), 33 → 34 (→ 35) | en-01 (hybrid: id-01) |
+
+**What moves** (exploratory; the counts were seen before these were computed):
+
+- **The pick stays the pick.** Clause/dense with the reranker gains 2, to 47 of 60, still the
+  best cell; plain clause/dense gains the same 2 (46), so their comparison is unchanged (5
+  against 4). Against 256-word windows with the reranker it stays 8 against 4 (with S24i's
+  rule too, 7 against 4, p = 0.55).
+- **The pick's lead over the 512-word cells grows.** Against 512-word hybrid, 17 against 4
+  (p = 0.007; recorded 17 against 5, p = 0.017); plain clause/dense beats all six 512-word
+  cells with p ≤ 0.012 (recorded ≤ 0.027).
+- **S24b's neighbours gain shrinks by one.** Neighbours against the clause/dense baseline was
+  6 against 1 (p = 0.125); read this way it is 5 against 1 (p = 0.22), because en-02, one of
+  its gains (`[Pasal 1 nomor 7]`, already read as Pasal 1), was the baseline's
+  `[Pasal 1 ayat 7]`. Its verdict (no detectable difference) stands. S24d's sentences against
+  default stays 2 against 7.
+- **It reads the check, not the model.** The model still writes `ayat` for a numbered
+  definition; a prompt that says definitions are cited as `[Pasal 1]` would need a new run.
+
+Re-run it with `uv run python scripts/definition_clauses.py` (no Postgres, no models).
 
 ## The text, and the six corrections
 
@@ -1045,8 +1105,8 @@ reviews) and the routed-hybrid reading in What's next (computed from saved resul
 fresh review). On 2026-12-12 the full-sentences prompt followed the same pattern (its rule
 committed before the variant existed). On 2026-12-14 a BM25 weight in the hybrid was chosen
 on the 60 and tested on the 40, retrieval only (its rule committed first; two fresh reviews),
-and Pasal 1's definition numbers were read as Pasal 1 in the saved answers (its rule
-committed first; one fresh review).
+and Pasal 1's definition numbers, cited as articles and then as clauses, were read as Pasal 1
+in the saved answers (each rule committed first; fresh reviews of each).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1077,9 +1137,10 @@ checked).
    id-11's conclusion is right), as `--sentences` did with 2 on the 60. So the next test is of
    refusal, not wording. Pasal 1 cited by its definition number (`[Pasal 10]` for
    definition 10) is now [read as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1)
-   by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. What is left:
-   the commoner `[Pasal 1 ayat N]` (34 answers, scored invalid, untouched by the rule), and a
-   prompt that asks for `[Pasal 1]` on a definition, which needs a new run. A hybrid that weighs BM25 by the
+   by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. The commoner
+   `[Pasal 1 ayat N]` is [read as Pasal 1 too](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1)
+   by a second opt-in check: 34 answers, all gains, none lost. What is left is a prompt that
+   asks for `[Pasal 1]` on a definition, which needs a new run. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
