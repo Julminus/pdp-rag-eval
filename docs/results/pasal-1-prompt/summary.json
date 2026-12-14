@@ -25,6 +25,15 @@
         "id-02"
       ],
       "bare_pasal_n_as_definition": [],
+      "full_answers": 48,
+      "bare": [
+        "en-07",
+        "en-20",
+        "id-02",
+        "id-05",
+        "id-07",
+        "id-30"
+      ],
       "against_s24d": {
         "same_context": 70,
         "same_answer": 70,
@@ -64,7 +73,21 @@
         "only_variant": 1,
         "only_default": 2,
         "p": 1.0
-      }
+      },
+      "answers_changed": {
+        "n": 37,
+        "of": 70
+      },
+      "full_answers": 48,
+      "bare": [
+        "en-01",
+        "en-07",
+        "en-13",
+        "en-20",
+        "id-02",
+        "id-07",
+        "id-30"
+      ]
     }
   },
   "heldout": {
@@ -87,7 +110,13 @@
       ],
       "pasal_1_exact": [],
       "pasal_1_read": [],
-      "bare_pasal_n_as_definition": []
+      "bare_pasal_n_as_definition": [],
+      "full_answers": 29,
+      "bare": [
+        "ho-en-08",
+        "ho-en-09",
+        "ho-id-12"
+      ]
     },
     "cite-pasal-1": {
       "valid_gold_citation": 31,
@@ -115,7 +144,13 @@
         "only_variant": 3,
         "only_default": 1,
         "p": 0.625
-      }
+      },
+      "answers_changed": {
+        "n": 18,
+        "of": 50
+      },
+      "full_answers": 33,
+      "bare": []
     }
   },
   "primary": {

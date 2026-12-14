@@ -228,7 +228,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-14): 130 (125 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-14): 134 (129 run in CI, 29 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests.
 
@@ -934,6 +934,93 @@ ones). Read strictly, the gains are 29.
 
 Re-run it with `uv run python scripts/definition_clauses.py` (no Postgres, no models).
 
+## A prompt that asks for `[Pasal 1]` on a definition, measured
+
+The two sections above change how the check *reads* a definition cited by its number. This
+one asks the model to write it differently. An opt-in flag, `pdp-rag generate
+--cite-pasal-1`, adds one sentence to the system prompt before the refusal line: "Cite a
+definition from the excerpt labelled [Pasal 1] as [Pasal 1] alone, without the definition's
+number: not [Pasal 1 ayat N] or [Pasal N]." (and the same in Indonesian, Claude's wording, not
+checked by a native speaker). It goes to every question; the model isn't told which ask for a
+definition.
+
+**The rule, pushed before any model ran**
+([`docs/prereg-s24k-pasal-1-prompt.md`](docs/prereg-s24k-pasal-1-prompt.md), commit
+`e8b8d75`, its CI run created 14:46:58Z; the first model load was at 21:48:45 by the PC's
+clock, which ran 77 s behind GitHub's that night, so about 14:50:02Z):
+
+- **The setup** is the project's default retrieval (clause chunks, dense, no reranker, k = 5),
+  on the 60 and on the 40 held-out questions, the default prompt first and then the variant
+  in each set, on the private Ollama server with its prompt cache off, each run from fresh
+  loads. The baseline is the default re-run in the same session.
+- **The primary measure** is valid gold citation, scored as recorded (neither S24i's nor
+  S24j's reading), on the 8 questions whose gold includes Pasal 1: id-01, id-02, en-01, en-02,
+  en-03, ho-id-19, ho-en-01, ho-en-18. Both sets pooled, by the exact McNemar test.
+- **The guard** is the same measure on the other 92 questions; the floors are 9 of 10
+  unanswerable questions refused and faithfulness of at least 4.5, in each set.
+- **Known before the run:** on 8 pairs only 6 against 0 or better reaches p < 0.05, and the
+  last run of this setup already had 3 of the 8 right, so a pass was very unlikely and the
+  result would mostly be the count. The code's default doesn't change in this session
+  whatever the verdict.
+
+From [`docs/results/pasal-1-prompt/`](docs/results/pasal-1-prompt/)
+([`summary.json`](docs/results/pasal-1-prompt/summary.json)):
+
+| Set | Run | Valid gold citation | Only this / only default | p | Unanswerable refused | Faithfulness | Helpfulness | Exact `[Pasal 1]` | `[Pasal 1 ayat N]` |
+|---|---|---|---|---|---|---|---|---|---|
+| The 60 | default | 44 of 60 | – | – | 10/10 | 4.74 | 4.19 | none | en-01, en-02 |
+| The 60 | `--cite-pasal-1` | 43 of 60 | 1 / 2 | 1.0 | 10/10 | 4.80 | 4.13 | en-01, id-01 | en-02 |
+| The 40 | default | 29 of 40 | – | – | 10/10 | 4.84 | 4.16 | none | ho-en-18 |
+| The 40 | `--cite-pasal-1` | 31 of 40 | 3 / 1 | 0.625 | 10/10 | 4.91 | 4.30 | none | none |
+
+**The registered verdict is "no detectable difference".** On the 8 questions the prompt
+gained 2 and lost none (p = 0.5); on the other 92 it gained 2 and lost 3 (p = 1.0); no floor
+was missed. The flag stays opt-in and is not recommended. Read with the answers, it did not
+do what it asked:
+
+- **Neither gain is the fix it asked for.** en-01's default cited `[Pasal 1 ayat 1]` after a
+  full sentence; with the prompt the whole answer is `[Pasal 1]`, a valid gold citation and a
+  bare answer. ho-id-19 switched into Chinese mid-sentence in both runs (as id-19 did in
+  S24f); the default's citation was `[定义第9条]`, which the check can't read, and the
+  variant's is `[Pasal 1 nomor 9]`, which it reads as Pasal 1.
+- **The two failures it was written for stayed.** en-02 still cites `[Pasal 1 ayat 7]` (with
+  `ayat 1`, `ayat 8` and a `[Pasal 19 ayat 1]` that doesn't exist). ho-en-18 moved from
+  `[Pasal 1 ayat 10]` to `[Pasal 10]`, the other form the sentence names: still not counted.
+  Only 2 answers in all four runs cite exactly `[Pasal 1]` (both with the prompt); id-02 kept
+  `[Pasal 1 nomor 5]`.
+- **With S24i's and S24j's readings on**, which already count most of these forms, it is 1
+  against 1 on the 8 (gains ho-id-19, loses en-02, whose new `[Pasal 19 ayat 1]` is invalid)
+  and the same 2 against 3 on the 92. Over the opt-in checks, the prompt adds nothing
+  measurable.
+- **It moved answers that have nothing to do with definitions.** One sentence changed 37 of
+  70 answers on the 60 and 18 of 50 on the 40. The guard's changes are of that kind: gained
+  ho-en-11 (a refusal with the gold clause shown, now answered) and ho-id-12 (`[Batasan 62
+  ayat 1]` now `[Pasal 62 ayat 1]` in a sentence); lost en-11 and ho-id-15 (another clause
+  cited) and id-22 (the same text plus a sentence, with no brackets at all). Counted after the run and not tested:
+  full answers 48 and 48 on the 60, 29 and 33 on the 40.
+
+**The re-run default reproduced S24d's** on all 70 questions: the same contexts and the same
+answers, 44 of 60 valid gold citations. On the 40, this setup (no reranker) also got 29 of 40,
+as the pick with the reranker did in S24f.
+
+**How it ran.** The first attempt was stopped by the memory watchdog at 39.9 GB committed,
+during the first run, and its replies were thrown away (the registered rule). Ollama 0.40.18
+now loads models without memory-mapping on Windows, so each loaded model's weights count
+against the commit limit, and the server had kept the generator loaded while the judge
+loaded. The second attempt ran with `OLLAMA_MAX_LOADED_MODELS=1` on the private server, so
+the generator is unloaded before the judge loads (it changes no reply). It ran all four runs
+without a stop, at a peak of 18.3 GB RAM and 38.6 GB committed (sampled every 10 s).
+
+**Against the expectation written before the run:** no detectable difference, as expected,
+with 2 gains and no losses on the 8, inside the expected 1 to 3. But the expected fixes,
+en-02 and ho-en-18, are exactly the two that didn't happen.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435
+OUT=docs/results/pasal-1-prompt/golden CACHE=data/cache/s24k bash scripts/variants.sh default
+cite-pasal-1`, then the same with `OUT=docs/results/pasal-1-prompt/heldout
+GOLDEN=data/golden/heldout.yaml` (a server started as above, with
+`OLLAMA_MAX_LOADED_MODELS=1`), then `uv run python scripts/pasal_1_prompt_table.py`.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -1119,7 +1206,9 @@ fresh review). On 2026-12-12 the full-sentences prompt followed the same pattern
 committed before the variant existed). On 2026-12-14 a BM25 weight in the hybrid was chosen
 on the 60 and tested on the 40, retrieval only (its rule committed first; two fresh reviews),
 and Pasal 1's definition numbers, cited as articles and then as clauses, were read as Pasal 1
-in the saved answers (each rule committed first; fresh reviews of each).
+in the saved answers (each rule committed first; fresh reviews of each). That night a prompt
+asking for `[Pasal 1]` was tested on the 60 and the 40 (its rule pushed before any model ran;
+two fresh reviews).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1153,8 +1242,12 @@ checked).
    by an opt-in check: 11 of the 1,760 saved answers, all 11 gains, none lost. The commoner
    `[Pasal 1 ayat N]` is [read as Pasal 1 too](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1)
    by a second opt-in check: 34 answers, all gains, none lost, though 5 of them cite the
-   wrong definition number (the gold is the whole article). What is left is a prompt that
-   asks for `[Pasal 1]` on a definition, which needs a new run. A hybrid that weighs BM25 by the
+   wrong definition number (the gold is the whole article). A prompt that asks for
+   `[Pasal 1]` on a definition was then [tested on the 60 and the 40](#a-prompt-that-asks-for-pasal-1-on-a-definition-measured):
+   no detectable difference (2 against 0 on the 8 definition questions, p = 0.5; 2 against 3
+   elsewhere), and it didn't fix the two answers it was written for (en-02 kept
+   `[Pasal 1 ayat 7]`, ho-en-18 moved to `[Pasal 10]`). So the opt-in readings stay the way
+   to count these answers, and no prompt wording is pending for them. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language

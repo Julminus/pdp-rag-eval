@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from definition_clauses import chunks_by_label
 from generation_table import mcnemar
 from heldout_table import floors
+from sentences_table import full_answer
 from variants_table import cell
 
 from pdp_rag_eval import chunking, evaluate, generate, law
@@ -135,6 +136,17 @@ def main() -> None:
         per["cite-pasal-1"]["mcnemar_valid_gold_citation"] = test(
             [right["cite-pasal-1"][i] for i in ids], [right["default"][i] for i in ids]
         )
+        # added after the run, not registered: how much the sentence moved, and S24d's
+        # full-answer measure (bare = answered, not a full answer)
+        a, b = (reports[r]["questions"] for r in RUNS)
+        per["cite-pasal-1"]["answers_changed"] = {
+            "n": sum(a[i]["answer"] != b[i]["answer"] for i in a),
+            "of": len(a),
+        }
+        for r in RUNS:
+            rows = reports[r]["questions"]
+            per[r]["full_answers"] = sum(full_answer(rows[i]) for i in ids)
+            per[r]["bare"] = [i for i in ids if not full_answer(rows[i]) and not rows[i]["refused"]]
         if set_name == "golden":  # the re-run default against S24d's recorded one
             old = json.loads(S24D_DEFAULT.read_text(encoding="utf-8"))["questions"]
             new = reports["default"]["questions"]
