@@ -441,7 +441,13 @@ def refusals(items: Sequence[dict[str, Any]], current: str) -> list[str]:
         out.append("HEAD is not on origin/main: push it first")
     if git("status", "--porcelain", "--untracked-files=all", "--", str(OUT)).stdout.strip():
         out.append(f"{rel(OUT)} has changes that aren't committed")
-    pushed = log_lines(git("show", f"origin/main:{rel(OUT / LOG)}").stdout)
+    log = rel(OUT / LOG)
+    text = git("show", f"origin/main:{log}").stdout
+    pushed = log_lines(text)
+    # the log only grows: an edited or deleted line would lift the refusals below
+    old = git("log", "--format=%H", "origin/main", "--", log).stdout.split()
+    if any(not text.startswith(git("show", f"{c}:{log}").stdout) for c in old):
+        out.append(f"{log} on origin/main was edited or deleted, not only appended to")
     if final(pushed):
         out.append("a finished run is final (attempts.txt on origin/main)")
     elif unexplained_crash(pushed):

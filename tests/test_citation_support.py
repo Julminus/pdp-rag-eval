@@ -292,6 +292,13 @@ def test_run_refuses_unless_everything_is_committed_pushed_and_as_registered(
     git(repo, "commit", "-q", "-am", "amended after the void attempt")
     git(repo, "push", "-q", "origin", "main")
     assert "the registered files changed since the first attempt started" in cs.refusals([], "b1")
+    # deleting the log (or editing a line of it) would lift every refusal that reads it
+    edited = "docs/out/attempts.txt on origin/main was edited or deleted, not only appended to"
+    assert edited not in cs.refusals([], "b1")
+    git(repo, "rm", "-q", "docs/out/attempts.txt")
+    git(repo, "commit", "-q", "-m", "log deleted")
+    git(repo, "push", "-q", "origin", "main")
+    assert edited in cs.refusals([], "b1")
     monkeypatch.setattr(cs, "commit_gib", lambda: None)
     monkeypatch.setattr(cs.sys, "platform", "win32")
     assert "committed memory could not be read" in cs.refusals([], "b1")
