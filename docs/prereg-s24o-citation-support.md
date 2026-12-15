@@ -412,3 +412,18 @@ reviewer read the final code and this file. Nothing here was decided from data: 
   that moot. `answers.json` is estimated at about 650 KB even with three 450-character replies
   per request; only replies near 512 tokens throughout would pass the hook's 1,000 KB limit,
   which would stop the run as a crash.
+
+## Pre-run correction 2, 2026-12-16 (sixth review; no model had run the check)
+
+Appended after `f5f8011`, before any attempt; the text above is unchanged. Nothing here was
+decided from data: none exists.
+
+- **Medium: the log could be edited.** Every refusal that reads `attempts.txt` (a final run,
+  an unexplained crash, the first attempt's server and commit) was lifted by deleting the log
+  or a line of it on `origin/main`. `run` now also refuses unless every committed version of
+  the log on `origin/main` is the start of the current one: the log may only grow (a test
+  covers it).
+- **Low: which watchdog log.** The watchdog's log is the file its script writes,
+  `commit-watchdog-evalkit-2.log` (not the older `commit-watchdog-evalkit.log`). The script
+  exits at once while its `commit-watchdog-evalkit.stop` file exists, so that file is deleted
+  before the watchdog is started.
