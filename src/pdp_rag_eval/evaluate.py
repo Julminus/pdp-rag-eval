@@ -145,8 +145,11 @@ def score(
 
 
 def _ideal_dcg(gold: set[int], pool: Sequence[Chunk]) -> float:
-    """The DCG of the best top 10: at each rank, the chunk that covers the most gold articles
-    not covered yet (greedy, which is optimal here: gains only shrink with rank)."""
+    """The DCG of a greedy top 10: at each rank, the chunk that covers the most gold articles
+    not covered yet. Greedy is not always the best ranking: with overlapping windows a tie
+    at rank 1 can cost more later (gold 1-8, windows 3-6, 1-4 and 5-8: 3-6 first scores
+    less than 1-4 then 5-8), so the ideal can come out low and nDCG above 1. On this law's
+    three chunkings and 100 questions greedy equals the exhaustive ideal (checked 2026-12-15)."""
     if not pool:
         return sum(1 / math.log2(i + 2) for i in range(min(len(gold), 10)))
     left, dcg = set(gold), 0.0

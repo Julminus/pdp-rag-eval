@@ -540,6 +540,9 @@ def test_window_labels_cite_every_article_in_the_range() -> None:
     # reversed or implausibly wide: two citations, never a million
     assert generate.citations("[Pasal 15-10]")[0] == [(15, None), (10, None)]
     assert generate.citations("[Pasal 1-999999]")[0] == [(1, None), (999999, None)]
+    # MAX_SPAN is a count of articles: 1-20 is 20 of them, 1-21 (21 articles) is two citations
+    assert generate.citations("[Pasal 1-20]")[0] == [(p, None) for p in range(1, 21)]
+    assert generate.citations("[Pasal 1-21]")[0] == [(1, None), (21, None)]
 
 
 def row(**kw: object) -> dict[str, object]:

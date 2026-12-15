@@ -150,7 +150,7 @@ CITE = re.compile(
     re.IGNORECASE,
 )
 STRICT = re.compile(r"Pasal \d+(?:-\d+| ayat \d+)?")  # a window's label is exact too
-MAX_SPAN = 20  # the widest window covers 13 articles; a wider "range" is two citations
+MAX_SPAN = 20  # articles; the widest window covers 13, a wider "range" is two citations
 
 
 @dataclass(frozen=True)
@@ -255,7 +255,7 @@ def citations(answer: str) -> tuple[list[tuple[int, int | None]], bool]:
 
 def _span(a: int, b: int) -> Sequence[int]:
     """The articles a citation `Pasal a-b` names (`a` alone when b == a)."""
-    return range(a, b + 1) if a <= b <= a + MAX_SPAN else (a, b)
+    return range(a, b + 1) if a <= b < a + MAX_SPAN else (a, b)
 
 
 def exists(pasal: int, ayat: int | None, law: Mapping[int, set[int | None]]) -> bool:
