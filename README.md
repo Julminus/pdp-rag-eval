@@ -1519,7 +1519,11 @@ held, but three counts in this README were wrong, each now corrected from its re
 (`54d276d`): 16 refusals, not 15; five of the twelve routed-hybrid comparisons with no
 discordant question, not four; and which per-language BM25 choices came from the tie rule.
 None changes a conclusion, and a fresh review of that commit found nothing of medium severity
-or higher.
+or higher. A later pass fixed two low findings (`16445b1`): a citation range
+expanded to 21 articles where the fix that bounded it says 20 (no saved answer cites a range
+that wide, and both rescoring scripts rebuild their results byte for byte), and
+`_ideal_dcg`'s docstring called its greedy ideal optimal, which it is not in general (on this
+law's three chunkings and 100 questions it equals the exhaustive ideal).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
