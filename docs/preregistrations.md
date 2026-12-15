@@ -1,0 +1,153 @@
+# Pre-registered tests
+
+Every pre-registered measurement in this repository, on one page, with the nulls and the
+wrong expectations left in. The details are in the [README](../README.md) sections linked from
+each row; this page adds nothing new and recomputes nothing.
+
+**How to read this.** "Pre-registered" here means that the question, the primary measure, the
+test and the rule that turns the result into a verdict were committed before the data they
+judge existed or was scored: for S22 to S24h as the table script that applies the rule
+(`scripts/*_table.py`, `scripts/bm25_weight.py`; S22's while its answers were still being generated, before any were scored), from S24i on as a `docs/prereg-*.md` file.
+S24i and S24j score saved answers again with a new reading of the citation check: for those,
+what has to come after the registration is the scoring, not the answers, and the README says
+the answers they change had been read first. The order was checked from git, not taken from
+the text: for each test, the commit that registered it against the first commit holding the
+results it registers (git committer times, from this PC's clock), and when each was on GitHub:
+the earlier of the first GitHub Actions run whose head contains the commit and the first push
+event that contains it (GitHub's clock; the events API misses some pushes, so this is an upper
+bound on the push). The PC's clock ran about 77 to 85 s behind GitHub's on 2026-12-14/15 (the
+README's own checks against api.github.com), so gaps under 5 minutes are called **too close to
+call from timestamps**. A commit time is only an upper bound on when results were seen: they
+were made a few minutes before they were committed. Where the README records when the first
+model run or retrieval started, that is quoted, by the PC's clock. The 40 held-out questions,
+the prompt wordings and their Indonesian versions, and the readings of the answers were
+written by Claude (an AI), not by a person or a lawyer, as the README says; no native speaker
+has checked the Indonesian. The numbers are copied from the README and the files in
+[`results/`](results/).
+
+Session ids (S22, S24b ...) are the build log's; the README uses them too.
+
+## The tests
+
+Dates are the registration commit's (UTC+7). "The 60" are the golden questions, "the 40" the
+held-out ones. "Order" is explained in the last section.
+
+| # | Date | Question | Registered | Results first committed | Primary outcome as registered | Result | Registered verdict | Order |
+|---|---|---|---|---|---|---|---|---|
+| S22 | 2026-12-10 | [Which of the 18 chunking × retriever × reranker cells should be the pick?](../README.md#the-experiment-matrix) | [`scripts/generation_table.py`](../scripts/generation_table.py), [`2e204c1`](https://github.com/Julminus/pdp-rag-eval/commit/2e204c1), committed while the answers were being generated, before any cell's scores were printed | [`6fe651f`](https://github.com/Julminus/pdp-rag-eval/commit/6fe651f) (13 cells); the last five in [`861b20c`](https://github.com/Julminus/pdp-rag-eval/commit/861b20c) | Qualify: at least 9 of 10 unanswerable refused and faithfulness ≥ 4.5; rank by valid gold citation on the 60; prefer fewer context words when an exact McNemar test can't tell two cells apart | All 18 qualify. Pick: clause chunks, dense, reranker on: 0.75 of the 60, 339 words of context. Against plain clause/dense: 45 against 44 (5 / 4, p = 1.0) | "The rule's pick: clause chunks, dense retrieval, reranker on." The last five cells "didn't change the pick" | shown |
+| S24b-1 | 2026-12-11 | [Does one prompt sentence asking the model to compare the excerpts first (`--compare`) give more valid gold citations?](../README.md#two-fixes-for-the-wrong-point-citations-measured) | [`scripts/variants_table.py`](../scripts/variants_table.py), [`646b625`](https://github.com/Julminus/pdp-rag-eval/commit/646b625) | [`682281c`](https://github.com/Julminus/pdp-rag-eval/commit/682281c) | Valid gold citation on the 60 against the baseline, exact McNemar; "better" only if p < 0.05 with more right only in the variant, 9 of 10 unanswerable refused and faithfulness ≥ 4.5 | 41 of 60 against 44; 1 / 4, p = 0.375; unanswerable 10/10; faithfulness 4.88 | "no detectable difference" | commit order only: pushed with its results |
+| S24b-2 | 2026-12-11 | [Does showing each retrieved clause with the rest of its article (`--neighbours`) give more valid gold citations?](../README.md#two-fixes-for-the-wrong-point-citations-measured) | the same rule, [`646b625`](https://github.com/Julminus/pdp-rag-eval/commit/646b625) | [`682281c`](https://github.com/Julminus/pdp-rag-eval/commit/682281c) | As S24b-1 | 49 of 60 against 44; 6 / 1, p = 0.125; unanswerable 10/10; faithfulness 4.81 | "no detectable difference" | commit order only: pushed with its results |
+| S24d | 2026-12-12 | [Does a prompt asking for full sentences (`--sentences`) give more full answers?](../README.md#a-prompt-that-asks-for-full-sentences-measured) | [`scripts/sentences_table.py`](../scripts/sentences_table.py), [`310a8d9`](https://github.com/Julminus/pdp-rag-eval/commit/310a8d9) | [`7983520`](https://github.com/Julminus/pdp-rag-eval/commit/7983520) | Full answers on the 60 against the default re-run in the same session, exact McNemar; guard: no loss of valid gold citation at p < 0.05; 9 of 10 unanswerable refused; faithfulness ≥ 4.5 | Full answers 56 of 60 against 48, 8 / 0, p = 0.008; valid gold citation 39 against 44, 2 / 7, p = 0.180; unanswerable 10/10; faithfulness 4.81 | "By the rule it passes ("better")". The default stays, as the rule said it would whatever the verdict | shown |
+| S24f-A | 2026-12-13 | [Does `--neighbours` repeat its gain on 40 new questions, with the reranker?](../README.md#both-on-40-new-questions-measured) | [`scripts/heldout_table.py`](../scripts/heldout_table.py) with the 40 questions, [`132480f`](https://github.com/Julminus/pdp-rag-eval/commit/132480f) | [`27130dd`](https://github.com/Julminus/pdp-rag-eval/commit/27130dd) | Valid gold citation on the 40 against the default, exact McNemar, at 0.05; floors as before | 30 of 40 against 29; 3 / 2, p = 1.0 | "no detectable difference" | shown |
+| S24f-B | 2026-12-13 | [Does `--cited-sentences` (full sentences, each with its bracketed citation) give more full answers on the 40?](../README.md#both-on-40-new-questions-measured) | the same rule, [`132480f`](https://github.com/Julminus/pdp-rag-eval/commit/132480f) | [`27130dd`](https://github.com/Julminus/pdp-rag-eval/commit/27130dd) | Full answers on the 40 against the default, exact McNemar, at 0.05; guards: no loss of valid gold citation at p < 0.05, at most 2 more answers without a bracketed citation | Full answers 36 of 40 against 32, 4 / 0, p = 0.125; valid gold citation 31 against 29, 3 / 1, p = 0.625; without a bracketed citation 1 and 1 | "no detectable difference" | shown |
+| S24h | 2026-12-14 | [Does a BM25 weight in the hybrid, chosen on the 60, beat dense retrieval on the 40?](../README.md#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40) | [`scripts/bm25_weight.py`](../scripts/bm25_weight.py), [`51c9398`](https://github.com/Julminus/pdp-rag-eval/commit/51c9398) | [`7fc0ab7`](https://github.com/Julminus/pdp-rag-eval/commit/7fc0ab7) (the choice on the 60); [`cc09c8a`](https://github.com/Julminus/pdp-rag-eval/commit/cc09c8a) (the 40) | The weight with the best hit@3 on the 60 (ties to the lower), per setting; on the 40, exact McNemar on hit@3 against dense; an answer-level test only if a weight above 0 beats dense at p < 0.0125 | The 60 chose weight 0 (dense) in every setup, so no test against dense. Against the plain hybrid (decides nothing): 33 against 22 without the reranker (12 / 1, p = 0.0034), 34 against 32 with it (3 / 1, p = 0.625) | "The choice: weight 0, which is dense, in every setup"; no test against dense on the 40, and no answer-level test | too close to call |
+| S24i | 2026-12-14 | [Should `[Pasal N]` (2 ≤ N ≤ 11) be read as Pasal 1 when Pasal 1 was shown and Pasal N wasn't?](../README.md#pasal-1-cited-by-its-definition-number-read-as-pasal-1) Saved answers, no model run | [prereg](prereg-s24i-definition-citations.md), [`a8291d9`](https://github.com/Julminus/pdp-rag-eval/commit/a8291d9) | [`4a33440`](https://github.com/Julminus/pdp-rag-eval/commit/4a33440) | Valid gold citation per run, rule on against off, exact McNemar | 11 of the 1,760 saved answers meet the rule, on 4 questions; all 11 become valid gold citations, none lost: 1 against 0 in each of 11 runs, p = 1.0 | "as registered, no run shows a detectable difference; the result is the count" | too close to call |
+| S24j | 2026-12-14 | [Should `[Pasal 1 ayat N]` be read as Pasal 1 when definition N was shown?](../README.md#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1) Saved answers, no model run | [prereg](prereg-s24j-definition-clauses.md), [`93078b1`](https://github.com/Julminus/pdp-rag-eval/commit/93078b1) | [`1c65b45`](https://github.com/Julminus/pdp-rag-eval/commit/1c65b45) | As S24i | 34 answers change, in 19 of the 26 runs, all to a valid gold citation, none lost; no run gains more than 3 (3 against 0 is p = 0.25); the held-out runs have none | "as registered, no run shows a detectable difference" | too close to call |
+| S24k | 2026-12-14 | [Does a prompt sentence asking for `[Pasal 1]` on a definition (`--cite-pasal-1`) give more valid gold citations on the definition questions?](../README.md#a-prompt-that-asks-for-pasal-1-on-a-definition-measured) | [prereg](prereg-s24k-pasal-1-prompt.md), [`e8b8d75`](https://github.com/Julminus/pdp-rag-eval/commit/e8b8d75) | [`5018bb2`](https://github.com/Julminus/pdp-rag-eval/commit/5018bb2) | Valid gold citation, as recorded, on the 8 questions whose gold includes Pasal 1, the 60 and the 40 pooled, against the default re-run, exact McNemar; guard: the same on the other 92; floors per set | On the 8: 2 gained, none lost, p = 0.5. Guard: 2 / 3, p = 1.0. No floor missed. The 60: 43 of 60 against 44; the 40: 31 of 40 against 29 | "no detectable difference" | shown |
+| S24l | 2026-12-15 | [Does a sentence that calibrates refusal (`--calibrate-refusal`) cut false refusals more than a placebo sentence of the same length?](../README.md#a-prompt-that-calibrates-refusal-against-a-control-sentence-measured) | [prereg](prereg-s24l-refusal-prompt.md), [`602c70e`](https://github.com/Julminus/pdp-rag-eval/commit/602c70e) | [`fc0707f`](https://github.com/Julminus/pdp-rag-eval/commit/fc0707f) | Refusal on the 87 answerable questions whose gold clause was shown, calibrate against control, exact McNemar, both sets pooled; guards: valid gold citation on all 100, at most 2 more of the 13 without their gold clause answered, floors per set | Both arms refused the same 3 (en-22, ho-id-16, ho-id-18): no discordant pair, p = 1.0. Valid gold citation 78 against 75 (5 / 2, p = 0.45); calibrate answered 2 more of the 13; no floor missed | "no detectable difference" | shown |
+| S24m | 2026-12-15 | [Does a BM25 weight below 0.25, or any weight on 512-word windows, chosen on the 60, beat dense on the 40?](../README.md#bm25-weights-below-025-and-on-512-word-windows) | [prereg](prereg-s24m-bm25-low-weight.md), [`0defe0b`](https://github.com/Julminus/pdp-rag-eval/commit/0defe0b) | [`2abd62f`](https://github.com/Julminus/pdp-rag-eval/commit/2abd62f) (the choice on the 60); [`8ca24f0`](https://github.com/Julminus/pdp-rag-eval/commit/8ca24f0) (the 40) | Best hit@3 on the 60 per cell (ties to the lower weight; Indonesian alone as a secondary); the chosen weight against dense on the 40 (Indonesian: on its 20), exact McNemar, each test at p < 0.00625 | Chosen: clauses 0.1 (Indonesian 0.02), 512-word windows 0.75 (Indonesian 0.5) without the reranker; 0 with it (no test). On the 40: clauses 33 and 33 (2 / 2, p = 1.0); windows 36 and 36 (2 / 2, p = 1.0); the Indonesian weights find the same questions as dense | "Registered decision: no answer-level test." None of the four tests that ran has a single question more on one side | shown |
+
+## Notes
+
+Post hoc notes are given only where the README gives them, and labelled as the README labels
+them. No `docs/prereg-*.md` file was edited after its results. Three rule scripts were:
+`scripts/generation_table.py`, S22's, in `45493be` (2026-12-10 03:11, after the first 13
+cells' results and before the last five's: its scoring function moved into the package,
+unchanged), `scripts/variants_table.py` in the S24b results commit `682281c` (the p-value printed with 3
+decimals instead of 2; no rule changed), and `scripts/bm25_weight.py` in `1433be5` for S24m
+(its functions take any chunking and grid; the commit says S24h's selection and summary re-ran
+byte-identical). Analysis scripts that print the tables were also changed after their
+results: `pasal_1_prompt_table.py` (in the results commit `5018bb2`, the form count split
+into exact and read `[Pasal 1]`, then `490d7dd`, `f31806f`), `refusal_prompt_table.py`
+(`951b0e4`: rows pooled for S24l's primary limited to answerable ones, the README's registered
+numbers as reported; `9ed6c77`: whole-reply refusals normalised) and `bm25_low_weight.py` (`7551ca9`, an added check that
+weight 0 ranks as dense).
+
+- **S22.** "That is the best of 18 on the same questions it was chosen on, so expect less on
+  new ones." The project's default departs from the pick (no reranker), "a stated departure
+  from the rule's pick" on a one-question difference.
+- **S24b.** The README: "the timing of the pre-registration rests on the commit order" (the
+  reply cache stays on this PC). Neighbours' 0.82 was the highest count so far; three of its
+  six gains and its loss are the form of a reply, not which article it cites. Later, S24j's
+  reading turns its 6 against 1 into 5 against 1 (p = 0.22); the verdict stands.
+- **S24d.** Counted after reading the answers, not part of the rule: 10 answers without a
+  bracketed citation against 1. Two of the eight gains are correct refusals turned into wrong
+  answers (en-09, id-03); without them 6 against 0, p = 0.031, and counting only the five
+  bare answers it fixed, 5 against 0, p = 0.063, "which would not pass". The README: "this
+  wording isn't a candidate yet".
+- **S24f.** A first attempt was stopped by the memory watchdog and its replies thrown away
+  (rule 3); "while diagnosing, the first four default answers of the stopped attempt were
+  read; the rule had already been committed". Two of cited-sentences' four gains are correct
+  refusals turned into wrong answers; "counting only the right gains, it is 2 against 0".
+- **S24h.** The 40 had been answered once in S24f with clause/dense and the reranker, so that
+  setup's top 5 there was known when the rule was written (the rule says so). Exploratory,
+  not a test: the 40 would have chosen 0 too.
+- **S24i.** "The 11 answers below were found (by reading the saved answers) before the rule
+  was written ... so the direction was close to certain". The first version of the code read
+  each article of a range on its own, beyond the registered rule; it was corrected after
+  review, back to the rule, and the results file came out byte-identical.
+- **S24j.** "The 34 answers were counted (in S24i's review) before the rule was written ... so
+  the result is a count, not a test." Five of the 34 cite the wrong definition; read strictly
+  the gains are 29. The README: git "proves the order of the commits and pushes, not when
+  scoring was first run".
+- **S24k.** A slip in the prereg's power note (not part of the rule): on the guard's 92
+  pairs, 8 against 1 also reaches p < 0.05. Counted after the run: the sentence changed 37 of
+  70 answers on the 60 and 18 of 50 on the 40, and there was no control sentence, so 2
+  against 0 "can't be credited to what the sentence says". A first attempt was stopped by the
+  watchdog and its replies thrown away (the registered rule).
+- **S24l.** Checked after the run, not registered: counting only whole-reply refusals, the
+  calibrate arm answers 8 of the 13 questions without their gold clause against the control's
+  5, which would have met the limit of 3. Both arms answered the same 3 of the default's 6
+  false refusals; "the expected verdict was right for the wrong reason".
+- **S24m.** "No outcome could have passed, and the prereg missed it": with the correction for
+  eight tests a pass needed at least 9 to 0, more than dense missed in any cell. Exploratory:
+  the 40 would have chosen 0.05 on clauses and 0.25 on windows.
+
+## How the order was checked
+
+For each registration commit: its committer time; when it was on GitHub (the earlier of its
+first GitHub Actions run and its first push event, GitHub's clock, UTC); the first commit
+holding the results it registers, and when that was on GitHub. **Gap A** = results commit
+minus registration commit, both committer times on the PC's clock. **Gap B** = results commit
+(committer time, PC clock) minus the registration's time on GitHub (GitHub's clock); the PC's
+clock was behind, so the true gap B is about 80 s larger than shown. In every row the
+registration commit is an ancestor of the results commit on `main`. Reading: **shown** if both
+gaps are at least 300 s; **too close to call** if either is under 300 s but positive;
+**commit order only** if the registration reached GitHub in the same push as its results.
+Times are UTC+7 for commits, UTC for GitHub.
+
+| Test | Registration commit (committer) | On GitHub by, UTC (push event or first CI run, whichever is earlier; the run id is the first CI run's, created up to 2 s after a push event) | Results commit (committer) | On GitHub by (same) | Gap A | Gap B | Reading |
+|---|---|---|---|---|---|---|---|
+| S22 | `2e204c1` 2026-12-10 02:02:32 | 2026-12-09 19:04:03 (48381406600) | `6fe651f` 02:42:08 | 19:43:37 (48389291163) | 2,376 s | 2,285 s | shown |
+| S24b | `646b625` 2026-12-11 01:32:13 | 18:55:51 (48622056148, whose head is a later commit) | `682281c` 01:48:03 | 18:55:51 (the same run) | 950 s | −468 s | commit order only |
+| S24d | `310a8d9` 2026-12-12 22:45:25 | 15:46:56 (48993497773) | `7983520` 22:53:47 | 15:55:16 (48994323918) | 502 s | 411 s | shown |
+| S24f | `132480f` 2026-12-13 23:23:24 | 16:24:55 (49133870250) | `27130dd` 23:37:23 | 16:38:55 (49135375614) | 839 s | 748 s | shown |
+| S24h, the 60 | `51c9398` 2026-12-14 01:31:59 | 2026-12-13 18:33:29 (49147560206) | `7fc0ab7` 01:35:47 | 18:37:16 (49147955376) | 228 s | 138 s | too close to call |
+| S24h, the 40 | `51c9398` | as above | `cc09c8a` 01:37:39 | 18:39:07 (49148145238) | 340 s | 250 s | too close to call |
+| S24i | `a8291d9` 2026-12-14 11:27:03 | 04:28:32 (49212548257) | `4a33440` 11:31:26 | 04:40:15 (49213918239) | 263 s | 174 s | too close to call |
+| S24j | `93078b1` 2026-12-14 11:51:19 | 04:52:47 (49215346334) | `1c65b45` 11:53:23 | 05:01:12 (49216317809) | 124 s | 36 s | too close to call |
+| S24k | `e8b8d75` 2026-12-14 21:45:27 | 14:46:55 (49313147070) | `5018bb2` 22:01:19 | 15:02:50 (49316507850) | 952 s | 864 s | shown |
+| S24l | `602c70e` 2026-12-15 00:33:00 | 2026-12-14 17:34:29 (49349388904) | `fc0707f` 00:54:07 | 17:57:41 (49354190001) | 1,267 s | 1,178 s | shown |
+| S24m, the 60 | `0defe0b` 2026-12-15 02:08:52 | 2026-12-14 19:10:22 (49369206072) | `2abd62f` 02:18:54 | 19:20:25 (49371304936) | 602 s | 512 s | shown |
+| S24m, the 40 | `0defe0b` | as above | `8ca24f0` 02:24:16 | 19:25:47 (49372411738) | 924 s | 834 s | shown |
+
+**Where the order can't be shown from timestamps.**
+
+- **S24b** (both variants) was registered in a local commit 15 min 50 s before its results
+  commit, by the PC's clock, but the two reached GitHub in the same push (first CI run
+  48622056148, created 2026-12-10 18:55:51Z, holds both). So only the local commit order
+  shows the rule came first; GitHub doesn't. The README says as much.
+- **S24h** was committed 3 min 48 s before its choice on the 60 and 5 min 40 s before its
+  results on the 40, and GitHub had it 2 min 18 s and 4 min 10 s (by mixed clocks) before
+  those commits: too close to call. The README records no run start time for it.
+- **S24i** and **S24j** were committed 4 min 23 s and 2 min 4 s before their results. Both
+  score saved answers, and the README says the answers they change had been read and counted
+  before each rule was written, so for these two the registration fixes the reading, not
+  blindness to the data; the README calls each result "the count".
+
+For the others the README adds the start of the first model run or retrieval, by the PC's
+clock: S24k's first model load at 21:48:45 (about 14:50:02Z, after the registration's CI run
+at 14:46:58Z), S24l's at 00:38:07 (about 17:39:32Z, after its push at 17:34:29Z and CI run at 17:34:31Z), and S24m's first run at
+02:12:39 (about 19:14:01Z, after 19:10:22Z), with its choice on the 60 on GitHub (19:20:25Z)
+before the first run on the 40 (02:19:08, about 19:20:30Z). That last gap is about 5 s by mixed
+clocks, too close to call on its own; the choice was committed 602 s after the registration.

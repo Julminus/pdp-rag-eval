@@ -60,6 +60,7 @@ every request, with an evaluation gate in CI.
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
+- All 12 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
