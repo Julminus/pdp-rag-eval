@@ -23,7 +23,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 |---|---|---|
 | Default setup (clause chunks, dense retrieval, qwen2.5:7b) | answers **0.72** of the 60 golden questions with citations that all exist in the law and include an expected ("gold") article (4,096-token context; 0.73 at the matrix's 8,192); refuses **10 of 10** off-topic questions | [Answers](#answers-with-citations-measured) |
 | Retrieval | a gold article in the top 3 for **0.83** of the 60 (clause chunks, dense) | [Retrieval](#retrieval-measured-on-60-questions) |
-| 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
+| 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups answer significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
 
@@ -36,23 +36,9 @@ pieces: the law as clean, structured text, a pgvector index, three retrievers an
 reranker, a 60-question golden set, answers that cite their articles, scored by
 [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic citation checks,
 the experiment matrix below that compares the setups, and an API and a chat page that trace
-every request, with an evaluation gate in CI.
+every request, with an evaluation gate in CI. The main results are in the table above;
+besides those:
 
-- With its default setup (one chunk per clause, dense retrieval, qwen2.5:7b), the assistant
-  answers 0.72 of the 60 golden questions with citations that all exist in the law and
-  include a gold article (0.73 with the 8k context the matrix used), and refuses all 10
-  off-topic questions.
-- Eighteen setups (chunking × retriever × reranker) were measured on retrieval and on
-  answers; on 60 questions none is significantly better than the default, and all six
-  512-word-window setups answer significantly worse (0.40 to 0.55), even those that
-  retrieve as well as the default.
-- Citation checks in code catch what the LLM judge misses (citations to clauses that don't
-  exist), but not a real clause cited for the wrong point: see
-  [the five worst answers](#where-it-goes-wrong-the-five-worst-answers).
-- Neither of the two most promising fixes made a detectable difference on 40 new questions
-  that were written and committed, with each test's rule, before any model saw them: one
-  shows each clause's whole article, the other asks for full sentences that keep their
-  citations ([details](#both-on-40-new-questions-measured)).
 - No BM25 weight in the hybrid was shown to beat dense retrieval alone. On clause chunks,
   with weights 0, 0.25, 0.5, 0.75 and 1 chosen on the 60 by a rule committed first, the
   best weight was 0, dense itself ([details](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)).
