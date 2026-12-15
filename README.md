@@ -66,6 +66,8 @@ every request, with an evaluation gate in CI.
 
 ## The experiment matrix
 
+Every results file, with how it was made, is listed in [`docs/results/README.md`](docs/results/README.md).
+
 Every chunking × retriever × reranker cell, measured twice: does retrieval put a gold
 article in the top 3, and does the generator then answer with valid citations that include
 a gold article (the share of the 60 golden questions). From
