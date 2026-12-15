@@ -449,6 +449,10 @@ def refusals(items: Sequence[dict[str, Any]], current: str) -> list[str]:
     first = next((line for line in pushed if line.startswith("started")), None)
     if first and not first.endswith(f" on {current}"):
         out.append(f"the server is {current}, not the first attempt's")
+    # a void or crashed attempt's answers may have been seen: nothing may change after it
+    first_head = first.split()[2] if first else None  # "started at <head> on ..."
+    if first_head and git("diff", "--quiet", first_head, "HEAD", "--", *map(str, paths)).returncode:
+        out.append("the registered files changed since the first attempt started")
     if CACHE.exists() and any(CACHE.iterdir()):
         out.append(f"{rel(CACHE)} is not empty: delete it (a new attempt starts empty)")
     gib = commit_gib()
@@ -532,7 +536,8 @@ def write(path: Path, data: Any) -> None:
 
 
 WATCHDOG = (
-    "Read the memory watchdog's log for the run's window, add one line to attempts.txt "
+    "Before opening answers.json (prereg, pre-run correction), read the memory watchdog's "
+    "and the server's logs for the run's window, add one line to attempts.txt "
     "(`<time> watchdog: none`, or `<time> watchdog: void: <its lines>`, the time with no "
     "spaces, e.g. 2026-12-17T01:00:00+00:00), commit and push it, then run `summary`."
 )

@@ -245,7 +245,8 @@ def test_run_refuses_unless_everything_is_committed_pushed_and_as_registered(
 
     # an attempt: its start line is published by `run` itself, before any request
     monkeypatch.setattr(cs, "now", lambda: "t")
-    cs.attempt("started at abc on b1")
+    head = cs.git("rev-parse", "HEAD").stdout.strip()
+    cs.attempt(f"started at {head} on b1")
     cs.publish("data: attempt", cs.OUT / cs.LOG)
     (repo / "cache").mkdir()
     (repo / "cache/entry").write_text("{}", encoding="utf-8")
@@ -262,7 +263,7 @@ def test_run_refuses_unless_everything_is_committed_pushed_and_as_registered(
     cs.attempt("crash: the server stopped")
     cs.publish("data: crash", cs.OUT / cs.LOG)
     assert cs.refusals([], "b1") == []
-    cs.attempt("started at abc on b1")
+    cs.attempt(f"started at {head} on b1")
     cs.publish("data: attempt 2", cs.OUT / cs.LOG)
 
     cs.attempt("finished: answers.json written")
@@ -287,6 +288,10 @@ def test_run_refuses_unless_everything_is_committed_pushed_and_as_registered(
         "committed memory 30.50 GB > 28.0 GB",
         "the prompts differ from the registered ones (PROMPTS_SHA256)",
     ]
+    # an amendment after a void attempt (whose answers were public) is refused too
+    git(repo, "commit", "-q", "-am", "amended after the void attempt")
+    git(repo, "push", "-q", "origin", "main")
+    assert "the registered files changed since the first attempt started" in cs.refusals([], "b1")
     monkeypatch.setattr(cs, "commit_gib", lambda: None)
     monkeypatch.setattr(cs.sys, "platform", "win32")
     assert "committed memory could not be read" in cs.refusals([], "b1")
