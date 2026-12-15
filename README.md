@@ -46,7 +46,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 12 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 12 pre-registered tests on one page, nulls included, plus one registered and not yet run, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -234,7 +234,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-15): 146 (141 run in CI, 26 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-16): 172 (167 run in CI, 26 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
 Ollama/bge-m3 tests (which use pgvector too).
 
@@ -1512,7 +1512,14 @@ or higher. A later pass fixed two low findings (`16445b1`): a citation range
 expanded to 21 articles where the fix that bounded it says 20 (no saved answer cites a range
 that wide, and both rescoring scripts rebuild their results byte for byte), and
 `_ideal_dcg`'s docstring called its greedy ideal optimal, which it is not in general (on this
-law's three chunkings and 100 questions it equals the exhaustive ideal).
+law's three chunkings and 100 questions it equals the exhaustive ideal). On 2026-12-16 a
+check of what an answer says (does each cited clause support it?) was built and
+pre-registered without running it (`1b6b056`, the registration `030a224`, pushed before any
+model ran the check). Four fresh Opus reviewers read the code and the registration before
+it was pushed, the last only the previous round's fixes; their findings (a sentence
+splitter that cut list answers apart, README cases missing from the catch set, ways to
+re-run after seeing a result, Windows line endings that the commit hook would have
+rejected) are fixed and listed at the end of the registration.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1564,7 +1571,15 @@ checked).
    refusals left, en-22 and ho-id-18 were shown only the gold clause that doesn't answer
    (retrieval), and ho-id-16 is a real false refusal on a negative question (do old rules lapse?) with its gold
    shown. The wrong answers without the gold clause point to in-topic unanswerable questions
-   (item 1) and a check of what an answer says, not to another wording. A hybrid that weighs BM25 by the
+   (item 1) and a check of what an answer says, not to another wording. That check is now
+   **built and pre-registered, not yet run** (2026-12-16): a judge reads each cited clause's
+   text from the law and says whether it supports what the answer says where it cites it
+   ([`src/pdp_rag_eval/support.py`](src/pdp_rag_eval/support.py), run by
+   [`scripts/citation_support.py`](scripts/citation_support.py)). The
+   [registration](docs/prereg-s24o-citation-support.md) fixes the 262 saved answers it reads,
+   the 15 known wrong-point citations it should catch (at least 11 to pass), and a limit of
+   10% on the 172 answers the code checks call fully correct. The run waits for a night with
+   memory for the 14B judge. A hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language
