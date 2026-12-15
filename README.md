@@ -1,12 +1,13 @@
 # pdp-rag-eval
 
-A bilingual (Indonesian and English) question-answering assistant over Indonesia's Personal
-Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, with retrieval and generation
-measured, not assumed: the law as clean, structured text, a pgvector index, three
-retrievers and a reranker, a 60-question golden set, answers that cite their articles,
-scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic
-citation checks, the experiment matrix below that compares the setups, and an API and a
-chat page that trace every request, with an evaluation gate in CI.
+A bilingual (Indonesian and English) assistant that answers questions about Indonesia's
+Personal Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, and is asked to cite the
+articles it relies on, with retrieval and generation measured, not assumed: a 60-question
+golden set, 18 retrieval setups, each scored on retrieval and on answers, citations checked
+in code, answers scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit), and an
+evaluation gate in CI. Claude Code wrote the code, the tests and this README, and Claude
+wrote the golden set and the 40 held-out questions, which no lawyer or native speaker has
+read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 
 [![CI](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Julminus/pdp-rag-eval/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
@@ -15,14 +16,27 @@ chat page that trace every request, with an evaluation gate in CI.
 
 > **Not legal advice.** A model answering from a statute can be wrong; the numbers below say
 > how often.
->
-> **Status:** the six planned sessions are done (the text and the index; retrieval and the
-> golden set; cited answers; the experiment matrix; the API, the UI and the gate; this
-> write-up), and all 18 answer cells of the matrix have run.
 
 ![The chat page: an English question, the answer citing Pasal 8, the citation checked](docs/img/ui-s23.png)
 
-**In brief:**
+| At a glance | | Source |
+|---|---|---|
+| Default setup (clause chunks, dense retrieval, qwen2.5:7b) | answers **0.72** of the 60 golden questions with citations that all exist in the law and include an expected ("gold") article (4,096-token context; 0.73 at the matrix's 8,192); refuses **10 of 10** off-topic questions | [Answers](#answers-with-citations-measured) |
+| Retrieval | a gold article in the top 3 for **0.83** of the 60 (clause chunks, dense) | [Retrieval](#retrieval-measured-on-60-questions) |
+| 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
+| What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
+| Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
+
+## In brief
+
+The six planned sessions are done (the text and the index; retrieval and the golden set;
+cited answers; the experiment matrix; the API, the UI and the gate; this write-up), and all
+18 answer cells of the matrix have run. Later sessions added the tests further down. The
+pieces: the law as clean, structured text, a pgvector index, three retrievers and a
+reranker, a 60-question golden set, answers that cite their articles, scored by
+[llm-evalkit](https://github.com/Julminus/llm-evalkit) and by deterministic citation checks,
+the experiment matrix below that compares the setups, and an API and a chat page that trace
+every request, with an evaluation gate in CI.
 
 - With its default setup (one chunk per clause, dense retrieval, qwen2.5:7b), the assistant
   answers 0.72 of the 60 golden questions with citations that all exist in the law and
