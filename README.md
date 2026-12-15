@@ -1497,7 +1497,15 @@ asking for `[Pasal 1]` was tested on the 60 and the 40 (its rule pushed before a
 two fresh reviews). On 2026-12-15 a prompt that calibrates refusal was tested against a
 control sentence on the 60 and the 40, and BM25 weights below 0.25, and on 512-word
 windows, were chosen on the 60 and tested on the 40, retrieval only (each rule pushed before
-any run; two fresh reviews of each, and a third of their fixes).
+any run; two fresh reviews of each, and a third of their fixes). The last fixes of each of
+these had no reviewer of their own, so on 2026-12-15 two more fresh Opus reviewers read them
+(the second round's fixes for the six sessions, and the last fixes from the routed hybrid to
+the BM25 weights below 0.25), each given the findings the fix was meant to address. Every fix
+held, but three counts in this README were wrong, each now corrected from its results file
+(`54d276d`): 16 refusals, not 15; five of the twelve routed-hybrid comparisons with no
+discordant question, not four; and which per-language BM25 choices came from the tie rule.
+None changes a conclusion, and a fresh review of that commit found nothing of medium severity
+or higher.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
