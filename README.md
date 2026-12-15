@@ -231,9 +231,9 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-15): 144 (139 run in CI, 29 of them against a real pgvector; the 5 chat-page
+The tests (2026-12-15): 146 (141 run in CI, 26 of them against a real pgvector; the 5 chat-page
 tests skip as one item without the ui extra), 94% branch coverage in CI, plus 3 opt-in
-Ollama/bge-m3 tests.
+Ollama/bge-m3 tests (which use pgvector too).
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
 
@@ -881,9 +881,10 @@ windows at every weight.
   reranker would choose 0.5 or more (0.75) and beat dense by 1 to 4 on the 40 (it was 0);
   windows with the reranker would tie at every weight and choose 0 (they did); the
   Indonesian weights would be the same or lower and not significant (they were).
-- hit@5, clause-level hit@3 and every weight's scores by language on the 40 are in
+- hit@5, clause-level hit@3 and every weight's hit@3 by language on the 40 are in
   `summary.json`. Besides MRR, these move against a chosen weight: hit@5 on windows (0.75:
-  38 of 40 against dense's 39; the Indonesian 0.5: 18 of 20 against 19), and at 0.1 on
+  38 of 40 against dense's 39; the Indonesian 0.5: 18 of 20 against 19, counted from
+  `heldout-w0.5.json` and `heldout-w0.json`), and at 0.1 on
   clauses the Indonesian questions' hit@3 (15 of 20 against 16, offset by the English 18
   against 17).
 
@@ -1492,7 +1493,10 @@ on the 60 and tested on the 40, retrieval only (its rule committed first; two fr
 and Pasal 1's definition numbers, cited as articles and then as clauses, were read as Pasal 1
 in the saved answers (each rule committed first; fresh reviews of each). That night a prompt
 asking for `[Pasal 1]` was tested on the 60 and the 40 (its rule pushed before any model ran;
-two fresh reviews).
+two fresh reviews). On 2026-12-15 a prompt that calibrates refusal was tested against a
+control sentence on the 60 and the 40, and BM25 weights below 0.25, and on 512-word
+windows, were chosen on the 60 and tested on the 40, retrieval only (each rule pushed before
+any run; two fresh reviews of each, and a third of their fixes).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
