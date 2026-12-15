@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -69,3 +70,12 @@ def test_confirm_decides_by_the_rule(monkeypatch: pytest.MonkeyPatch) -> None:
     out = bw.confirm({"plain": chosen, "+rerank": chosen})
     assert out["decision"] == "no answer-level test"
     assert out["plain"]["chosen"]["weight"]["vs_plain_hybrid"]["only_this"] == 7
+
+
+def test_the_committed_choice_and_summary_are_what_the_script_makes() -> None:
+    # S24h's numbers (and the README's) come from its saved runs; S24m generalised the
+    # functions this uses, and this keeps them reproducing S24h's files byte for byte
+    selection = (bw.OUT / "selection.json").read_text(encoding="utf-8")
+    assert json.dumps(bw.select(), indent=1) + "\n" == selection
+    made = json.dumps(bw.confirm(json.loads(selection)), indent=1) + "\n"
+    assert made == (bw.OUT / "summary.json").read_text(encoding="utf-8")

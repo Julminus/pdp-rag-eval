@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -81,3 +82,11 @@ def test_select_chooses_per_language_and_stops_on_a_failed_check(
     monkeypatch.setattr(lw, "check", lambda *_: ["a row moved"])
     with pytest.raises(SystemExit, match="a row moved"):
         lw.select()
+
+
+def test_the_committed_choice_and_summary_are_what_the_script_makes() -> None:
+    # every number in S24m's files (and so the README's section) comes from the 20 saved runs
+    selection = (lw.OUT / "selection.json").read_text(encoding="utf-8")
+    assert json.dumps(lw.select(), indent=1) + "\n" == selection
+    made = json.dumps(lw.confirm(json.loads(selection)), indent=1) + "\n"
+    assert made == (lw.OUT / "summary.json").read_text(encoding="utf-8")
