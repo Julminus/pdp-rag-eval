@@ -354,7 +354,7 @@ What that says:
   on the test set, so it was tested later as an opt-in flag, with its rule committed first:
   [a prompt that asks for full sentences](#a-prompt-that-asks-for-full-sentences-measured).
 - **The judge is not a refusal grader.** llm-evalkit's rubric was written for chat: its
-  lowest anchors name "a refusal" as a failure. Here the judge scored the 15 refusals
+  lowest anchors name "a refusal" as a failure. Here the judge scored the 16 refusals
   anywhere from 1 to 5 on helpfulness, and gave a correct one (id-27, no gold in the
   context) faithfulness 1. So refusals are measured by the fixed line, and the judge means
   above leave them out.
@@ -755,8 +755,9 @@ Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 6
 
 - **On the 60, without the reranker, hit@3 falls as BM25's weight rises,** in English and in
   Indonesian. With the reranker, 0 and 0.25 tie at 53, and the tie goes to 0; the Indonesian
-  questions stay at 26 of 30 at every weight. Each language alone also chose 0 (with the reranker,
-  Indonesian only by the tie rule), so the per-language weight is dense too. BM25 doesn't
+  questions stay at 26 of 30 at every weight. Each language alone also chose 0 (every one of these
+  choices but English without the reranker by the tie rule), so the per-language weight is
+  dense too. BM25 doesn't
   help even the Indonesian questions on
   clause chunks: without the reranker, 25 of 30 at 0 and at 0.25, 22 at 1.
 - **Since the 60 chose dense, there was no test against dense on the 40, and no
@@ -1564,9 +1565,9 @@ checked).
    512-word windows (5 against 2, p = 0.45), where BM25 may help the Indonesian questions
    without the reranker.
    With the reranker the routed and dense versions are identical on every chunking (the
-   plain hybrid is 3 questions behind on clauses, level elsewhere). Four of the twelve
-   comparisons have no discordant question, so eight were really tested, and neither
-   p under 0.05 survives a correction for eight. So a language weight was worth an
+   plain hybrid is 3 questions behind on clauses, level elsewhere). Five of the twelve
+   comparisons have no discordant question, so seven were really tested, and neither
+   p under 0.05 survives a correction for seven. So a language weight was worth an
    answer-level test only with a BM25 weight below 1, chosen on new questions. That is now
    [measured](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40) on clause chunks: the 60
    chose weight 0, which is dense, with and without the reranker and for each language
