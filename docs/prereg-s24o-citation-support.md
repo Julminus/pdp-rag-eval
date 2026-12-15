@@ -380,3 +380,35 @@ The second review's lows acted on: the judge's Modelfile is a guarded input, raw
 are saved, a repeated bracket is listed each time, the id-03 note above, and tests of `run`
 itself and of each refusal message. Not acted on: the judge's digest is recorded by the run,
 not registered here (reading it needs Ollama, which wasn't started for this registration).
+
+## Pre-run correction, 2026-12-16 (fifth review; no model had run the check)
+
+Appended after `030a224`, before any attempt; the text above is unchanged. A fifth fresh Opus
+reviewer read the final code and this file. Nothing here was decided from data: none exists.
+
+- **Medium: amendments after a seen attempt.** A void or crashed attempt leaves its verdicts
+  readable (`answers.json` on GitHub, or the reply cache), and nothing stopped the check, its
+  inputs or the rule from being amended before the next attempt. Now nothing registered may
+  change once an attempt has started: `run` refuses unless this file, the inputs and the
+  seven answer files are unchanged since the commit named in the first `started` line (a
+  test covers it). Corrections like this one are possible only before that line exists.
+- **Medium: the void decision, by hand, after the verdicts are public.** `answers.json` is
+  pushed before the watchdog line is written, and the text above names neither the log nor
+  what counts as acting, so whether a run is void could be chosen after seeing it. Fixed:
+  - The watchdog is the sprint's evalkit commit watchdog (`commit-watchdog-evalkit.ps1`,
+    outside this repository), started before `run`. Its log's times are local (UTC+7, no
+    zone), so the window is the `started` and `finished` times plus 7 hours.
+  - Acting is any line of its log in the window other than a `peak` line (a `reset at`, a
+    `stopping`, a `restart`, a note). The private server runs with its log saved to a file;
+    a `Listening on` line in the window, or a second `loading model via llama-server` line
+    (the first is the judge's load), is a restart.
+  - The line is `watchdog: none` when there is none of these, else `watchdog: void: ` and
+    those lines verbatim, joined by ` | `. It is written, committed and pushed **before
+    `answers.json` is opened** or anything in it is read. A missing or unreadable log is not
+    a reason to void: the line is `watchdog: none`, and the README says the log was missing.
+- **Low, not changed.** A fully correct answer flagged `error` counts as not flagged in
+  Primary 2 (the worst case is reported). The largest prompt is the server's own count, which
+  may leave out a few cached prefix tokens; the margin (about 2,000 of 7,680 tokens) makes
+  that moot. `answers.json` is estimated at about 650 KB even with three 450-character replies
+  per request; only replies near 512 tokens throughout would pass the hook's 1,000 KB limit,
+  which would stop the run as a crash.

@@ -1519,7 +1519,10 @@ model ran the check). Four fresh Opus reviewers read the code and the registrati
 it was pushed, the last only the previous round's fixes; their findings (a sentence
 splitter that cut list answers apart, README cases missing from the catch set, ways to
 re-run after seeing a result, Windows line endings that the commit hook would have
-rejected) are fixed and listed at the end of the registration.
+rejected) are fixed and listed at the end of the registration. A fifth review, also before
+any run, added a dated pre-run correction there: nothing registered may change once an
+attempt has started, and whether a run is void is read from named logs before its answers
+are opened.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
