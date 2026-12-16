@@ -43,6 +43,25 @@ def s24p(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(cs, key, value)
 
 
+def test_s24p_plan_gives_the_registered_counts_and_prompt_hash(s24p: None) -> None:
+    # the numbers docs/prereg-s24p-new-answers.md (Part 2) registers; a change is an amendment
+    assert cs.plan(list(cs.answers())) == {
+        "distinct answers": 312,
+        "refusals (not checked)": 43,
+        "answers without a bracketed citation": 52,
+        "citations": 266,
+        "citations of a clause the law doesn't have (no request)": 7,
+        "range citations": 0,
+        "catch set": 23,
+        "catch set by tier": {"no-gold": 23, "unanswerable": 0},
+        "catch set, distinct questions": 15,
+        "fully correct answers": 178,
+        "fully correct, distinct questions": 82,
+        "every citation valid, no gold article cited": [],
+        "prompts sha256": "f6ccc5b9bf564b55e27c040960d5ef5c0eb15590a93be7ed8873a544d3e586dd",
+    }
+
+
 def test_the_prompts_are_s24ls_default_arm_rebuilt_from_its_recorded_contexts() -> None:
     # all 110 hit the reply cache of S24l's default arm (docs/prereg-s24p-new-answers.md),
     # so this is that run's prompts byte for byte; the hash pins them

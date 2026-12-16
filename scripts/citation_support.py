@@ -148,7 +148,8 @@ STUDIES: dict[str, dict[str, Any]] = {
         "SAME_CHECK_AS": "030a224",
         "SAME_SERVER_AS": "ollama 0.40.18 judge "
         "af304f5cbd06a0b1aed7ea71216aaadddd05c2028dd706a5e465873306e0dd60",
-        "PROMPTS_SHA256": "not registered yet",
+        # `plan --study s24p` on the pushed answers (prereg Part 2)
+        "PROMPTS_SHA256": "f6ccc5b9bf564b55e27c040960d5ef5c0eb15590a93be7ed8873a544d3e586dd",
     }
 }
 

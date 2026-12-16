@@ -236,3 +236,49 @@ uv run python scripts/citation_support.py summary --study s24p  # -> summary.jso
 ## Part 2
 
 Appended after the answers were committed and pushed, before any judge request.
+
+**Order.** Part 1 was pushed in `40e26d9` (code in `29ab8b1` and `769213c`, before it). The
+answers were generated after that push (2026-12-17 02:04 to 02:08 local time, the private
+server's log) and committed and pushed unread in `05bfabe`. This part, with the registered
+hash in the script and a test that pins the counts below, is committed and pushed before any
+judge request.
+
+**What was printed between generation and this part** (nothing else was opened): the generate
+script's three lines (110 answers per model and the file written); each file's header
+(generator, the contexts' source files, the prompts' hash `1b030262…`, the run id, the
+largest prompt + reply: llama3.1:8b 1,913, gemma3:12b 1,433, sailor2:8b 2,117 tokens, under
+the 4,096-token context all three ran with, as the server's log shows) and its count of failed
+answers (0 in each); `plan --study s24p` (below); and these counts per generator, from code:
+distinct answers first seen in each file, refusals, answers without a bracket, catch-set and
+fully correct answers, the catch set by language, and the longest prompt in characters. No
+answer's text was printed.
+
+**`uv run python scripts/citation_support.py plan --study s24p`:**
+
+| | All | llama3.1:8b | gemma3:12b | sailor2:8b |
+|---|---|---|---|---|
+| Distinct answers (first seen in) | **312** | 110 | 95 | 107 |
+| Refusals (no request) | 43 | 28 | 1 | 14 |
+| Without a bracketed citation (no request) | 52 | 8 | 0 | 44 |
+| **Catch set** (all tier no-gold) | **23**, on 15 questions | 7 | 10 | 6 |
+| **Fully correct** | **178**, on 82 questions | 64 | 78 | 36 |
+
+18 of the 330 answers repeat another generator's answer word for word and are counted once,
+under the first file (gemma3:12b's 15 and sailor2:8b's 3, all repeats of an earlier file's).
+266 citations, 7 of a clause the law doesn't have, so **259 judge requests** before re-asks;
+the longest prompt is 4,799 characters. No answer cites a range. **The unanswerable tier is
+empty**: no answer to an unanswerable question cites a clause the law has. The catch set is 14
+Indonesian and 9 English answers with 34 wrong citations between them. Of the 178 fully
+correct answers, 166 cite only gold clauses (the stricter set reported). The prompts' hash:
+`f6ccc5b9bf564b55e27c040960d5ef5c0eb15590a93be7ed8873a544d3e586dd` (`PROMPTS_SHA256` for
+`--study s24p`).
+
+**The rule in counts.** Both floors are met (23 ≥ 10, 178 ≥ 40), so the verdict is decided by
+the shares: **"fit as a screen" at 17 or more of 23 caught** (17/23 = 0.739 ≥ 11/15) **and 17
+or fewer of 178 flagged** (0.096; 18 is 0.101); **"misses" at 10 or fewer caught** (10/23 =
+0.435 ≤ 7/15); 11 to 16 is "partial". 17 of 23 has an exact 95% interval of 0.52 to 0.90; the
+23 fall on 15 questions (8 more answers than questions: some questions are in it for two or three generators), so the real
+uncertainty is wider. 17 of 178 has 0.057 to 0.149.
+
+Nothing in Part 1 changed. The only code change with this part: `PROMPTS_SHA256` and the test
+that pins these counts.
