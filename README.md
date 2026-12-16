@@ -1767,10 +1767,11 @@ none in the rule or the inputs.
 
 ## A revised question for the check, tested on fresh answers
 
-S24p and S24q pointed at the check's question rather than the judge: by Claude's post hoc,
-non-blind reading the judge compares the cited clause with the answer's statement but rarely
-asks whether the clause is about what the *question* asks. This test (S24r) rewrote the
-question and tested it on **fresh answers nobody had read**, with S24p's judge
+S24p and S24q pointed at the check itself (what the judge is asked and what it is shown)
+rather than which model judges: by Claude's post hoc, non-blind reading the judge compares
+the cited clause with the answer's statement but rarely asks whether the clause is about what
+the *question* asks. This test (S24r) rewrote the question (what the judge is shown is
+unchanged) and tested it on **fresh answers nobody had read**, with S24p's judge
 (qwen2.5:14b-8k), server build, code-made catch set and bar.
 
 **The revised question** ([`src/pdp_rag_eval/support_s24r.py`](src/pdp_rag_eval/support_s24r.py);
@@ -1870,7 +1871,7 @@ question (en-29's Pasal 33 as "lawful refusal to restrict data processing", en-1
 as "when the law comes into force"), and in two it named different points and still answered
 `supported` (en-07: "data portability to new provider" against "data transfer to another data
 controller"; id-17). The same happened on a flagged answer: in gemma3:4b's id-23 it named
-"deleting data" against "stopping processing" and still passed Pasal 40 ayat (2). Making it
+deleting data against stopping processing (in Indonesian) and still passed Pasal 40 ayat (2). Making it
 name the points didn't make it act on them. **The 13 flags**: 6 are real errors every code check passes
 (gemma3:4b's id-03, the general scope of Pasal 2 ayat (1) for a personal phone book, which
 ayat (2) exempts; id-18, a fragment that never states the consequence; id-23, S24o's "delete
@@ -2211,8 +2212,12 @@ generated and pushed unread (`ad6f7d6`); the second part, with the counts and bo
 hashes, was pushed (`d29bb9c`) before the first test judge request; then each arm pushed its
 start line, its answers, the watchdog line and its summary (`b43acd8`, `3415b80`, `0dbed76`;
 `3d9025b`, `9458fb8`, `564f322`, `0adf9bc`, `cabb6b9`), and this README's section was written
-afterwards. No reviewer read the registration before it was pushed; fresh reviews come after
-the run. CI could not confirm these commits: every run from 20:17Z on failed before the tests,
+afterwards. No reviewer read the registration before it was pushed. A review after the run
+found medium problems in the write-up, fixed in `c642f22` (wording only): the wrong
+expectation wasn't fully reported, two claims went further than the numbers (the dev gain's
+cause, "traded false alarms for catches" on fresh answers), and What's next still read as if
+the revised question were untried. A second review checked those fixes against the
+registration, the run's files and the law text and changed only wording. CI could not confirm these commits: every run from 20:17Z on failed before the tests,
 pulling `pgvector/pgvector` from Docker Hub (HTTP 429, rate limit), the reviewers' commits too;
 locally 208 passed and 29 skipped (no Postgres).
 
@@ -2296,10 +2301,10 @@ checked).
    13 of 113 fully correct answers ("catches, but flags too many"); S24o's question on the
    same answers was "partial" (16 caught, 12 flagged), and the two differ by one or two
    answers either way, no measurable difference. By Claude's post hoc, non-blind reading,
-   the judge named the two points but misdescribed the clause or ignored a mismatch it had
-   named. So this rewording didn't close the gap (22 answers can't show a small gain, so it
+   on its misses the judge named the two points but misdescribed the clause or ignored a
+   mismatch it had named. So this rewording didn't close the gap (22 answers can't show a small gain, so it
    isn't shown to be no better either); the other untried lever is what the judge is shown (the clauses a cited clause refers to, and
-   the answer's other citations, so it can see which part each one covers), tested the same
+   the text of the other clauses the answer cites, so it can see which part each one covers), tested the same
    way on answers nobody has read. A
    hybrid that weighs BM25 by the
    question's language has a
