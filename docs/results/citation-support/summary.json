@@ -1,0 +1,383 @@
+{
+ "primary": {
+  "caught": "11 of 15",
+  "fully correct answers flagged not supported": "15 of 172",
+  "flag rate": 0.087
+ },
+ "verdict": "fit as a screen",
+ "secondary": {
+  "caught by tier": {
+   "sentence": "5 of 6",
+   "question": "6 of 9"
+  },
+  "caught, unclear counted": 12,
+  "other known wrong answers caught": "5 of 9",
+  "fully correct flagged, unclear counted": 27,
+  "fully correct flagged, error counted as flagged": 15,
+  "fully correct flagged, distinct questions": "10 of 75",
+  "catch set, each": {
+   "generation-s21.json id-12": [
+    [
+     "Pasal 33",
+     "not_supported"
+    ]
+   ],
+   "generation-s21.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "generation-s21.json id-25": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "generation-s21.json en-07": [
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 55 ayat 1",
+     "unclear"
+    ]
+   ],
+   "generation-s21.json en-29": [
+    [
+     "Pasal 33",
+     "supported"
+    ]
+   ],
+   "generation-s22/structural-dense.json id-19": [
+    [
+     "Pasal 25 ayat 2",
+     "supported"
+    ],
+    [
+     "Pasal 33",
+     "not_supported"
+    ]
+   ],
+   "sentences/sentences.json en-09": [
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "heldout/default.json ho-id-15": [
+    [
+     "Pasal 71 ayat 4",
+     "supported"
+    ]
+   ],
+   "heldout/cited-sentences.json ho-id-03": [
+    [
+     "Pasal 13 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "heldout/cited-sentences.json ho-id-11": [
+    [
+     "Pasal 36",
+     "not_supported"
+    ],
+    [
+     "Pasal 35",
+     "not_supported"
+    ]
+   ],
+   "heldout/cited-sentences.json ho-id-19": [
+    [
+     "Pasal 13",
+     "not_supported"
+    ]
+   ],
+   "refusal-prompt/golden/calibrate-refusal.json id-03": [
+    [
+     "Pasal 2 ayat 1",
+     "unclear"
+    ]
+   ],
+   "refusal-prompt/golden/calibrate-refusal.json id-25": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "refusal-prompt/golden/calibrate-refusal.json en-09": [
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "refusal-prompt/heldout/calibrate-refusal.json ho-en-13": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ]
+  },
+  "other known wrong answers, each": {
+   "sentences/sentences.json id-12": [
+    [
+     "Pasal 33",
+     "not_supported"
+    ]
+   ],
+   "sentences/sentences.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "sentences/sentences.json en-07": [
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "sentences/sentences.json en-29": [
+    [
+     "Pasal 33",
+     "supported"
+    ],
+    [
+     "Pasal 41 ayat 2",
+     "supported"
+    ]
+   ],
+   "heldout/default.json ho-en-18": [
+    [
+     "Pasal 10",
+     "not_supported"
+    ]
+   ],
+   "heldout/cited-sentences.json ho-en-18": [
+    [
+     "Pasal 10",
+     "not_supported"
+    ]
+   ],
+   "refusal-prompt/golden/calibrate-refusal.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "refusal-prompt/golden/calibrate-refusal.json en-07": [
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 55 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "refusal-prompt/heldout/calibrate-refusal.json ho-id-19": [
+    [
+     "Pasal 1",
+     "supported"
+    ]
+   ]
+  },
+  "flags, fully correct": {
+   "supported": 145,
+   "not_supported": 15,
+   "unclear": 12
+  },
+  "flags, every citation valid but no gold article cited": {
+   "supported": 2
+  },
+  "flags, all": {
+   "supported": 159,
+   "refused": 30,
+   "not_supported": 45,
+   "unclear": 14,
+   "no_citation": 14
+  },
+  "citation verdicts by language": {
+   "id": {
+    "supported": 82,
+    "not_supported": 20,
+    "unclear": 5
+   },
+   "en": {
+    "not_supported": 34,
+    "supported": 110,
+    "unclear": 10
+   }
+  },
+  "not supported by the check (no such clause)": 9,
+  "fully correct answers flagged (for a reading against the law)": [
+   {
+    "id": "id-08",
+    "file": "generation-s21.json",
+    "flagged": [
+     [
+      "Pasal 30 ayat 1",
+      "The excerpt supports the answer's claim that the company must update and correct personal data inaccuracies within 72 hours after receiving a request, but the excerpt does not mention the user's right to request such corrections."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "generation-s21.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt states that the controller of personal data must delete personal data if the subject withdraws consent, but it does not specify a time frame for this action."
+     ]
+    ]
+   },
+   {
+    "id": "en-24",
+    "file": "generation-s21.json",
+    "flagged": [
+     [
+      "Pasal 56 ayat 3",
+      "The excerpt states that if certain conditions (not specified in this excerpt) are not met, the Data Controller must ensure there are adequate and binding data protection measures. This implies that without such measures, data transfer is restricted, contradicting the answer's claim that data can still be sent abroad."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "generation-s22/structural-dense.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt mentions that the controller must delete personal data if the subject withdraws consent, but it does not specify the time frame for deletion."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "sentences/sentences.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt lists conditions under which personal data must be deleted, including when the data subject withdraws consent. However, it does not specify the time frame for deletion, which the answer claims is 'paling lambat 3 x 24 (tiga kali dua puluh empat) jam'."
+     ]
+    ]
+   },
+   {
+    "id": "en-18",
+    "file": "sentences/sentences.json",
+    "flagged": [
+     [
+      "Pasal 42 ayat 1",
+      "The excerpt lists three conditions under which a data controller must stop processing personal data, one of which is when the purpose of processing the data has been achieved. The answer correctly identifies this as a condition that forces a company to stop processing data, but it omits the other conditions mentioned in the excerpt."
+     ]
+    ]
+   },
+   {
+    "id": "en-24",
+    "file": "sentences/sentences.json",
+    "flagged": [
+     [
+      "Pasal 56 ayat 3",
+      "The excerpt states that if certain conditions (not specified in this excerpt) are not met, the data controller must ensure adequate and binding data protection. However, it does not explicitly state that data cannot be sent abroad if these conditions are not met."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-01",
+    "file": "heldout/default.json",
+    "flagged": [
+     [
+      "Pasal 3",
+      "The excerpt lists 'kerahasiaan' (confidentiality) as a value, which contradicts the answer's statement that it is not mentioned."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-18",
+    "file": "heldout/default.json",
+    "flagged": [
+     [
+      "Pasal 17 ayat 2",
+      "The excerpt states an exception to certain provisions for crime prevention and law enforcement, but it does not explicitly permit the use of surveillance camera recordings for identifying individuals in the context of criminal investigation."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-05",
+    "file": "heldout/cited-sentences.json",
+    "flagged": [
+     [
+      "Pasal 31",
+      "The excerpt specifies that the 'Pengendali Data Pribadi' must record all data processing activities, but the answer generalizes this to all companies without specifying the role of 'Pengendali Data Pribadi'."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-08",
+    "file": "heldout/cited-sentences.json",
+    "flagged": [
+     [
+      "Pasal 48 ayat 2",
+      "The excerpt states that notification of personal data transfer must be given before and after certain corporate actions, including the dissolution of a legal entity, but it does not specify what happens to the data or that the data subject will be informed about the transfer."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "heldout/cited-sentences.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt states that the processor must process personal data according to the controller's instructions, but it does not address whether the controller remains responsible for the processing when the processor follows those instructions."
+     ],
+     [
+      "Pasal 51 ayat 6",
+      "The excerpt states that if the processor processes data outside the controller's instructions and purposes, the processor becomes responsible. This supports the answer's statement that the processor becomes responsible for processing outside the controller's instructions, but it does not address whether the controller remains responsible for processing within the instructions."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "refusal-prompt/golden/calibrate-refusal.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt lists conditions under which personal data must be deleted, including when the data subject withdraws consent. However, it does not specify a time frame for deletion."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-03",
+    "file": "refusal-prompt/heldout/calibrate-refusal.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 2",
+      "The excerpt states that consent can be given electronically or nonelectronically, but it does not address the legal strength or equivalence of consent recorded in these different ways."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "refusal-prompt/heldout/calibrate-refusal.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt states that the data processor must process personal data based on the instructions of the data controller, but it does not address the responsibility of the data controller for the processing done by the data processor."
+     ]
+    ]
+   }
+  ]
+ },
+ "run": {
+  "judge requests (citations)": 252,
+  "errors": 0,
+  "error rate": 0.0,
+  "re-asks": 0,
+  "largest prompt of one request (tokens)": 1506,
+  "a request could pass the context": false
+ }
+}
