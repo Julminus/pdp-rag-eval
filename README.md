@@ -240,7 +240,8 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 
 The tests (2026-12-17, after S24r): 237 collected locally, 208 of them run without Postgres
 (the rest skip without pgvector, the ui extra or Ollama); at S24p, 180 ran in CI with 94%
-branch coverage (CI has not run since S24r: see How this was built). The pgvector tests run
+branch coverage (since S24r, CI's test jobs have failed before any test ran, on Docker Hub's
+rate limit: see How this was built). The pgvector tests run
 in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
@@ -1794,7 +1795,8 @@ after v1's numbers and before v2 ran:
 | v3: v2, but a rule that covers the case asked about is about it | 17 | 20 |
 
 v1 was frozen: the only version within 17 flags, and exactly at S24p's bar on the dev set,
-with no margin. Pushing for more catches (v2, v3) cost more false flags than it gained.
+with no margin. Pushing for more catches (v2, v3) cost more flags of fully correct answers
+than it gained in catches.
 
 **The rule, pushed before the fresh answers existed**
 ([`docs/prereg-s24r-revised-question.md`](docs/prereg-s24r-revised-question.md), part 1 in
@@ -1842,10 +1844,17 @@ Nothing in the default pipeline changes. S24o's question on the same answers cam
 "partial" (16 of 22, 12 of 113), so on these answers the original was one catch short and
 also one flag over. **The two questions did not differ measurably**: they agree on 19 of the
 22 catch-set answers and 106 of the 113 fully correct ones, and the differences (2 against 1
-catches, 4 against 3 flags) are far from significant. The dev set's gain (17 against 14) was
-not repeated; part of it was in-sample selection. The fresh catch set was also easier than
-S24p's for both questions (16 of 22 for S24o's question, against 14 of 23 on S24p's), so the
-fresh answers are not like-for-like with the dev set.
+catches, 4 against 3 flags) are far from significant; with 22 answers only a large
+difference could show, so this doesn't show the two are equally good either. The dev set's
+gain (17 against 14, 4 against 1) was not repeated (2 against 1); in-sample development may
+explain part of that, and the other, smaller generators the rest, and this test can't tell
+the two apart. The fresh catch set also looked easier than S24p's for both questions (16 of
+22 for S24o's question, against 14 of 23 on S24p's, itself a difference within noise), so the
+fresh answers are not like-for-like with the dev set. **The expectation written beforehand
+was wrong** on the flags (11.5%, expected 5 to 10%) and on S24o's question (16 of 22 caught,
+expected about 0.45 to 0.65 of the catch set; the paired table's 2 against 1 goes the
+expected way, but is too few to mean anything); the verdict it got was the one given 10%
+beforehand.
 
 **Post hoc, read by Claude after the runs, knowing the verdicts** (not blind, no person has
 checked it, not part of the rule). **The 5 misses**: 4 cite a clause for the wrong point, the
@@ -1860,7 +1869,9 @@ named points show how: in two misses the judge described the clause as if it wer
 question (en-29's Pasal 33 as "lawful refusal to restrict data processing", en-14's Pasal 74
 as "when the law comes into force"), and in two it named different points and still answered
 `supported` (en-07: "data portability to new provider" against "data transfer to another data
-controller"; id-17). Making it name the points didn't make it act on them. **The 13 flags**: 6 are real errors every code check passes
+controller"; id-17). The same happened on a flagged answer: in gemma3:4b's id-23 it named
+"deleting data" against "stopping processing" and still passed Pasal 40 ayat (2). Making it
+name the points didn't make it act on them. **The 13 flags**: 6 are real errors every code check passes
 (gemma3:4b's id-03, the general scope of Pasal 2 ayat (1) for a personal phone book, which
 ayat (2) exempts; id-18, a fragment that never states the consequence; id-23, S24o's "delete
 within 3 × 24 hours" error again, though flagged on the other citation; ho-en-03, "recorded
@@ -1873,16 +1884,21 @@ the maximum fine" faulted for "not comparing" with individuals; qwen2.5:3b's ho-
 correct extra statement on consent) and 2 are borderline (qwen2.5:3b's id-22, one bracket at
 the end of a list answer whose who-and-when come from ayat (1); gemma3:4b's id-25, the
 recipient's duty stated where Pasal 55 ayat (2) binds sender and recipient). So about 5 of 113
-are false alarms (about 4%); 3 of the 5 are the new prompt's: the judge faults a clause for
-not covering *all* of the question, even where the answer cites another clause for the rest,
-which the prompt says doesn't count. Of the 4 flags only the revised question raised, 3 are
+are false alarms (about 4%); 3 of the 5 are the new prompt's (ho-en-08, en-17, en-25): the
+judge faults a clause for not covering *all* of the question, even, in en-25, where the
+answer cites another clause for the rest, which the prompt says doesn't count. A second,
+equally post hoc read (a fresh Claude reviewer, also not blind) would move gemma3:4b's id-22
+to borderline: its flag is on ayat (3), wrongly, but its first sentence puts the public on
+ayat (1)'s 3 × 24-hour list, where ayat (3) says only "in certain cases" and sets no deadline. Of the 4 flags only the revised question raised, 3 are
 false alarms (ho-en-08, en-17, en-25) and 1 a real error (id-03).
 
-**What it shows, and what it doesn't.** Asking the question first did not change what this
-judge does much: on fresh answers it caught and flagged about as S24o's question did, and on
-the misses its own named points either misdescribed the clause or were ignored. The revised wording
-traded false alarms for catches on the dev set and did the same on fresh answers, so the bar
-(both halves at once) was missed on the flag side this time, by two answers. With 22 and 113
+**What it shows, and what it doesn't.** Asking the question first made no measurable
+difference to what this judge does: on fresh answers it caught and flagged about as S24o's
+question did (only a large difference could have shown), and, by the post hoc reading above,
+on the misses its own named points either misdescribed the clause or were ignored. On the
+dev set the revised wording gained catches at the cost of flags; on fresh answers the net
+difference was one catch and one flag, and the bar (both halves at once) was missed on the
+flag side, by two answers. With 22 and 113
 answers, a difference of one or two answers decides the verdict, and the catch set leans on
 gemma3:4b (14 of 22). The questions, gold annotations and contexts are S24o's; the generators
 are smaller (3 to 4B) than the dev set's (8 to 12B), so "fresh" and "other generators" are
@@ -2064,7 +2080,7 @@ the corrections then tell you if the transcription changed under them.
   With gemma3:12b as the judge [it caught 6](#the-same-check-with-another-judge-measured)
   (S24q, "misses"). A [revised question](#a-revised-question-for-the-check-tested-on-fresh-answers)
   caught 17 of 22 on fresh answers but flagged 13 of 113 correct ones (S24r, "catches, but
-  flags too many"), no measurably better than the original.
+  flags too many"), not measurably different from the original.
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
@@ -2263,24 +2279,26 @@ checked).
    **did not replicate**: it caught 14 of 23 answers citing no gold article (17 needed), though
    it flagged only 12 of 178 fully correct answers. By Claude's post hoc, non-blind reading
    every one of the 23 cites a clause for the wrong point (one borderline), and 6 of the 9 misses restate a clause for a question it isn't about,
-   so the next step is how the judge checks, not the catch set: for example, showing it the clauses a
+   so the next step was how the judge checks, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
-   provide. Until then it is not recommended as a screen. Changing the judge to gemma3:12b
+   provide (the second has since been tried: S24r, below). Until one passes, the check is not
+   recommended as a screen. Changing the judge to gemma3:12b
    [didn't help](#the-same-check-with-another-judge-measured) (S24q, pre-registered, the
    answers already read): it caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k had
    missed, and flagged 2 of 178; by Claude's post hoc, non-blind reading it passes clauses
-   that say the right thing about the wrong question. As registered, the next suspect is the
+   that say the right thing about the wrong question. As registered, the next suspect was the
    check itself (what the judge is shown and the question it is asked) rather than which
    model judges, though one other judge on 23 answers can't rule that out. A
    [revised question](#a-revised-question-for-the-check-tested-on-fresh-answers) (S24r: is
    the clause about what the question asks, then does it support the statement), developed on
    S24p's answers and tested, pre-registered, on 297 fresh ones, caught 17 of 22 but flagged
    13 of 113 fully correct answers ("catches, but flags too many"); S24o's question on the
-   same answers was "partial" (16, 12), and the two differ by a few answers either way. By
-   Claude's post hoc, non-blind reading, the judge named the two points but misdescribed the
-   clause or ignored a mismatch it had named. So rewording the question isn't the lever
-   either; what is left is what the judge is shown (the clauses a cited clause refers to, and
+   same answers was "partial" (16 caught, 12 flagged), and the two differ by one or two
+   answers either way, no measurable difference. By Claude's post hoc, non-blind reading,
+   the judge named the two points but misdescribed the clause or ignored a mismatch it had
+   named. So this rewording didn't close the gap (22 answers can't show a small gain, so it
+   isn't shown to be no better either); the other untried lever is what the judge is shown (the clauses a cited clause refers to, and
    the answer's other citations, so it can see which part each one covers), tested the same
    way on answers nobody has read. A
    hybrid that weighs BM25 by the
