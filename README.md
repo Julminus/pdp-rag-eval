@@ -27,7 +27,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
 | A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
-| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** wrong-point citations (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc reading all 23 are really wrong, and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
+| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point, and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
 
 ## In brief
 
@@ -1515,7 +1515,8 @@ its CI run created 2026-12-16 19:05:23Z; part 2, with the counts and the prompt 
   questions (the 60, the 40 and the 10 unanswerable) with the default prompt at temperature
   0, on the contexts the default setup (clause chunks, dense, no reranker) had retrieved and
   recorded for S22 and S24l ([`scripts/new_answers.py`](scripts/new_answers.py) rebuilds
-  them from the law by label; all 110 prompts were answered from S24l's reply cache, so they
+  them from the law by label, not through `pdp-rag generate`, which retrieves from Postgres,
+  not started that night; the registration says so; all 110 prompts were answered from S24l's reply cache, so they
   are that run's prompts byte for byte). No database or embedder ran, so only the generator
   changed. The answers were committed and pushed unread (`05bfabe`) before Part 2; only
   counts were printed.
@@ -1575,8 +1576,8 @@ Pasal 44 ayat (1)). So the catch rate on answers really wrong by this reading is
   for portability, which is Pasal 13), gemma3:12b's en-14 (Pasal 74's two-year adjustment for
   "when does the law come into force", which is Pasal 76; `unclear`), gemma3:12b's ho-en-12
   ("Yes" to sanctions for skipping an impact assessment, citing the duty, Pasal 34 ayat (1),
-  not the sanction, Pasal 57 ayat (1)) and sailor2:8b's ho-id-15 (Pasal 71 ayat (4), an
-  individual's substitute prison term, quoted for a corporation, which is Pasal 72 ayat (1);
+  not the sanction, Pasal 57 ayat (1)) and sailor2:8b's ho-id-15 (Pasal 71 ayat (4), the
+  general substitute prison term, quoted for a corporation, which is Pasal 72 ayat (1);
   S24o's miss again).
 - **Three say something their clause doesn't** (*sentence* tier): llama3.1:8b's id-12
   (Pasal 33's grounds for refusing to *change* data, and a ground for *destroying* it, given
@@ -1586,8 +1587,9 @@ Pasal 44 ayat (1)). So the catch rate on answers really wrong by this reading is
   borderline above.
 
 12 of the 23 are on the 7 questions where S24o's catch set already had a wrong citation
-(id-12, id-17, id-25, en-07, en-09, ho-id-11, ho-id-15), and they cite the same wrong clause
-(for ho-id-11, also its neighbour Pasal 35): other generators, the same retrieved context, the
+(id-12, id-17, id-25, en-07, en-09, ho-id-11, ho-id-15), and 11 of them cite the clause S24o's
+set had marked wrong (gemma3:12b's ho-id-11 cites only Pasal 35, which S24o's answer cited
+next to it): other generators, the same retrieved context, the
 same mistake. Of those 12, 6 were caught; of the other 11, 8. Too few to read anything into,
 and post hoc.
 
@@ -1619,7 +1621,9 @@ of the 9 misses are a clause restated for a question it doesn't answer, the kind
 registration expected the judge to pass. The answers are new, but the questions, gold
 annotations and contexts are S24o's, 12 of the 23 catch-set answers repeat S24o's wrong
 citations, and each generator brings its own style (44 of the 52 answers without a bracket
-are sailor2:8b's), so "out of sample" and "another generator" are mixed. One judge, one prompt and one server build, as in
+are sailor2:8b's), so "out of sample" and "another generator" are mixed. sailor2:8b shares
+the judge's base model; with 6 catch-set and 36 fully correct answers, whether that mattered
+can't be told. One judge, one prompt and one server build, as in
 S24o; no person labelled anything.
 
 **How it ran** (excerpts of the local logs in
@@ -1885,7 +1889,12 @@ judge request; the run then pushed its start line, its answers, the watchdog lin
 summary in that order (`2f2eb46`, `233b5a5`, `8baeba9`, `86599e3`), and this README's
 section was written afterwards. No reviewer had read the registration before it was pushed;
 fresh reviews of the code, the registration and the write-up come after the run, and what
-they change will be listed here.
+they change will be listed here. A fresh review of the write-up recounted every number from
+the JSON files (all matched), re-read the 23 catch-set and 12 flagged answers against the law
+(it agreed with the reading, though it counts gemma3:12b's ho-en-03 and ho-en-10 as judgement
+calls rather than clear errors, which would make 5 to 8 of the 178 false alarms), and changed
+only wording: the post hoc reading labelled non-blind where it was summarised, and the catch
+set called what the code made it, answers citing no gold article.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1947,9 +1956,9 @@ checked).
    sends flagged answers to a person, not as a score; it isn't wired into the pipeline. It
    was then [tested on 312 answers nobody had read](#the-same-check-on-answers-nobody-had-read-measured)
    (S24p: three other generators, a catch set made by code from the gold annotations) and
-   **did not replicate**: it caught 14 of 23 wrong-point citations (17 needed), though it
-   flagged only 12 of 178 fully correct answers. By Claude's post hoc reading every one of the
-   23 is really wrong, and 6 of the 9 misses restate a clause for a question it isn't about,
+   **did not replicate**: it caught 14 of 23 answers citing no gold article (17 needed), though
+   it flagged only 12 of 178 fully correct answers. By Claude's post hoc, non-blind reading
+   every one of the 23 cites a clause for the wrong point, and 6 of the 9 misses restate a clause for a question it isn't about,
    so the next step is the judge, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
