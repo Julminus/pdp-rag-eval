@@ -117,7 +117,8 @@ weight 0 ranks as dense).
   the judge's, not gold annotations missing a right answer; 6 of the 9 misses restate a clause
   for a question it isn't about. Of the 12 flagged fully correct answers, 6 are real errors (4
   wrong answers, 2 right conclusions on the wrong clause), 5 false alarms and 1 borderline.
-  12 of the 23 catch-set answers repeat S24o's wrong citations on the same 7 questions. No
+  12 of the 23 catch-set answers are on S24o's 7 questions with a wrong citation, and 11 of
+  them cite the same clause S24o's set had marked wrong. No
   reviewer read the registration before it was pushed (unlike S24o's).
 
 ## How the order was checked

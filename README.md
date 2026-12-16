@@ -27,7 +27,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
 | A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
-| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point, and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
+| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
 
 ## In brief
 
@@ -650,7 +650,7 @@ default stays as it is.
   many questions (3 against 2), where S24b had 6 against 1. S24b ran without the reranker,
   so this can't tell the new questions apart from the new setup. It gained en-05 and en-11, which
   the default refused with the gold clause in its context. It also gained id-15. There the
-  default cited Pasal 71 ayat (4), an individual's substitute prison term, though Pasal 72
+  default cited Pasal 71 ayat (4), the general substitute prison term, though Pasal 72
   ayat (1), the corporation's, was ranked first in its own context. It lost en-03 and id-09,
   both refused with the gold clause shown. Its one new bare answer, id-12 ("Ya, dapat
   berdasarkan [Pasal 62 ayat 1]."), is the third of its three lost full answers. The extra
@@ -1494,7 +1494,12 @@ after the run: it now checks that the commit hashes it reads from `attempts.txt`
 value like `--output=<file>`, planted by someone with push access, can't reach `git diff` as
 an option (a test covers it). That change touches no prompt, reading or rule; the recorded
 run, its outputs and its verdict are unchanged. `run` now refuses on this repository by
-design: a finished run that isn't void is final.
+design: a finished run that isn't void is final. S24p's code (`29ab8b1`) then added two keys
+to the summary for every study ("catch set, distinct questions caught" and "by file (first
+seen)"), so from that commit on the script's summary of S24o's answers is no longer S24o's
+`summary.json` byte for byte; without those two keys it is, and the primary numbers and the
+verdict are the same (11 of 15, 15 of 172, "fit as a screen"). `9e0ad5f` is still the
+commit whose `summary` rebuilds the committed file.
 
 ## The same check on answers nobody had read, measured
 
@@ -1619,10 +1624,10 @@ in a long answer it ties a bracket to the wrong statement). The catch rate did n
 bar, and by the post hoc reading the shortfall is the judge's, not the code-made set's: 6
 of the 9 misses are a clause restated for a question it doesn't answer, the kind S24o's
 registration expected the judge to pass. The answers are new, but the questions, gold
-annotations and contexts are S24o's, 12 of the 23 catch-set answers repeat S24o's wrong
-citations, and each generator brings its own style (44 of the 52 answers without a bracket
-are sailor2:8b's), so "out of sample" and "another generator" are mixed. sailor2:8b shares
-the judge's base model; with 6 catch-set and 36 fully correct answers, whether that mattered
+annotations and contexts are S24o's, 12 of the 23 catch-set answers are on S24o's 7
+questions with a wrong citation (11 of them citing the same clause), and each generator brings its own style (44 of the 52 answers without a bracket
+are sailor2:8b's), so "out of sample" and "another generator" are mixed. sailor2:8b is
+built on the judge's model family (Qwen2.5); with 6 catch-set and 36 fully correct answers, whether that mattered
 can't be told. One judge, one prompt and one server build, as in
 S24o; no person labelled anything.
 
@@ -1894,7 +1899,9 @@ the JSON files (all matched), re-read the 23 catch-set and 12 flagged answers ag
 (it agreed with the reading, though it counts gemma3:12b's ho-en-03 and ho-en-10 as judgement
 calls rather than clear errors, which would make 5 to 8 of the 178 false alarms), and changed
 only wording: the post hoc reading labelled non-blind where it was summarised, and the catch
-set called what the code made it, answers citing no gold article.
+set called what the code made it, answers citing no gold article. A follow-up review of
+that fix found two places still saying all 12 repeat S24o's wrong clause and an older
+"individual's" for Pasal 71 ayat (4), fixed them, and added the note on S24o's summary above.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1958,7 +1965,7 @@ checked).
    (S24p: three other generators, a catch set made by code from the gold annotations) and
    **did not replicate**: it caught 14 of 23 answers citing no gold article (17 needed), though
    it flagged only 12 of 178 fully correct answers. By Claude's post hoc, non-blind reading
-   every one of the 23 cites a clause for the wrong point, and 6 of the 9 misses restate a clause for a question it isn't about,
+   every one of the 23 cites a clause for the wrong point (one borderline), and 6 of the 9 misses restate a clause for a question it isn't about,
    so the next step is the judge, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
