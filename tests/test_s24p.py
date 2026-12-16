@@ -263,11 +263,12 @@ def test_s24p_refuses_a_support_module_that_is_not_s24os(
     monkeypatch.setattr(cs, "commit_gib", lambda: 20.0)
     monkeypatch.setattr(cs, "prompts_sha256", lambda items: cs.PROMPTS_SHA256)
     monkeypatch.setattr(cs, "CACHE", tmp_path / "cache")
-    why = cs.refusals([], "b1")
+    why = cs.refusals([], cs.SAME_SERVER_AS)
     assert why == [
         "src/pdp_rag_eval/support.py changed since 030a224: not the check S24o registered"
     ]
     assert ("diff", "--quiet", "030a224", "HEAD", "--", "src/pdp_rag_eval/support.py") in calls
+    assert cs.refusals([], "b1")[0].startswith("the server is b1, not S24o's (ollama 0.40.18 ")
 
 
 def test_main_takes_the_study(s24p: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

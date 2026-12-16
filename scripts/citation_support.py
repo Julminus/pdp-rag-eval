@@ -126,6 +126,7 @@ CATCH_FIT, CATCH_MISS = 11, 7  # of 15 (S24p: the same shares of its catch set)
 MAX_FLAG_RATE = 0.10  # of the fully correct answers
 MIN_CATCH, MIN_CORRECT = 0, 0  # S24p: fewer is "too few to tell"
 SAME_CHECK_AS = None  # S24p: support.py must be as S24o registered it (this commit)
+SAME_SERVER_AS = None  # S24p: the Ollama build and judge digest S24o ran on
 
 # S24p: the same check on new answers; what differs from S24o, swapped in by `--study s24p`.
 STUDIES: dict[str, dict[str, Any]] = {
@@ -145,6 +146,8 @@ STUDIES: dict[str, dict[str, Any]] = {
         "MIN_CATCH": 10,
         "MIN_CORRECT": 40,
         "SAME_CHECK_AS": "030a224",
+        "SAME_SERVER_AS": "ollama 0.40.18 judge "
+        "af304f5cbd06a0b1aed7ea71216aaadddd05c2028dd706a5e465873306e0dd60",
         "PROMPTS_SHA256": "not registered yet",
     }
 }
@@ -590,6 +593,8 @@ def refusals(items: Sequence[dict[str, Any]], current: str) -> list[str]:
     first = next((line for line in pushed if line.startswith("started")), None)
     if first and not first.endswith(f" on {current}"):
         out.append(f"the server is {current}, not the first attempt's")
+    if SAME_SERVER_AS and current != SAME_SERVER_AS:
+        out.append(f"the server is {current}, not S24o's ({SAME_SERVER_AS})")
     # a void or crashed attempt's answers may have been seen: nothing may change after it
     first_head = first.split()[2] if first else None  # "started at <head> on ..."
     if first_head and not is_hash(first_head):
