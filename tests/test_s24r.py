@@ -96,6 +96,50 @@ def test_the_thresholds_are_s24ps_integers_as_shares(arm: Any) -> None:
     assert cs.verdict(30, 0, 39, 0.0, False, of=30) == "too few to tell"
 
 
+def test_plan_gives_the_registered_counts_and_both_prompt_hashes(
+    arm: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # docs/prereg-s24r-revised-question.md, Part 2; a change is an amendment
+    assert r.main(["plan"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "distinct answers": 297,
+        "refusals (not checked)": 59,
+        "answers without a bracketed citation": 83,
+        "citations": 190,
+        "citations of a clause the law doesn't have (no request)": 10,
+        "range citations": 0,
+        "catch set": 22,
+        "catch set by tier": {"no-gold": 21, "unanswerable": 1},
+        "catch set, distinct questions": 16,
+        "fully correct answers": 113,
+        "fully correct, distinct questions": 73,
+        "every citation valid, no gold article cited": [],
+        "prompts sha256, revised": cs.STUDIES["s24r"]["PROMPTS_SHA256"],
+        "prompts sha256, original": cs.STUDIES["s24r-original"]["PROMPTS_SHA256"],
+        "frozen version": "v1",
+        "its sha256": "a74982b22b2dc7fb5462926c0e9cbb91098bcd67f596ec8997393d46d4ebe5aa",
+    }
+    assert cs.STUDIES["s24r"]["PROMPTS_SHA256"].startswith("8c50e310")
+    assert cs.STUDIES["s24r-original"]["PROMPTS_SHA256"].startswith("0927ca6b")
+    # the fresh answers were made from S24p's prompts, byte for byte
+    for name in cs.STUDIES["s24r"]["FILES"]:
+        data = json.loads((cs.RESULTS / name).read_text(encoding="utf-8"))
+        assert data["prompts sha256"] == r.na.prompts_sha256(r.na.suite()[0])
+        assert data["prompts sha256"].startswith("1b030262")
+
+
+def test_the_rule_in_counts_at_22_and_113(arm: Any) -> None:
+    arm("revised")
+    # Part 2: fit at 17 or more of 22 and at most 11 of 113; misses at 9 or fewer
+    assert cs.verdict(17, 11, 113, 0.0, False, of=22) == "fit as a screen"
+    assert cs.verdict(17, 12, 113, 0.0, False, of=22) == (
+        "catches, but flags too many correct answers"
+    )
+    assert cs.verdict(16, 0, 113, 0.0, False, of=22) == "partial"
+    assert cs.verdict(10, 0, 113, 0.0, False, of=22) == "partial"
+    assert cs.verdict(9, 0, 113, 0.0, False, of=22) == "misses"
+
+
 def test_use_gives_citation_support_the_arms_check(arm: Any) -> None:
     arm("revised")
     assert (cs.support, cs.NAME, cs.CACHE.name) == (support_s24r, "S24r", "s24r")

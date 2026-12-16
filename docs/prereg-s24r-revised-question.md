@@ -267,3 +267,62 @@ uv run python scripts/citation_support_s24r.py run --arm original
 uv run python scripts/citation_support_s24r.py summary --arm original
 uv run python scripts/citation_support_s24r.py summary      # + the paired table
 ```
+
+## Part 2
+
+Appended after the fresh answers were committed and pushed, before any test judge request.
+
+**Order.** Part 1 was pushed in `b3115c7` (code and development records in `3a57b16`, before
+it; its CI run created 2026-12-16 20:38:13Z). The answers were generated after that push
+(03:36:53 to 03:38:37 local time, UTC+7, the last file written; the run ids `20261216T203653Z`, `T203732Z`,
+`T203758Z`) and committed and pushed unread in `ad6f7d6`. This part, with both registered
+hashes in the script and a test that pins the counts below, is committed and pushed before
+any test judge request.
+
+**What was printed between generation and this part** (nothing else was opened): the generate
+step's three lines (110 answers per model and the file written); each file's header
+(generator, retrieval, the contexts' source files, the prompts' hash `1b030262…`, S24p's,
+the run id, the largest prompt + reply: llama3.2:3b 1,985, qwen2.5:3b 1,982, gemma3:4b 1,476
+tokens, under the 4,096-token context the server gives them) and its count of failed answers
+(0 in each); `plan` (below); and these counts per generator, from code: distinct answers
+first seen in each file, refusals, answers without a bracket, catch-set and fully correct
+answers, the catch set by language and tier, the number of wrong citations, the fully correct
+answers citing only gold clauses, and each arm's request count and longest prompt in
+characters. No answer's text was printed.
+
+**`uv run python scripts/citation_support_s24r.py plan`:**
+
+| | All | llama3.2:3b | qwen2.5:3b | gemma3:4b |
+|---|---|---|---|---|
+| Distinct answers (first seen in) | **297** | 110 | 93 | 94 |
+| Refusals (no request) | 59 | 17 | 41 | 1 |
+| Without a bracketed citation (no request) | 83 | 67 | 15 | 1 |
+| **Catch set** | **22**, on 16 questions (21 no-gold, 1 unanswerable) | 3 | 5 | 14 |
+| **Fully correct** | **113**, on 73 questions | 17 | 30 | 66 |
+
+33 of the 330 answers repeat an earlier file's answer word for word and are counted once,
+under the first file (qwen2.5:3b's 17 and gemma3:4b's 16). 190 citations, 10 of a clause the
+law doesn't have, so **180 judge requests** per arm before re-asks; the longest prompt is
+5,374 characters with the revised question and 4,861 with S24o's. No answer cites a range.
+The catch set is 8 Indonesian and 14 English answers with 28 wrong citations between them;
+**one answer to an unanswerable question cites a real clause** (the first in this repository).
+Of the 113 fully correct answers, 104 cite only gold clauses (the stricter set reported). The
+prompts' hashes (`PROMPTS_SHA256`): revised (v1)
+`8c50e3106feeb35561bee7f2976757b559280d36d6dc3aedd4f1eb79c3f513ea`, S24o's question
+`0927ca6bf5e61520261e89ce0b956aa1e2f73f6b36b8f11aa31dc6eaa262e492`.
+
+**The rule in counts.** Both floors are met (22 ≥ 10, 113 ≥ 40), so the verdict is decided by
+the shares: **"fit as a screen" at 17 or more of 22 caught** (17 × 23 = 391 ≥ 17 × 22 = 374;
+16 × 23 = 368 is not) **and 11 or fewer of 113 flagged** (0.097; 12 is 0.106); "catches, but
+flags too many" at 17 or more caught and 12 or more flagged; **"misses" at 9 or fewer caught**
+(9 × 23 = 207 ≤ 10 × 22 = 220; 10 × 23 = 230 is not); 10 to 16 is "partial". Here the 17/23
+and 11/15 shares give the same fit cut-off (17); they differ at 10 caught, "partial" under this
+rule and "misses" under S24p's 7/15. 17 of 22 has an exact 95% interval of 0.55 to 0.92; 11 of
+113, 0.05 to 0.17. The 22 fall on 16 questions and 14 of them are gemma3:4b's, so the real
+uncertainty is wider and the result leans on one generator. Treating answers as independent,
+at a true catch rate of 0.8 the chance of at least 17 of 22 is 0.73; at 0.7, 0.31; at S24p's
+0.61, 0.09. At a true flag rate of 0.067 the chance of at most 11 of 113 is 0.92; at 0.079
+(v1's dev rate), 0.82; at 0.10, 0.54.
+
+Nothing in Part 1 changed. The only code change with this part: the two `PROMPTS_SHA256`
+values and the tests that pin these counts.

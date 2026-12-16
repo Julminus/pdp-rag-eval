@@ -71,13 +71,14 @@ cs.STUDIES["s24r"] = _test | {
     "NAME": "S24r",
     "OUT": cs.RESULTS / "citation-support-s24r",
     "CACHE": cs.ROOT / "data/cache/s24r",
-    "PROMPTS_SHA256": "",  # Part 2 of the registration
+    # `plan` on the pushed fresh answers (prereg Part 2)
+    "PROMPTS_SHA256": "8c50e3106feeb35561bee7f2976757b559280d36d6dc3aedd4f1eb79c3f513ea",
 }
 cs.STUDIES["s24r-original"] = _test | {
     "NAME": "S24r (S24o's question)",
     "OUT": cs.RESULTS / "citation-support-s24r-original",
     "CACHE": cs.ROOT / "data/cache/s24r-original",
-    "PROMPTS_SHA256": "",  # Part 2 of the registration
+    "PROMPTS_SHA256": "0927ca6bf5e61520261e89ce0b956aa1e2f73f6b36b8f11aa31dc6eaa262e492",
 }
 ARMS = {"revised": "s24r", "original": "s24r-original"}
 
