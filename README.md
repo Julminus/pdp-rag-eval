@@ -28,7 +28,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
 | A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
 | The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
-| The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge doesn't close the gap | [Details](#the-same-check-with-another-judge-measured) |
+| The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge to gemma3:12b doesn't close the gap (one other judge, 23 answers) | [Details](#the-same-check-with-another-judge-measured) |
 
 ## In brief
 
@@ -49,7 +49,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 14 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 15 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -1697,39 +1697,55 @@ raw reply in [`answers.json`](docs/results/citation-support-s24q/answers.json)):
 answers (5 of 13), so self-judging doesn't explain it, though gemma3:12b caught only 1 of the
 10 wrong answers it had written itself. Every answer it caught, qwen2.5:14b-8k had caught too;
 it caught none of qwen's 9 misses and lost 8 of its catches. It flagged almost nothing: 2 of
-178, and 11 of 259 citations in all. As registered, changing the judge to gemma3:12b doesn't
-close S24p's gap; the next suspect is the check itself. The expectation written beforehand
+178, and 11 of 259 citations in all. As registered, at this size (23 answers on 15
+questions), changing the judge to gemma3:12b doesn't close S24p's gap; the next suspect is the
+check itself (the judge sees only the cited clause; the prompt's rule on restated clauses).
+That is one other judge, from one other family: it says nothing about judges in general. The expectation written beforehand
 was wrong: gemma3:12b was the more lenient judge here, not the stricter one. Nothing in the
 default pipeline changes; S24p's verdict stands as it was.
 
 **Post hoc, read by Claude after the run, knowing the verdicts** (not blind, no person has
 checked it, not part of the rule). gemma3:12b's reasons on the 17 misses compare what the
 clause says with what the statement says ("the excerpt states …, which aligns with the
-answer's claim"); only one mentions the question (ho-id-11, below), and none weighs whether
-the clause is about what the question asks, which the prompt's rule makes the test (a clause
-restated correctly for a question it isn't about is `not_supported`). In three it accepts by
-inference what the clause doesn't say: sailor2:8b's en-26 ("implies the ability to file a complaint, although it doesn't explicitly use that
-term"), sailor2:8b's en-14 (Pasal 74's two-year adjustment "implies the law comes into force
-after that two-year period", which is Pasal 76) and gemma3:12b's ho-id-11 (Pasal 35 is the
-controller's duty; "while it doesn't explicitly mention processors … the controller's
-obligations inherently extend"). In one it reads into the clause something it doesn't hold:
-sailor2:8b's ho-id-18, where it says Pasal 20 ayat (2) "explicitly excludes using visual data
-(like camera recordings)"; the clause lists the bases for processing and says nothing about
-cameras. Of the 2 flags, S24p's reading had already called llama3.1:8b's ho-en-10 a real error
+answer's claim"); only one mentions the question (ho-id-11, below), and that one bridges the
+gap by inference; none asks whether the clause is about what the question asks, which the
+prompt's rule makes the test (a clause restated correctly for a question it isn't about is
+`not_supported`). In three it says itself that it accepts by inference what the clause
+doesn't say: sailor2:8b's en-26 ("implies the ability to file a complaint, although it
+doesn't explicitly use that term"; Pasal 12 ayat (1) is the right to sue), sailor2:8b's en-14
+(Pasal 74's two-year adjustment "implies the law comes into force after that two-year
+period", though the clause opens "when this law comes into force" and Pasal 76 puts that on
+enactment) and gemma3:12b's ho-id-11 (Pasal 35 is the controller's duty; "while it doesn't
+explicitly mention processors … the controller's obligations inherently extend"; the answer's
+"yes" is right, but by Pasal 52, which the judge didn't see). In two it reads into the clause
+something it doesn't hold: sailor2:8b's ho-id-18, where it says Pasal 20 ayat (2) "explicitly
+excludes using visual data (like camera recordings) to identify individuals without explicit
+consent or other listed justifications"; the clause lists the bases for processing and says
+nothing about cameras (the answer's "No" is wrong: Pasal 17 ayat (2) exempts crime prevention
+and law enforcement from Pasal 17 ayat (1)'s no-identification rule); and sailor2:8b's
+ho-id-15, where Pasal 71 ayat (4) "explicitly states" the rule for "a corporation's assets";
+the clause is about any convicted person, and a corporation's substitute penalty is Pasal 72
+ayat (1)'s freeze on its business. In at least two more it calls a clause direct support for a
+claim it doesn't make: llama3.1:8b's id-12 (Pasal 44 ayat (1)'s ground for *destroying*
+unlawfully obtained data taken as a limit on erasure) and llama3.1:8b's en-09 (Pasal 23 on void
+contract clauses for "no" to legitimate interests, which Pasal 20 ayat (2) huruf f allows). Of the 2 flags, S24p's reading had already called llama3.1:8b's ho-en-10 a real error
 (Pasal 51 ayat (6) is about processing outside instructions) and gemma3:12b's en-06 a false
 alarm (the judge tied `[Pasal 41 ayat 2]` to the 3 × 24 hours sentence before it); gemma3:12b's
 reasons repeat both readings. gemma3:12b fenced only 27 of its 259 replies, against all 866
 of its judge replies in llm-evalkit; the parser read both shapes and nothing was re-asked.
 
 **What it shows, and what it doesn't.** On these answers, with this prompt, swapping the
-14B Qwen judge for gemma3:12b made the check much less sensitive, not more: in this setup
-gemma3:12b passes clauses that say the right thing about the wrong question. That fits the
-post hoc reading of S24p's misses (6 of 9 were clauses restated for a question they don't
-answer) and points at the check's question rather than at the judge's size. It doesn't
+14B Qwen judge for gemma3:12b made the check much less sensitive, not more (6 caught against
+14, none gained). By the post hoc reading above, gemma3:12b passes clauses that say the right
+thing about the wrong question; that fits the post hoc reading of S24p's misses (6 of 9 were
+clauses restated for a question they don't answer), and both readings point, as the
+registered one does, at the check itself rather than at which judge runs it. One other,
+slightly smaller judge from one other family, on 23 answers, can't settle that. It doesn't
 show that every other judge would do the same, or that gemma3:12b is a weak judge in general
 (in llm-evalkit it was the stronger one, on a different task and prompt). The answers and
-S24p's verdicts were seen before the run, but nothing that decided the outcome could be tuned
-to them, and the result went against the expectation written down. One judge, one prompt,
+S24p's verdicts were seen before the run, and the judge was chosen after S24p failed; beyond
+that choice nothing that decided the outcome could be tuned to them, and the result went
+against the expectation written down. One judge, one prompt,
 one server build; no person labelled anything.
 
 **How it ran** (excerpts of the local logs in
@@ -2081,12 +2097,13 @@ checked).
    so the next step is the judge, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
-   provide. Until then it is not recommended as a screen. Changing only the judge
-   [doesn't help](#the-same-check-with-another-judge-measured) (S24q, pre-registered, the
-   answers already read): gemma3:12b caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k
-   had missed, and flagged 2 of 178; by Claude's post hoc reading it passes clauses that say
-   the right thing about the wrong question. So the next change is to the check's question,
-   not the judge. A
+   provide. Until then it is not recommended as a screen. Changing the judge to gemma3:12b
+   [didn't help](#the-same-check-with-another-judge-measured) (S24q, pre-registered, the
+   answers already read): it caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k had
+   missed, and flagged 2 of 178; by Claude's post hoc, non-blind reading it passes clauses
+   that say the right thing about the wrong question. As registered, the next suspect is the
+   check itself (what the judge is shown and the question it is asked), not the judge, though
+   one other judge on 23 answers can't rule judges out. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian

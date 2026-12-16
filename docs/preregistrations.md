@@ -126,8 +126,9 @@ weight 0 ranks as dense).
   S24p failed. Read by Claude after the run, knowing the verdicts (post hoc, not blind, not part
   of the rule): gemma3:12b's reasons on its 17 misses compare what the clause says with what the
   answer says and don't weigh whether the clause is about the question; in three it accepts by
-  inference what the clause doesn't say, and in one it reads into Pasal 20 ayat (2) a rule on
-  cameras the clause doesn't hold. One fresh reviewer read the code and a draft of the
+  inference what the clause doesn't say, in two it reads into the clause what it doesn't hold
+  (a rule on cameras into Pasal 20 ayat (2), corporations into Pasal 71 ayat (4)), and in at
+  least two more it calls a clause support for a claim it doesn't make. One fresh reviewer read the code and a draft of the
   registration before it was pushed.
 
 ## How the order was checked
@@ -193,5 +194,5 @@ night's 94 s offset; part 1's CI run at 19:05:23Z): about half a minute by mixed
 close to call from timestamps, though the session ran the push before starting the server. S24q's
 run pushed its own start line (`1554d24`, 19:58:50Z by the PC's clock, about 91 s behind
 GitHub's that night; CI run 49891449151 created 20:00:32Z) before its first judge request,
-and the judge's only model load is at 02:58:53 local, about six minutes after the registration's CI
-run (19:54:40Z).
+and the judge's only model load is at 02:58:53 local, about four minutes after the registration's CI
+run (19:54:40Z) by mixed clocks, about six with the night's 91 s offset.
