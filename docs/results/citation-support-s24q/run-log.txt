@@ -1,0 +1,80 @@
+S24q run log: excerpts of the PC's local logs (not published), copied after the run.
+Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) unless marked Z;
+on this night the PC's clock was about 91 s behind GitHub's (api.github.com's Date header,
+20:06:43Z against the PC's 20:05:12Z).
+
+Before anything ran (2026-12-17)
+  02:45:52 the code committed (f8daff9), pushed; CI run created 19:47:42Z, green
+  02:52:43 review fixes (f10c987) and 02:52:56 the registration (87792b2), pushed together;
+           CI run created 19:54:40Z, green; 02:55:02 the README/preregistrations note
+           (091d865), CI run created 19:56:45Z, green
+  ~02:58   committed memory 17.20 of 39.1 GB, RAM in use 12.99 GB (Get-Counter, CIM);
+           Docker/WSL down (no running distributions); no llama-server.exe running; no GPU
+           lock; the main Ollama server (11434) answering with no model loaded (/api/ps
+           empty), left alone; nothing on 11435
+  02:58    GPU lock taken (logs\gpu.lock, exclusive create); both watchdogs started, their
+           stop files deleted first: commit-watchdog-evalkit.ps1 (defaults: reset 36.5 GB,
+           stop 39.0 GB; log commit-watchdog-evalkit-2.log) and ram-watchdog.ps1 (27 GB RAM /
+           39.5 GB commit)
+  02:58:32 private server started: OLLAMA_HOST=127.0.0.1:11435 OLLAMA_MODELS=<models>
+           OLLAMA_MAX_LOADED_MODELS=1 LLAMA_ARG_CACHE_RAM=0 ollama serve, log to a file;
+           no OLLAMA_CONTEXT_LENGTH (the log's server config: OLLAMA_CONTEXT_LENGTH:0;
+           "vram-based default context" total_vram="15.9 GiB" default_num_ctx=4096);
+           /api/version 0.40.18; /api/tags: gemma3:12b
+           b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3 (the registered
+           digest; existing, not pulled or re-created)
+  `citation_support_s24q.py plan`: 312 distinct answers, catch set 23 (15 questions), fully
+  correct 178 (82 questions), prompts sha256 f6ccc5b9...e586dd; data/cache/s24q did not exist
+
+The judge run (scripts/citation_support_s24q.py run), 02:58:47 to 03:03:33 local, exit 0
+  The private server's log, its only model load:
+  02:58:53 loading model via llama-server <models>\blobs\sha256-13576eb6...  gemma3:12b,
+           49/49 layers on the GPU, llama_context: n_ctx = 4096, "prompt cache is disabled";
+           loaded runners count=1 at 02:59:00; no restart, no second "Listening on" line
+  /api/ps during the run: gemma3:12b, context_length 4096
+  The server's slot lines: 518 "truncated = 0" (259 requests, each after a throwaway "Hi"),
+  none "truncated = 1"; the largest slot 1,174 tokens (prompt and reply)
+  A warning at server start, "AMD driver is too old", also in S24p's server log (the
+  integrated GPU; the NVIDIA GPU ran every layer)
+  `run` printed only 1/312 ... 312/312 and the line asking for the watchdog line
+
+The commit watchdog's log, every line from its start to the end of the run (it logs only a
+new peak; there are no other lines):
+  2026-12-17T02:58:33 peak 17.79/39.1 GB
+  2026-12-17T02:58:54 peak 26.00/39.1 GB
+  2026-12-17T02:59:00 peak 28.06/39.1 GB   (gemma3:12b loaded)
+  2026-12-17T02:59:03 peak 28.36/39.1 GB
+  2026-12-17T02:59:09 peak 28.38/39.1 GB
+  2026-12-17T03:00:18 peak 28.52/39.1 GB
+  2026-12-17T03:00:21 peak 28.59/39.1 GB
+  2026-12-17T03:01:10 peak 29.10/39.1 GB
+  2026-12-17T03:01:16 peak 29.19/39.1 GB
+  2026-12-17T03:01:25 peak 29.21/39.1 GB
+  2026-12-17T03:01:37 peak 29.24/39.1 GB
+  2026-12-17T03:01:43 peak 29.26/39.1 GB   (the run's peak)
+
+The RAM watchdog's log, every line of the run:
+  2026-12-17T02:58:32 start: max 27 GB RAM, 39.5 GB commit
+  2026-12-17T02:58:33 peak RAM 13.08 GB, commit 17.4 GB
+  2026-12-17T02:58:36 peak RAM 13.37 GB, commit 17.5 GB
+  2026-12-17T02:58:57 peak RAM 14.50 GB, commit 25.9 GB
+  2026-12-17T02:59:04 peak RAM 14.77 GB, commit 28.3 GB
+  2026-12-17T03:01:09 peak RAM 15.14 GB, commit 29.3 GB
+  2026-12-17T03:04:37 stopped (stop file)
+  (it logs a new peak only 0.25 GB above the last, so RAM in use stayed under 15.4 GB)
+  By hand during the run: 02:59:52 commit 28.16 GB, RAM 14.64 GB; 03:01:26 commit 29.10 GB,
+  RAM 14.72 GB; 03:03:09 commit 28.01 GB
+
+attempts.txt (UTC by the PC's clock):
+  19:58:50Z started at 091d865 (pushed in 1554d24 by the script; its CI run created 20:00:32Z)
+  20:03:30Z finished (answers.json pushed in 21ea1ff by the script)
+  20:04:14Z watchdog: none (2ca85ce), written from the logs above (no line but peaks in the
+            commit watchdog's log for 02:58:50-03:03:30, none in the RAM watchdog's, one
+            model load with n_ctx 4096 and the prompt cache disabled, no restart and no
+            truncated request in the server's) before answers.json was opened; then
+            `citation_support_s24q.py summary` (16820a3)
+
+After the run: the judge unloaded by the script (and once more by hand: /api/ps empty); the
+private server stopped (only its own process; no llama-server.exe left), both watchdogs
+stopped by their stop files, the GPU lock deleted; 11434 still answering with nothing loaded,
+untouched; committed memory 17.25 GB.

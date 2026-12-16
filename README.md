@@ -28,6 +28,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
 | A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
 | The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
+| The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge doesn't close the gap | [Details](#the-same-check-with-another-judge-measured) |
 
 ## In brief
 
@@ -1645,6 +1646,105 @@ registration doesn't name, also ran and logged nothing in the window.
 `uv run python scripts/citation_support.py summary --study s24p` rebuilds `summary.json`
 from `answers.json` without a model.
 
+## The same check with another judge, measured
+
+S24p's shortfall looked like the judge's: by Claude's post hoc, non-blind reading all 23
+catch-set answers were real wrong-point citations, and in llm-evalkit (S6t, S6u) gemma3:12b
+had caught far more invented facts than qwen2.5:14b. This test (S24q) changed **only the
+judge**: gemma3:12b in place of qwen2.5:14b-8k, on S24p's 312 answers, with S24p's prompts
+(hash `f6ccc5b9…`), `support.py` as registered in `030a224`, the same code-made catch set
+(23) and fully correct set (178), and S24p's rule.
+
+**The rule, pushed before gemma3:12b judged anything**
+([`docs/prereg-s24q-gemma-judge.md`](docs/prereg-s24q-gemma-judge.md), `87792b2`, its CI run
+created 2026-12-16 19:54:40Z; the code in `f8daff9` and `f10c987`, after one fresh review):
+
+- **Not blind.** The answers, qwen2.5:14b-8k's verdicts and the post hoc reading were public
+  and read; only gemma3:12b's verdicts were unseen. The judge was chosen *because* S24p
+  failed, so the registration said a pass would call for a test on answers neither judge had
+  seen, not count as a replication.
+- **What changed with the judge:** its digest (`b92b2185…`, registered from the model store
+  and matched by the server), a 4,096-token context bound (gemma3:12b's default on this PC; the
+  server's log showed `n_ctx = 4096`), and a 20 GB memory gate. A separate script,
+  [`scripts/citation_support_s24q.py`](scripts/citation_support_s24q.py), adds the study to
+  `citation_support.py` without editing it, so S24p's `summary` still rebuilds byte for byte.
+- **Verdict:** S24p's: "fit as a screen" at 17 or more of 23 caught and at most 17 of 178
+  flagged; "misses" at 10 or fewer caught; otherwise "partial".
+- **Secondary:** the same rule without the answers gemma3:12b wrote (13 and 100), because a
+  judge may treat its own text differently; and a paired table against S24p's judge.
+- **Expected beforehand:** 15 to 20 caught, 10 to 25 flagged; "fit" the likeliest verdict
+  (40%), "misses" the least (5%).
+
+From [`docs/results/citation-support-s24q/`](docs/results/citation-support-s24q/)
+([`summary.json`](docs/results/citation-support-s24q/summary.json); every verdict, reason and
+raw reply in [`answers.json`](docs/results/citation-support-s24q/answers.json)):
+
+| Measure | gemma3:12b (S24q) | qwen2.5:14b-8k (S24p) |
+|---|---|---|
+| **Primary 1:** catch-set answers caught | **6 of 23 (0.26**, exact 95% 0.10 to 0.48; at least 17 needed), on 4 of their 15 questions | 14 of 23 (0.61), on 11 |
+| **Primary 2:** fully correct answers flagged `not_supported` | **2 of 178 (0.011**, 0.001 to 0.040) | 12 of 178 (0.067) |
+| Judge requests, errors, re-asks, largest prompt | 259, 0, 0, 1,104 tokens (+ 512, under 4,096) | 259, 0, 0, 1,280 (under 8,192) |
+| Verdicts on the 259 judged citations | 248 supported, 11 not supported, **0 unclear** | 210, 41, 8 |
+| **Secondary:** without gemma3:12b's answers: caught; flagged | 5 of 13; 1 of 100 → "misses" (at least 10 of 13 needed) | 9 of 13; 7 of 100 |
+| gemma3:12b's own answers: caught; flagged | 1 of 10; 1 of 78 → "misses" | 5 of 10; 5 of 78 |
+| By generator (first seen): caught; flagged | llama3.1:8b 3 of 7, 1 of 64; gemma3:12b 1 of 10, 1 of 78; sailor2:8b 2 of 6, 0 of 36 | 4 of 7, 5 of 64; 5 of 10, 5 of 78; 5 of 6, 2 of 36 |
+| Paired, catch set: both, gemma only, qwen only, neither | 6, **0**, **8**, 9 (exact McNemar p = 0.008) | |
+| Paired, flags: both, gemma only, qwen only, neither | 2, 0, 10, 166 (p = 0.002) | |
+| Fully correct answers whose every citation is a gold clause, flagged | 0 of 166 | 8 of 166 |
+
+**The registered verdict is "misses": with gemma3:12b as the judge the check caught 6 of the
+23**, far under the 17 needed, and under S24p's 14. It also misses without gemma3:12b's own
+answers (5 of 13), so self-judging doesn't explain it, though gemma3:12b caught only 1 of the
+10 wrong answers it had written itself. Every answer it caught, qwen2.5:14b-8k had caught too;
+it caught none of qwen's 9 misses and lost 8 of its catches. It flagged almost nothing: 2 of
+178, and 11 of 259 citations in all. As registered, changing the judge to gemma3:12b doesn't
+close S24p's gap; the next suspect is the check itself. The expectation written beforehand
+was wrong: gemma3:12b was the more lenient judge here, not the stricter one. Nothing in the
+default pipeline changes; S24p's verdict stands as it was.
+
+**Post hoc, read by Claude after the run, knowing the verdicts** (not blind, no person has
+checked it, not part of the rule). gemma3:12b's reasons on the 17 misses compare what the
+clause says with what the statement says ("the excerpt states …, which aligns with the
+answer's claim"); only one mentions the question (ho-id-11, below), and none weighs whether
+the clause is about what the question asks, which the prompt's rule makes the test (a clause
+restated correctly for a question it isn't about is `not_supported`). In three it accepts by
+inference what the clause doesn't say: sailor2:8b's en-26 ("implies the ability to file a complaint, although it doesn't explicitly use that
+term"), sailor2:8b's en-14 (Pasal 74's two-year adjustment "implies the law comes into force
+after that two-year period", which is Pasal 76) and gemma3:12b's ho-id-11 (Pasal 35 is the
+controller's duty; "while it doesn't explicitly mention processors … the controller's
+obligations inherently extend"). In one it reads into the clause something it doesn't hold:
+sailor2:8b's ho-id-18, where it says Pasal 20 ayat (2) "explicitly excludes using visual data
+(like camera recordings)"; the clause lists the bases for processing and says nothing about
+cameras. Of the 2 flags, S24p's reading had already called llama3.1:8b's ho-en-10 a real error
+(Pasal 51 ayat (6) is about processing outside instructions) and gemma3:12b's en-06 a false
+alarm (the judge tied `[Pasal 41 ayat 2]` to the 3 × 24 hours sentence before it); gemma3:12b's
+reasons repeat both readings. gemma3:12b fenced only 27 of its 259 replies, against all 866
+of its judge replies in llm-evalkit; the parser read both shapes and nothing was re-asked.
+
+**What it shows, and what it doesn't.** On these answers, with this prompt, swapping the
+14B Qwen judge for gemma3:12b made the check much less sensitive, not more: in this setup
+gemma3:12b passes clauses that say the right thing about the wrong question. That fits the
+post hoc reading of S24p's misses (6 of 9 were clauses restated for a question they don't
+answer) and points at the check's question rather than at the judge's size. It doesn't
+show that every other judge would do the same, or that gemma3:12b is a weak judge in general
+(in llm-evalkit it was the stronger one, on a different task and prompt). The answers and
+S24p's verdicts were seen before the run, but nothing that decided the outcome could be tuned
+to them, and the result went against the expectation written down. One judge, one prompt,
+one server build; no person labelled anything.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](docs/results/citation-support-s24q/run-log.txt)). 02:58:47 to 03:03:33 local
+time (UTC+7) on a private Ollama 0.40.18 server (port 11435, `LLAMA_ARG_CACHE_RAM=0`,
+`OLLAMA_MAX_LOADED_MODELS=1`, no `OLLAMA_CONTEXT_LENGTH`; the log shows "prompt cache is
+disabled" and `n_ctx = 4096` for the one model load, and no request truncated), Docker down,
+11434 untouched. One attempt, final: started 19:58:50Z, finished 20:03:30Z (4 min 40 s for 259
+requests); the watchdog line (`watchdog: none`) was pushed before `answers.json` was opened.
+Committed memory: 17.2 GB before (gate at most 20.0), peak **29.26 of 39.1 GB** with the judge
+loaded, 17.25 GB after; RAM in use under 15.4 GB. Departures from the registration's text:
+none in the rule or the inputs.
+`uv run python scripts/citation_support_s24q.py summary` rebuilds `summary.json` from
+`answers.json` without a model.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -1801,13 +1901,15 @@ the corrections then tell you if the transcription changed under them.
   on cases read before its prompt was written), but not id-17, and it isn't on the page.
   On [new answers nobody had read](#the-same-check-on-answers-nobody-had-read-measured) it
   caught only 14 of 23 (S24p, "partial"), so it is not recommended as a screen.
+  With gemma3:12b as the judge [it caught 6](#the-same-check-with-another-judge-measured)
+  (S24q, "misses").
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
   unanswerable questions are all off-topic.
 - **One small local generator and judge.** qwen2.5:7b answers and qwen2.5:14b grades, both
   through Ollama on one GPU (S24p's answers also came from llama3.1:8b, gemma3:12b and
-  sailor2:8b, for the citation check only). The judge flagged only 2 of the 4 invalid citations and scores
+  sailor2:8b, for the citation check only, and S24q's judge was gemma3:12b). The judge flagged only 2 of the 4 invalid citations and scores
   refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
 - **The law as enacted.** The Constitutional Court has ruled on UU PDP
@@ -1903,6 +2005,16 @@ set called what the code made it, answers citing no gold article. A follow-up re
 that fix found two places still saying all 12 repeat S24o's wrong clause and an older
 "individual's" for Pasal 71 ayat (4), fixed them, and added the note on S24o's summary above.
 
+Later the same night the check was run once more with gemma3:12b as the judge (S24q). The code
+(`f8daff9`: `scripts/citation_support_s24q.py`, which adds the study without editing
+`citation_support.py`, and its tests) was reviewed by one fresh Claude reviewer before the
+registration was pushed; it recomputed every number in the draft and found no high-severity
+problem, and its three medium findings (the summary's guard compared commits only, a subset
+could come out "uninterpretable" alone, the 4,096-token context was assumed) and ten low ones
+were fixed in `f10c987` and the registration (`87792b2`) before it was pushed. The run pushed
+its start line, its answers, the watchdog line and its summary in that order (`1554d24`,
+`21ea1ff`, `2ca85ce`, `16820a3`), and its README section was written afterwards.
+
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
 checked against the law by code, and two more subagents read all 60 and added gold
@@ -1969,10 +2081,12 @@ checked).
    so the next step is the judge, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
-   provide. Until then it is not recommended as a screen. A first step on the judge is
-   [registered, not run](docs/prereg-s24q-gemma-judge.md) (S24q): the same check, prompts,
-   answers and rule with gemma3:12b as the judge, not blind (S24p's answers and verdicts have
-   been read), so a pass would call for a test on answers neither judge has seen. A
+   provide. Until then it is not recommended as a screen. Changing only the judge
+   [doesn't help](#the-same-check-with-another-judge-measured) (S24q, pre-registered, the
+   answers already read): gemma3:12b caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k
+   had missed, and flagged 2 of 178; by Claude's post hoc reading it passes clauses that say
+   the right thing about the wrong question. So the next change is to the check's question,
+   not the judge. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian

@@ -5,8 +5,8 @@ repository README quotes these files; every measured result there can be recompu
 (not the run notes it quotes from the session logs: memory peaks, timings measured by hand, test
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
-are in `../prereg-s24*.md` (S24i to S24p) and, for S22, S24b, S24d, S24f and S24h, in the
-docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's, S24o's and S24p's rules were committed before their runs
+are in `../prereg-s24*.md` (S24i to S24q) and, for S22, S24b, S24d, S24f and S24h, in the
+docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's, S24o's, S24p's and S24q's rules were committed before their runs
 (for S24b the README notes that this rests on the commit order); S22's was committed (`2e204c1`,
 02:02) while the matrix was already running, before any cell's scores were printed. S24c
 (`routed-hybrid.json`) is post hoc and S24e (`without-p20.json`) a check; neither has a rule.
@@ -61,3 +61,7 @@ to make again, and none was re-run for this page.
 | `citation-support-s24p/answers.json` | `scripts/citation_support.py run --study s24p` (S24o's check unchanged: the same judge, digest af304f5c…, server build and settings) | Every one of the 312 distinct new answers with each citation's verdict, reason and raw replies, the code-made catch tier and wrong citations, and the flag. Pushed by the script before anything was summarised (`233b5a5`). |
 | `citation-support-s24p/summary.json` † | `scripts/citation_support.py summary --study s24p` (refuses if the script or `support.py` changed since the run's commit `981fbf2`) | The registered rule applied: 14 of 23 caught, 12 of 178 flagged, the verdict ("partial"), and the reported counts by generator and tier (`86599e3`). |
 | `citation-support-s24p/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the run | The generators' and the judge's loads, the memory gate, both watchdogs' lines for the night, memory peaks, and the commits in order. |
+| `citation-support-s24q/attempts.txt` | `scripts/citation_support_s24q.py run` (the `started` and `finished` lines); the `watchdog:` line by hand, before `answers.json` was opened | S24q, 2026-12-17: one attempt, `watchdog: none`, so final. Pre-registered in `../prereg-s24q-gemma-judge.md`. |
+| `citation-support-s24q/answers.json` | `scripts/citation_support_s24q.py run` (S24p's check, prompts and answers; judge gemma3:12b, digest b92b2185…, the same server build and settings) | Every one of S24p's 312 distinct answers with each citation's verdict, reason and raw replies under the new judge, the code-made catch tier and wrong citations, and the flag. Pushed by the script before anything was summarised (`21ea1ff`). |
+| `citation-support-s24q/summary.json` † | `scripts/citation_support_s24q.py summary` (refuses if the script, `citation_support.py`, `support.py` or S24p's `answers.json` differ from the run's commit `091d865`) | The registered rule applied: 6 of 23 caught, 2 of 178 flagged, the verdict ("misses"), S24p's reported counts, and an `s24q` section: the rule without gemma3:12b's answers (5 of 13, 1 of 100, "misses"), on its own answers, and the paired table against S24p's judge (`16820a3`). |
+| `citation-support-s24q/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the run | The judge's one load (n_ctx 4,096, prompt cache off), the memory gate, both watchdogs' lines for the run, memory peaks, and the commits in order. |
