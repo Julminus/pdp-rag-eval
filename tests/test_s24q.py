@@ -69,13 +69,21 @@ def test_only_the_judge_and_what_follows_from_it_change() -> None:
 
 def test_s24q_plan_is_s24ps_registered_plan(s24q: None) -> None:
     # docs/prereg-s24p-new-answers.md, Part 2: the same answers make the same prompts
-    plan = cs.plan(list(cs.answers()))
-    assert plan["prompts sha256"] == cs.STUDIES["s24p"]["PROMPTS_SHA256"]
-    assert (plan["distinct answers"], plan["catch set"], plan["fully correct answers"]) == (
-        312,
-        23,
-        178,
-    )
+    assert cs.plan(list(cs.answers())) == {
+        "distinct answers": 312,
+        "refusals (not checked)": 43,
+        "answers without a bracketed citation": 52,
+        "citations": 266,
+        "citations of a clause the law doesn't have (no request)": 7,
+        "range citations": 0,
+        "catch set": 23,
+        "catch set by tier": {"no-gold": 23, "unanswerable": 0},
+        "catch set, distinct questions": 15,
+        "fully correct answers": 178,
+        "fully correct, distinct questions": 82,
+        "every citation valid, no gold article cited": [],
+        "prompts sha256": cs.STUDIES["s24p"]["PROMPTS_SHA256"],
+    }
 
 
 def test_s24q_refuses_another_judge_more_memory_and_unregistered_files(
@@ -181,6 +189,25 @@ def test_extra_reports_without_gemmas_answers_and_against_s24p(s24q: None) -> No
         q.extra(now, 1000, before[:-1])
     with pytest.raises(ValueError, match="same answers"):  # read as another catch tier
         q.extra(now, 1000, [*before[:-1], item("e", [gemma], "no-gold", False, "supported")])
+    other = item("a", [llama], "no-gold", False, "supported") | {"wrong_citations": ["Pasal 9"]}
+    with pytest.raises(ValueError, match="same answers"):  # other wrong citations
+        q.extra(now, 1000, [other, *before[1:]])
+
+
+def test_a_subsets_verdict_uses_the_whole_runs_error_rate(s24q: None) -> None:
+    llama, gemma = "new-answers/llama3.1-8b.json", q.GEMMA
+    mine = [item(f"g{i}", [gemma], None, True, "error") for i in range(3)]
+    rest = [item(f"c{i}", [llama], "no-gold", False, "not_supported") for i in range(10)]
+    rest += [item(f"k{i}", [llama], None, True, "supported") for i in range(47)]
+    out = q.extra(mine + rest, 1000, mine + rest)  # 3 errors of 60 requests: 5%, not over
+    assert out["without gemma3:12b's answers"]["verdict"] == "fit as a screen"
+    assert out["gemma3:12b's answers only"]["verdict"] == "too few to tell"  # not uninterpretable
+    one_more = [*mine, item("g3", [gemma], None, True, "error")]
+    out = q.extra(one_more + rest, 1000, one_more + rest)  # 4 of 61: over 5%
+    assert out["without gemma3:12b's answers"]["verdict"] == "uninterpretable"
+    assert q.extra(rest, 3585, rest)["without gemma3:12b's answers"]["verdict"] == (
+        "uninterpretable"
+    )
 
 
 def test_summary_adds_s24qs_section_and_refuses_after_this_file_changed(
@@ -205,12 +232,24 @@ def test_summary_adds_s24qs_section_and_refuses_after_this_file_changed(
     monkeypatch.setattr(cs, "main", fake_main)
     monkeypatch.setattr(cs, "OUT", out)
     changed = {"yes": 1}
-    monkeypatch.setattr(
-        cs, "git", lambda *a: subprocess.CompletedProcess(a, changed["yes"], "", "")
-    )
+    calls: list[tuple[str, ...]] = []
+
+    def fake_git(*args: str) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        return subprocess.CompletedProcess(args, changed["yes"], "", "")
+
+    monkeypatch.setattr(cs, "git", fake_git)
     assert q.main(["summary"]) == 1
     assert steps == []
+    # against the working tree (no "HEAD"), so an uncommitted edit counts; S24p's file too
+    code = (q.HERE, q.S24P, "scripts/citation_support.py", "src/pdp_rag_eval/support.py")
+    assert calls == [("diff", "--quiet", head, "--", *code)]
     changed["yes"] = 0
+    other = [item("z", ["x.json"], "no-gold", False, "not_supported")]
+    (tmp_path / "before.json").write_text(json.dumps({"answers": other}), encoding="utf-8")
+    assert q.main(["summary"]) == 1  # S24p's file holds other answers: nothing written
+    assert steps == []
+    (tmp_path / "before.json").write_text(json.dumps({"answers": rows}), encoding="utf-8")
     assert q.main(["summary"]) == 0
     assert steps == [["summary", "--study", "s24q"]]
     summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
@@ -221,7 +260,7 @@ def test_summary_adds_s24qs_section_and_refuses_after_this_file_changed(
 
 
 # How support.py (unchanged, S24o's) reads gemma3:12b's replies. gemma3:12b fences every JSON
-# reply: 384 of 384 of its saved judge replies in llm-evalkit's results are one ```json block.
+# reply: 866 of 866 of its saved judge replies in llm-evalkit's results are one ```json block.
 
 
 def fenced(body: str, after: str = "") -> str:
@@ -239,6 +278,9 @@ def fenced(body: str, after: str = "") -> str:
         fenced('{\n  "reason": "Ayat ini tentang hak subjek.",\n  "verdict": "unclear"\n}'),
         fenced('{"reason": "r", "verdict": "supported"}', "\n\nI hope this helps."),
         'Here is my answer:\n{"reason": "r", "verdict": "supported"}',
+        "Here is my answer:\n\n" + fenced('{"reason": "r", "verdict": "supported"}'),
+        '```\n{"reason": "r", "verdict": "supported"}\n```',  # no language tag
+        '```JSON\n{"reason": "r", "verdict": "supported"}\n```',
     ],
 )
 def test_gemma_shaped_replies_parse(text: str) -> None:
@@ -250,6 +292,8 @@ def test_gemma_shaped_replies_parse(text: str) -> None:
     [
         fenced('{"reason": "r", "verdict": "not supported"}'),
         fenced('{"reason": "r", "verdict": "Not_Supported"}'),
+        fenced('{"reason": "r", "verdict": "supported "}'),
+        fenced('{"reason": "r", "verdict": "supported"}') + "\n" + fenced('{"reason": "r"}'),
         fenced('{"Reason": "r", "Verdict": "supported"}'),
         fenced('{"reason": "", "verdict": "supported"}'),
         fenced('{"reason": "r", "verdict": "supported"}\n{"reason": "r", "verdict": "unclear"}'),

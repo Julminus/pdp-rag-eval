@@ -62,7 +62,8 @@ def paired(
     one. The two runs must hold the same answers, read the same way."""
 
     def key(a: Mapping[str, Any]) -> tuple[Any, ...]:
-        return (a["id"], a["answer"], a["catch"], a["fully_correct"], tuple(a["files"]))
+        read = (a["catch"], a["fully_correct"], tuple(a["wrong_citations"]))
+        return (a["id"], a["answer"], tuple(a["files"]), *read)
 
     old = {key(a): a for a in before}
     if sorted(old) != sorted(map(key, items)):
@@ -91,11 +92,21 @@ def paired(
 def extra(
     items: Sequence[dict[str, Any]], largest: int, before: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any]:
-    """S24q's registered secondaries (prereg, "Secondary analyses")."""
+    """S24q's registered secondaries (prereg, "Secondary analyses"). A subset's verdict uses
+    the whole run's error rate and context check, so it can't be "uninterpretable" alone."""
+    judged = [c for a in items for c in a["citations"] if c["by"] == "judge"]
+    error_rate = sum(c["verdict"] == "error" for c in judged) / len(judged) if judged else 0.0
+    too_long = largest + cs.MAX_TOKENS > cs.NUM_CTX
 
     def rule(group: Sequence[dict[str, Any]]) -> dict[str, Any]:
-        out = cs.summarize(group, largest)
-        return {"primary": out["primary"], "verdict": out["verdict"]}
+        catch = [a for a in group if a["catch"] in cs.PRIMARY]
+        correct = [a for a in group if a["fully_correct"]]
+        flagged = sum(a["flag"] == "not_supported" for a in correct)
+        n = sum(map(cs.caught, catch))
+        return {
+            "primary": cs.summarize(group, largest)["primary"],
+            "verdict": cs.verdict(n, flagged, len(correct), error_rate, too_long, of=len(catch)),
+        }
 
     return {
         "without gemma3:12b's answers": rule([a for a in items if GEMMA not in a["files"]]),
@@ -104,30 +115,49 @@ def extra(
     }
 
 
-def own_code_changed() -> bool:
-    """This file changed since the run (citation_support.py's `summary` checks itself and
-    support.py, not this file)."""
+def not_summarizable() -> str | None:
+    """Why `summary` may not run, beyond citation_support's own refusals: the code or S24p's
+    verdicts differ from the run's commit (against the working tree, so an uncommitted edit
+    counts), or S24p's file doesn't hold the same answers. Checked before anything is
+    written."""
     path = cs.STUDIES["s24q"]["OUT"] / "answers.json"
     if not path.exists():
-        return False  # cs.main refuses on its own
-    head = json.loads(path.read_text(encoding="utf-8")).get("head")
-    return cs.is_hash(head) and bool(cs.git("diff", "--quiet", head, "HEAD", "--", HERE).returncode)
+        return None  # cs.main refuses on its own
+    data = json.loads(path.read_text(encoding="utf-8"))
+    head = data.get("head")
+    if not cs.is_hash(head):
+        return None  # cs.main refuses on its own
+    code = (HERE, S24P, "scripts/citation_support.py", "src/pdp_rag_eval/support.py")
+    if cs.git("diff", "--quiet", head, "--", *code).returncode:
+        return f"the code or S24p's verdicts changed since the run ({', '.join(code)})"
+    try:
+        paired(data["answers"], before())
+    except ValueError as exc:
+        return str(exc)
+    return None
+
+
+def before() -> list[dict[str, Any]]:
+    answers: list[dict[str, Any]] = json.loads((cs.ROOT / S24P).read_text(encoding="utf-8"))[
+        "answers"
+    ]
+    return answers
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     p.add_argument("step", choices=("plan", "run", "summary"))
     step = p.parse_args(argv).step
-    if step == "summary" and own_code_changed():
-        print(f"refused: {HERE} changed since the run", file=sys.stderr)
+    if step == "summary" and (why := not_summarizable()):
+        print(f"refused: {why}", file=sys.stderr)
         return 1
     done = cs.main([step, "--study", "s24q"])
     if step != "summary" or done:
         return done
     data = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))
-    before = json.loads((cs.ROOT / S24P).read_text(encoding="utf-8"))["answers"]
     summary = json.loads((cs.OUT / "summary.json").read_text(encoding="utf-8"))
-    summary["s24q"] = extra(data["answers"], data["largest prompt of one request (tokens)"], before)
+    largest = data["largest prompt of one request (tokens)"]
+    summary["s24q"] = extra(data["answers"], largest, before())
     cs.write(cs.OUT / "summary.json", summary)
     print(json.dumps(summary["s24q"], indent=2))
     return 0
