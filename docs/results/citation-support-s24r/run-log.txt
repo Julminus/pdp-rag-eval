@@ -1,0 +1,96 @@
+S24r run log: excerpts of the PC's local logs (not published), copied after the runs.
+Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) unless marked Z;
+on this night the PC's clock was about 88 s behind GitHub's (api.github.com's Date header,
+20:52:06Z against the PC's 20:50:38Z).
+
+Before anything ran (2026-12-17)
+  ~03:15   committed memory 17.38 of 39.1 GB, RAM in use 13.03 GB (Get-Counter, CIM);
+           Docker/WSL down (no running distributions); no llama-server.exe running; no GPU
+           lock; the main Ollama server (11434) answering with no model loaded (/api/ps
+           empty), left alone; nothing on 11435
+  03:15:49 GPU lock taken (logs\gpu.lock, exclusive create); both watchdogs started, their
+           stop files deleted first: commit-watchdog-evalkit.ps1 (defaults: reset 36.5 GB,
+           stop 39.0 GB; log commit-watchdog-evalkit-2.log) and ram-watchdog.ps1 (27 GB RAM /
+           39.5 GB commit); private server started: OLLAMA_HOST=127.0.0.1:11435
+           OLLAMA_MODELS=<models> OLLAMA_MAX_LOADED_MODELS=1 LLAMA_ARG_CACHE_RAM=0 ollama
+           serve, log to a file; no OLLAMA_CONTEXT_LENGTH (server config:
+           OLLAMA_CONTEXT_LENGTH:0; "vram-based default context" default_num_ctx=4096);
+           /api/version 0.40.18; /api/tags: qwen2.5:14b-8k af304f5cbd06a0b1... (S24p's
+           digest; existing, not re-created); llama3.2:3b a80c4f17..., qwen2.5:3b
+           357c53fb..., gemma3:4b 68ceab7e... (existing, not pulled)
+
+Development, on S24p's answers (scripts/citation_support_s24r.py dev v1 / v2 / v3)
+  The server's log: one model load per version, each the judge's (blob sha256-2049f567...),
+  n_ctx 8192, "prompt cache is disabled"; the script unloads the judge before and after
+  03:16:03 v1 load; run 20:16:02Z-20:21:24Z: 17 of 23 caught, 14 of 178 flagged
+  03:22:42 the selection rule written to a local note (most catches within 17 flags; at most
+           three versions), after v1's numbers and before v2 ran
+  03:22:45 v2 load; run 20:22:44Z-20:28:05Z: 19 of 23, 19 of 178
+  03:28:51 the note's second line (v1 and v2's numbers; v3 the last version)
+  03:29:03 v3 load; run 20:29:02Z-20:34:24Z: 17 of 23, 20 of 178
+  All three: 259 requests, 0 errors, 0 re-asks. v1 frozen by the rule.
+
+Registration and the fresh answers
+  03:36:21 the code and the dev records committed (3a57b16); 03:36:29 part 1 (b3115c7);
+           pushed together; push event 20:38:12Z, CI run 49899265284 created 20:38:13Z;
+           `git merge-base --is-ancestor b3115c7 origin/main` after a fetch: pushed
+  03:36:53 llama3.2:3b loaded (the generate step's first load; run id 20261216T203653Z),
+           03:37:32 qwen2.5:3b, 03:37:58 gemma3:4b, each n_ctx 4096, one model at a time,
+           each unloaded after its 110 answers; last file written 03:38:37; 0 failed answers
+  03:40:07 the answers committed unread (ad6f7d6), pushed
+  03:41:30 part 2 (d29bb9c: counts, both prompt hashes), pushed (CI run created 20:43:14Z)
+
+The revised arm (scripts/citation_support_s24r.py run), exit 0
+  03:41:39 committed memory 17.29 GB (gate at most 28.0); 11435 and 11434 with nothing loaded
+  The private server's log: 03:41:47 the judge's load, n_ctx 8192, "prompt cache is
+  disabled", loaded runners count=1 at 03:41:53; no other load in the window; 360 slot lines
+  "truncated = 0" (180 requests, each after a throwaway "Hi"), none "truncated = 1"
+  attempts.txt (UTC by the PC's clock):
+    20:41:43Z started at d29bb9c (pushed in b43acd8 by the script)
+    20:45:25Z finished (answers.json pushed in 3415b80 by the script)
+    20:45:58Z watchdog: none (0dbed76), written from the logs below before answers.json was
+              opened
+
+The original-question arm (run --arm original), exit 0
+  03:46:05 committed memory 17.18 GB; nothing loaded on 11435
+  The private server's log: 03:46:13 the judge's load, n_ctx 8192, "prompt cache is
+  disabled", loaded runners count=1 at 03:46:15; 360 slot lines "truncated = 0", none
+  "truncated = 1"
+  attempts.txt:
+    20:46:09Z started at 0dbed76 (3d9025b)
+    20:48:50Z finished (9458fb8)
+    then watchdog: none (564f322), from the logs below, before answers.json was opened;
+    summary --arm original (0adf9bc), then summary (cabb6b9)
+
+The commit watchdog's log, every line from its start to its stop (it logs only a new peak;
+there are no other lines, so it never reset or stopped anything):
+  2026-12-17T03:15:51 peak 17.99/39.1 GB
+  2026-12-17T03:16:06 peak 26.60/39.1 GB
+  2026-12-17T03:16:09 peak 26.89/39.1 GB
+  2026-12-17T03:16:12 peak 28.64/39.1 GB   (the judge loaded, dev v1)
+  2026-12-17T03:33:41 peak 28.86/39.1 GB
+  2026-12-17T03:33:44 peak 29.04/39.1 GB
+  2026-12-17T03:33:47 peak 29.06/39.1 GB   (dev v3; the night's peak)
+
+The RAM watchdog's log, every line from its start to its stop:
+  2026-12-17T03:15:49 start: max 27 GB RAM, 39.5 GB commit
+  2026-12-17T03:15:51 peak RAM 13.20 GB, commit 18.0 GB
+  2026-12-17T03:16:06 peak RAM 14.04 GB, commit 26.6 GB
+  2026-12-17T03:33:44 peak RAM 14.37 GB, commit 29.1 GB
+  2026-12-17T03:49:33 stopped (stop file)
+  (it logs a new peak only 0.25 GB above the last, so RAM in use stayed under 14.62 GB)
+
+The server's log over the whole night: one "Listening on" line (no restart), eight model
+loads (three dev judges, three generators, two test judges), no truncated request. A warning
+at server start, "AMD driver is too old", as in S24p's and S24q's logs (the integrated GPU;
+the NVIDIA GPU ran every layer).
+
+After the runs (03:49): the judge unloaded (and once more by hand: /api/ps empty); the
+private server stopped (only its own process; no llama-server.exe left); both watchdogs
+stopped by their stop files; the GPU lock deleted; 11434 still answering with nothing
+loaded, untouched; committed memory 16.97 GB.
+
+CI: every run from 20:17Z on (the reviewers' commits and these) failed before the tests,
+pulling pgvector/pgvector:0.8.1-pg17 from Docker Hub ("429 Too Many Requests"); a re-run
+of 49899265284's failed jobs failed the same way. Locally: ruff, ruff format, mypy clean;
+206 passed, 29 skipped (no Postgres).
