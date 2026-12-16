@@ -194,5 +194,8 @@ night's 94 s offset; part 1's CI run at 19:05:23Z): about half a minute by mixed
 close to call from timestamps, though the session ran the push before starting the server. S24q's
 run pushed its own start line (`1554d24`, 19:58:50Z by the PC's clock, about 91 s behind
 GitHub's that night; CI run 49891449151 created 20:00:32Z) before its first judge request,
-and the judge's only model load is at 02:58:53 local, about four minutes after the registration's CI
+by the code, not by timestamps (`publish` returns only once `git push` has succeeded, and the
+requests start after it; with the 91 s offset the model load, about 20:00:24Z, is some 8 s
+before that CI run and 6 s before the push event GitHub logged, 20:00:30Z, so GitHub's
+timestamps trail the push itself), and the judge's only model load is at 02:58:53 local, about four minutes after the registration's CI
 run (19:54:40Z) by mixed clocks, about six with the night's 91 s offset.
