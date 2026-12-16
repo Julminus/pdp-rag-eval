@@ -1727,8 +1727,9 @@ ho-id-15, where Pasal 71 ayat (4) "explicitly states" the rule for "a corporatio
 the clause is about any convicted person, and a corporation's substitute penalty is Pasal 72
 ayat (1)'s freeze on its business. In at least two more it calls a clause direct support for a
 claim it doesn't make: llama3.1:8b's id-12 (Pasal 44 ayat (1)'s ground for *destroying*
-unlawfully obtained data taken as a limit on erasure) and llama3.1:8b's en-09 (Pasal 23 on void
-contract clauses for "no" to legitimate interests, which Pasal 20 ayat (2) huruf f allows). Of the 2 flags, S24p's reading had already called llama3.1:8b's ho-en-10 a real error
+unlawfully obtained data taken as a limit on erasure) and llama3.1:8b's en-09 (Pasal 23, on contract
+clauses void without explicit consent, taken as support for "no" to legitimate interests,
+which Pasal 20 ayat (2) huruf f allows). Of the 2 flags, S24p's reading had already called llama3.1:8b's ho-en-10 a real error
 (Pasal 51 ayat (6) is about processing outside instructions) and gemma3:12b's en-06 a false
 alarm (the judge tied `[Pasal 41 ayat 2]` to the 3 × 24 hours sentence before it); gemma3:12b's
 reasons repeat both readings. gemma3:12b fenced only 27 of its 259 replies, against all 866
@@ -2029,7 +2030,13 @@ problem, and its three medium findings (the summary's guard compared commits onl
 could come out "uninterpretable" alone, the 4,096-token context was assumed) and ten low ones
 were fixed in `f10c987` and the registration (`87792b2`) before it was pushed. The run pushed
 its start line, its answers, the watchdog line and its summary in that order (`1554d24`,
-`21ea1ff`, `2ca85ce`, `16820a3`), and its README section was written afterwards.
+`21ea1ff`, `2ca85ce`, `16820a3`), and its README section was written afterwards. A fresh
+review of that section found medium problems, fixed in `5c3add7` and `edebd46`: the
+conclusion was broader than the registration's ("at this size", "the check itself"), the post
+hoc reading wasn't labelled where it was summarised, it missed misreadings (Pasal 71 ayat (4),
+Pasal 44 ayat (1), Pasal 23), and the start line's order rested on timestamps, not the code. A
+second review checked those fixes against the law text and the run's files and changed only
+wording.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -2094,7 +2101,7 @@ checked).
    **did not replicate**: it caught 14 of 23 answers citing no gold article (17 needed), though
    it flagged only 12 of 178 fully correct answers. By Claude's post hoc, non-blind reading
    every one of the 23 cites a clause for the wrong point (one borderline), and 6 of the 9 misses restate a clause for a question it isn't about,
-   so the next step is the judge, not the catch set: for example, showing it the clauses a
+   so the next step is how the judge checks, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
    provide. Until then it is not recommended as a screen. Changing the judge to gemma3:12b
@@ -2102,8 +2109,8 @@ checked).
    answers already read): it caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k had
    missed, and flagged 2 of 178; by Claude's post hoc, non-blind reading it passes clauses
    that say the right thing about the wrong question. As registered, the next suspect is the
-   check itself (what the judge is shown and the question it is asked), not the judge, though
-   one other judge on 23 answers can't rule judges out. A
+   check itself (what the judge is shown and the question it is asked) rather than which
+   model judges, though one other judge on 23 answers can't rule that out. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
