@@ -1,0 +1,74 @@
+S24p run log: excerpts of the PC's local logs (not published), copied after the run.
+Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) unless marked Z;
+on this night the PC's clock was about 94 s behind GitHub's (api.github.com's Date header).
+
+Before anything ran (2026-12-17)
+  ~02:03   committed memory 19.12 GB (Get-Counter); no llama-server.exe running; no GPU lock;
+           the main Ollama server (11434) answering with no model loaded (/api/ps empty), and
+           left alone all night; nothing on 11435
+  02:03:41 part 1 of the registration committed (40e26d9) and pushed; its CI run created
+           19:05:23Z
+  02:04    GPU lock taken; both watchdogs started, their stop files deleted first:
+           commit-watchdog-evalkit.ps1 (defaults: reset 36.5 GB, stop 39.0 GB; log
+           commit-watchdog-evalkit-2.log) and ram-watchdog.ps1 (27 GB RAM / 39.5 GB commit)
+  02:04:11 private server started: OLLAMA_HOST=127.0.0.1:11435 OLLAMA_MODELS=<models>
+           OLLAMA_MAX_LOADED_MODELS=1 LLAMA_ARG_CACHE_RAM=0 ollama serve, log to a file;
+           /api/version 0.40.18; /api/tags: qwen2.5:14b-8k af304f5cbd06a0b1aed7ea71216aaadddd05c2028dd706a5e465873306e0dd60,
+           llama3.1:8b 46e0c10c..., gemma3:12b b92b2185..., sailor2:8b f08f378f... (all
+           existing; none pulled or re-created)
+
+Generation (scripts/new_answers.py generate, the three models in turn, each unloaded after)
+  The private server's log, every model load (each with "prompt cache is disabled"):
+  02:04:25 loading model via llama-server <models>\blobs\sha256-667b0c19...  llama3.1:8b, 33/33 layers on the GPU, n_ctx 4096
+  02:05:20 loading model via llama-server <models>\blobs\sha256-13576eb6...  gemma3:12b, 49/49 layers, n_ctx 4096
+  02:06:45 loading model via llama-server <models>\blobs\sha256-617bf822...  sailor2:8b, 33/33 layers, n_ctx 4096
+  printed: "<model>: 110 answers -> ...\new-answers\<name>.json" three times; exit 0
+  02:08:58 the answers committed unread (05bfabe) and pushed; CI run created 19:10:41Z
+  `plan --study s24p`: 312 distinct answers, 259 requests, prompts sha256 f6ccc5b9...e586dd
+  02:10:17 part 2 of the registration committed (981fbf2) and pushed; CI run created 19:12:02Z,
+           green before the run started
+
+The commit watchdog's log, every line from its start to the end of the run (it logs only a
+new peak; there are no other lines):
+  2026-12-17T02:04:13 peak 19.88/39.1 GB
+  2026-12-17T02:04:16 peak 20.33/39.1 GB
+  2026-12-17T02:04:28 peak 24.70/39.1 GB
+  2026-12-17T02:04:31 peak 25.66/39.1 GB
+  2026-12-17T02:04:58 peak 25.66/39.1 GB
+  2026-12-17T02:05:22 peak 27.61/39.1 GB
+  2026-12-17T02:05:28 peak 30.21/39.1 GB
+  2026-12-17T02:05:55 peak 30.33/39.1 GB   (gemma3:12b loaded; the night's peak)
+
+The RAM watchdog's log, every line of the night:
+  2026-12-17T02:04:12 start: max 27 GB RAM, 39.5 GB commit
+  2026-12-17T02:04:13 peak RAM 13.48 GB, commit 19.9 GB
+  2026-12-17T02:04:16 peak RAM 13.83 GB, commit 20.3 GB
+  2026-12-17T02:04:28 peak RAM 14.26 GB, commit 24.7 GB
+  2026-12-17T02:05:24 peak RAM 14.76 GB, commit 27.6 GB
+  2026-12-17T02:05:30 peak RAM 15.26 GB, commit 30.3 GB
+  2026-12-17T02:16:56 stopped (stop file)
+  (it logs a new peak only 0.25 GB above the last, so RAM in use stayed under 15.6 GB)
+
+The judge run (scripts/citation_support.py run --study s24p)
+  before   committed memory 17.64 GB (Get-Counter, by hand); the script's gate (at most
+           28.0 GB) passed; nothing loaded on 11435 or 11434; data/cache/s24p did not exist
+  02:11:57 loading model via llama-server <models>\blobs\sha256-2049f567...  qwen2.5:14b-8k, 49/49 layers, n_ctx 8192,
+           prompt cache is disabled (the only model load in the run's window; no
+           "Listening on" line after 02:04:11)
+  during   committed memory 28.85 and 28.90 GB at two checks by hand (judge loaded); the
+           commit watchdog logged no new peak, so it stayed under 30.33 GB
+
+attempts.txt (UTC):
+  19:11:53Z started at 981fbf2 (pushed in 2f2eb46 by the script; its CI run created 19:13:37Z)
+  19:15:49Z finished (answers.json pushed in 233b5a5 by the script)
+  19:16:40Z watchdog: none (8baeba9), written from the logs above (no line but peaks in the
+            commit watchdog's log for 02:11:53-02:15:49, none in the RAM watchdog's, one
+            model load and no restart in the server's) before answers.json was opened;
+            then `summary --study s24p` (86599e3)
+
+`run` printed only 1/312 ... 312/312 and the line asking for the watchdog line; exit 0.
+Wall time 3 min 56 s for 259 judge requests, each after a throwaway "Hi".
+
+After the run: the judge unloaded by the script; the private server stopped (only its own
+process; no llama-server.exe left), both watchdogs stopped by their stop files, the GPU lock
+deleted; 11434 still answering, untouched.

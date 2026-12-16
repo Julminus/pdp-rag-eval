@@ -26,7 +26,8 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups answer significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
-| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
+| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
+| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** wrong-point citations (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc reading all 23 are really wrong, and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
 
 ## In brief
 
@@ -47,7 +48,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 13 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 14 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -1371,6 +1372,13 @@ into `pdp-rag generate`, the API or the gate, and nothing in the default pipelin
 The next step the rule names is a test on answers nobody has read: What's next item 1's
 in-topic unanswerable questions, once a person has written them.
 
+**It did not replicate.** That test then ran on 312 new answers from three other
+generators, with a catch set made by code instead of by reading: the same check caught 14 of
+23 (17 needed) and flagged 12 of 178 fully correct answers, so "partial"
+([S24p, below](#the-same-check-on-answers-nobody-had-read-measured)). As its registration
+says, the check is **no longer recommended as a screen** without a new test; the
+recommendation above is what S24o's own rule said, before this test.
+
 How much the verdict carries:
 
 - **It passed on the threshold.** 11 is the lowest count that passes; one catch fewer would
@@ -1487,6 +1495,146 @@ value like `--output=<file>`, planted by someone with push access, can't reach `
 an option (a test covers it). That change touches no prompt, reading or rule; the recorded
 run, its outputs and its verdict are unchanged. `run` now refuses on this repository by
 design: a finished run that isn't void is final.
+
+## The same check on answers nobody had read, measured
+
+S24o's "fit as a screen" came from a catch set Claude had picked and read before writing the
+judge prompt, so it was in sample. This test (S24p) ran **the same check, unchanged**
+(`support.py` as registered in `030a224`, the same judge, digest, server build and settings)
+on **312 new answers nobody had read**, with a catch set **made by code** from the gold
+annotations instead of by reading.
+
+**The rule, pushed before the answers existed**
+([`docs/prereg-s24p-new-answers.md`](docs/prereg-s24p-new-answers.md), part 1 in `40e26d9`,
+its CI run created 2026-12-16 19:05:23Z; part 2, with the counts and the prompt hash, in
+`981fbf2`, 19:12:02Z, before any judge request: `run` refuses unless HEAD is on
+`origin/main`, and its start line names `981fbf2`):
+
+- **The answers:** three generators this repository had never used for answers, llama3.1:8b,
+  gemma3:12b and sailor2:8b (built on Qwen2.5, the judge's family), each answering all 110
+  questions (the 60, the 40 and the 10 unanswerable) with the default prompt at temperature
+  0, on the contexts the default setup (clause chunks, dense, no reranker) had retrieved and
+  recorded for S22 and S24l ([`scripts/new_answers.py`](scripts/new_answers.py) rebuilds
+  them from the law by label; all 110 prompts were answered from S24l's reply cache, so they
+  are that run's prompts byte for byte). No database or embedder ran, so only the generator
+  changed. The answers were committed and pushed unread (`05bfabe`) before Part 2; only
+  counts were printed.
+- **Catch set, by code** (`citation_support.by_code`): an answer to an answerable question
+  that is not a refusal, cites at least one clause the law has, and cites **no gold
+  article**; or any such citation on an unanswerable question. Its wrong citations are every
+  real clause it cites. **Correct set:** S24o's "fully correct" (every citation valid and
+  grounded, every cited article gold).
+- **Verdict:** S24o's thresholds as shares: "fit as a screen" if at least 11/15 of the catch
+  set is caught and at most 10% of the fully correct answers flagged, "misses" at 7/15 or
+  fewer, otherwise "partial"; "too few to tell" under 10 catch-set or 40 fully correct
+  answers. On "fit" S24o's verdict replicates; on anything else but "too few" or
+  "uninterpretable", it doesn't, and the check is no longer recommended as a screen without
+  a new test.
+- **Known before:** on S24o's own answers this code-made set would have held 22 answers, 15
+  caught (0.68, "partial"), so the expectation written down was "partial more likely than
+  fit".
+
+From [`docs/results/citation-support-s24p/`](docs/results/citation-support-s24p/)
+([`summary.json`](docs/results/citation-support-s24p/summary.json); every verdict, reason
+and raw reply in [`answers.json`](docs/results/citation-support-s24p/answers.json); the
+answers in [`new-answers/`](docs/results/new-answers/)):
+
+| Measure | Result |
+|---|---|
+| Answers (distinct), refusals, without a bracket | 312, 43, 52 |
+| **Primary 1:** catch-set answers caught | **14 of 23 (0.61**, exact 95% 0.39 to 0.80; at least 17 needed), on 11 of their 15 questions |
+| **Primary 2:** fully correct answers flagged `not_supported` | **12 of 178 (0.067**, 0.035 to 0.115; at most 17 allowed), on 10 of their 82 questions |
+| Judge requests, errors, re-asks, largest prompt | 259, 0, 0, 1,280 tokens (+ 512, under 8,192) |
+| By generator: caught; fully correct flagged | llama3.1:8b 4 of 7, 5 of 64; gemma3:12b 5 of 10, 5 of 78; sailor2:8b 5 of 6, 2 of 36 |
+| Reported: caught with `unclear` counted; fully correct with any `not_supported` or `unclear` | 15 of 23; 18 of 178 |
+| Reported: fully correct answers whose every citation is a gold clause, flagged | 8 of 166 |
+| Catch set by tier | all 23 no-gold (no answer to an unanswerable question cites a real clause) |
+| Flags on all 312 answers | 169 supported, 41 not supported, 7 unclear, 43 refused, 52 no citation |
+
+**The registered verdict is "partial": S24o's "fit as a screen" did not replicate on new
+answers.** The flag half held (6.7%, under the 10% limit), the catch half didn't: 14 of 23
+caught, where 17 were needed. As registered, the check is no longer recommended as a screen
+without a new test; nothing in the default pipeline changes (it was never wired in). This
+doesn't show the check is worse on new answers than on S24o's: 14 of 23 (0.39 to 0.80)
+and S24o's 11 of 15 (0.45 to 0.92) overlap widely, and the 23 fall on 15 questions. It
+shows the in-sample pass doesn't carry over at the registered bar.
+
+**Post hoc: all 23 catch-set answers and the 12 flagged answers, read against the law** (by
+Claude, after the run and knowing the verdicts, so not blind; no person has checked it; not
+part of the rule). The concern registered in advance, that the code-made set might hold
+answers whose off-gold citation is right, doesn't explain the misses: by this reading **every
+one of the 23 cites a real clause for the wrong point** (one borderline: gemma3:12b's en-19
+gives Pasal 43 ayat (1)'s grounds for *deleting* data as grounds for *destroying* it, which is
+Pasal 44 ayat (1)). So the catch rate on answers really wrong by this reading is also 14 of
+23. The 9 misses:
+
+- **Six restate their clause, or nearly, for a question it isn't about** (S24o's *question*
+  tier): id-17 twice (llama3.1:8b, gemma3:12b; Pasal 22 ayat (4), how a consent request with
+  other purposes must be worded, for "what must they tell me", which is Pasal 21; the same
+  miss as S24o), llama3.1:8b's en-07 (Pasal 55 ayat (1), controller-to-controller transfer,
+  for portability, which is Pasal 13), gemma3:12b's en-14 (Pasal 74's two-year adjustment for
+  "when does the law come into force", which is Pasal 76; `unclear`), gemma3:12b's ho-en-12
+  ("Yes" to sanctions for skipping an impact assessment, citing the duty, Pasal 34 ayat (1),
+  not the sanction, Pasal 57 ayat (1)) and sailor2:8b's ho-id-15 (Pasal 71 ayat (4), an
+  individual's substitute prison term, quoted for a corporation, which is Pasal 72 ayat (1);
+  S24o's miss again).
+- **Three say something their clause doesn't** (*sentence* tier): llama3.1:8b's id-12
+  (Pasal 33's grounds for refusing to *change* data, and a ground for *destroying* it, given
+  as limits on deletion and withdrawal, which are Pasal 15 ayat (1); gemma3:12b's answer with
+  the same Pasal 33 was caught), gemma3:12b's en-09 ("No" to legitimate interests, citing
+  Pasal 23 on void contract clauses; Pasal 20 ayat (2) huruf f allows them) and the en-19
+  borderline above.
+
+12 of the 23 are on the 7 questions where S24o's catch set already had a wrong citation
+(id-12, id-17, id-25, en-07, en-09, ho-id-11, ho-id-15), and they cite the same wrong clause
+(for ho-id-11, also its neighbour Pasal 35): other generators, the same retrieved context, the
+same mistake. Of those 12, 6 were caught; of the other 11, 8. Too few to read anything into,
+and post hoc.
+
+**The 12 flagged fully correct answers:** by this reading **6 have real errors** that every
+code check passes: four wrong answers (llama3.1:8b's id-23, "delete within 3 × 24 hours",
+S24o's error again, the time limit being Pasal 40 ayat (2)'s for stopping processing;
+llama3.1:8b's ho-en-10, "No, the processor takes responsibility", where Pasal 51 ayat (3)
+keeps it with the controller and ayat (6), the one cited, is about processing outside
+instructions; gemma3:12b's id-03, "yes, you are bound" for keeping friends' numbers, which
+Pasal 2 ayat (2) exempts; sailor2:8b's ho-id-16, "yes, old rules lapse", citing Pasal 75,
+which says they stay in force) and two right conclusions on the wrong clause (gemma3:12b's
+ho-en-03 cites ayat (1) where Pasal 22 ayat (3) gives recorded consent the same force;
+gemma3:12b's ho-en-10 cites Pasal 51 ayat (1) for what ayat (3) says). **5 are false
+alarms**: id-18 twice (llama3.1:8b, sailor2:8b: Pasal 22 ayat (5) voids consent that fails
+ayat (4)'s clarity rules, which the judge, seeing only ayat (5), couldn't see), llama3.1:8b's
+en-21 (ayat (1) faulted for the "before and after" that ayat (2), cited in the same bracket,
+supplies), gemma3:12b's id-24 (the judge read the officer's tasks as cited to Pasal 53 ayat
+(1); they are cited to Pasal 54 ayat (1)) and gemma3:12b's en-06 (the judge tied `[Pasal 41
+ayat 2]`, cited for "there are exceptions", to the 3 × 24 hours sentence before it). **1 is
+borderline**: llama3.1:8b's ho-id-04, a bare `[Pasal 29 ayat 1]` (ensure accuracy) for "must
+the controller check the data", which ayat (2) (verify) answers. So 5 or 6 of the 178 are
+false alarms (about 3%), close to S24o's 4 or 5 of 172.
+
+**What it shows, and what it doesn't.** The flag rate replicated, and the false alarms are
+the same kinds as S24o's (the judge sees only the cited clause, not the clause it refers to;
+in a long answer it ties a bracket to the wrong statement). The catch rate did not reach the
+bar, and by the post hoc reading the shortfall is the judge's, not the code-made set's: 6
+of the 9 misses are a clause restated for a question it doesn't answer, the kind S24o's
+registration expected the judge to pass. The answers are new, but the questions, gold
+annotations and contexts are S24o's, 12 of the 23 catch-set answers repeat S24o's wrong
+citations, and each generator brings its own style (44 of the 52 answers without a bracket
+are sailor2:8b's), so "out of sample" and "another generator" are mixed. One judge, one prompt and one server build, as in
+S24o; no person labelled anything.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](docs/results/citation-support-s24p/run-log.txt)). Generation 02:04 to 02:08
+local time (UTC+7) on a private Ollama 0.40.18 server (port 11435, `LLAMA_ARG_CACHE_RAM=0`,
+`OLLAMA_MAX_LOADED_MODELS=1`), one model loaded at a time with a 4,096-token context (the
+largest prompt and reply 2,117 tokens). The judge's run: one attempt, final, started
+19:11:53Z, finished 19:15:49Z (3 min 56 s for 259 requests), one model load, the judge's;
+the watchdog line (`watchdog: none`) was pushed before `answers.json` was opened. Committed
+memory: 17.6 GB before the judge's run, about 28.9 GB with the judge loaded, 30.3 of 39.1 GB
+at the night's peak (gemma3:12b loaded); RAM in use under 15.6 GB all night. Departures from
+the registration's text: none in the rule or the inputs; the RAM watchdog, which S24p's
+registration doesn't name, also ran and logged nothing in the window.
+`uv run python scripts/citation_support.py summary --study s24p` rebuilds `summary.json`
+from `answers.json` without a model.
 
 ## The text, and the six corrections
 
@@ -1642,12 +1790,15 @@ the corrections then tell you if the transcription changed under them.
   run's id-19, there). A judge's check of saved answers
   [catches most of the known cases](#a-check-of-what-an-answer-says-measured) (in sample,
   on cases read before its prompt was written), but not id-17, and it isn't on the page.
+  On [new answers nobody had read](#the-same-check-on-answers-nobody-had-read-measured) it
+  caught only 14 of 23 (S24p, "partial"), so it is not recommended as a screen.
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
   unanswerable questions are all off-topic.
 - **One small local generator and judge.** qwen2.5:7b answers and qwen2.5:14b grades, both
-  through Ollama on one GPU. The judge flagged only 2 of the 4 invalid citations and scores
+  through Ollama on one GPU (S24p's answers also came from llama3.1:8b, gemma3:12b and
+  sailor2:8b, for the citation check only). The judge flagged only 2 of the 4 invalid citations and scores
   refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
 - **The law as enacted.** The Constitutional Court has ruled on UU PDP
@@ -1725,6 +1876,17 @@ audit was fixed in the script: the commit hashes it reads from `attempts.txt` an
 outputs and its verdict are unchanged; `summary` now rebuilds `summary.json` only at
 `9e0ad5f`, the last commit before the change.
 
+On 2026-12-17, overnight, the same check was run once on new answers (S24p). The code
+(`29ab8b1`, `769213c`: `scripts/new_answers.py` and a `--study s24p` switch in the check's
+script, with tests) and the registration's first part (`40e26d9`) were pushed before any
+new answer existed; the answers were generated, committed and pushed unread (`05bfabe`); the
+second part, with the counts and the prompt hash, was pushed (`981fbf2`) before the first
+judge request; the run then pushed its start line, its answers, the watchdog line and its
+summary in that order (`2f2eb46`, `233b5a5`, `8baeba9`, `86599e3`), and this README's
+section was written afterwards. No reviewer had read the registration before it was pushed;
+fresh reviews of the code, the registration and the write-up come after the run, and what
+they change will be listed here.
+
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
 checked against the law by code, and two more subagents read all 60 and added gold
@@ -1781,9 +1943,17 @@ checked).
    says where it cites it. Its verdict is "fit as a screen", on the threshold: it caught 11
    of the 15 known wrong-point citations (at least 11 needed) and flagged 15 of the 172
    answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind
-   reading, 10 of those 15 have real errors. It is recommended as an opt-in screen that sends
-   flagged answers to a person, not as a score; it isn't wired into the pipeline. The next test of it is on answers
-   nobody has read: those to item 1's in-topic unanswerable questions, once written. A
+   reading, 10 of those 15 have real errors. Its rule recommended it as an opt-in screen that
+   sends flagged answers to a person, not as a score; it isn't wired into the pipeline. It
+   was then [tested on 312 answers nobody had read](#the-same-check-on-answers-nobody-had-read-measured)
+   (S24p: three other generators, a catch set made by code from the gold annotations) and
+   **did not replicate**: it caught 14 of 23 wrong-point citations (17 needed), though it
+   flagged only 12 of 178 fully correct answers. By Claude's post hoc reading every one of the
+   23 is really wrong, and 6 of the 9 misses restate a clause for a question it isn't about,
+   so the next step is the judge, not the catch set: for example, showing it the clauses a
+   cited clause refers to, or asking first which question the clause answers, each tested
+   on answers nobody has read, which item 1's in-topic unanswerable questions would still
+   provide. Until then it is not recommended as a screen. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian

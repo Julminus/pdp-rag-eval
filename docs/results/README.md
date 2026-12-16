@@ -5,8 +5,8 @@ repository README quotes these files; every measured result there can be recompu
 (not the run notes it quotes from the session logs: memory peaks, timings measured by hand, test
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
-are in `../prereg-s24*.md` (S24i to S24o) and, for S22, S24b, S24d, S24f and S24h, in the
-docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's and S24o's rules were committed before their runs
+are in `../prereg-s24*.md` (S24i to S24p) and, for S22, S24b, S24d, S24f and S24h, in the
+docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's, S24o's and S24p's rules were committed before their runs
 (for S24b the README notes that this rests on the commit order); S22's was committed (`2e204c1`,
 02:02) while the matrix was already running, before any cell's scores were printed. S24c
 (`routed-hybrid.json`) is post hoc and S24e (`without-p20.json`) a check; neither has a rule.
@@ -16,7 +16,7 @@ The pre-registered tests, with their verdicts and how their order was checked, a
 Files marked † are made by an offline script that reads only files in this repository (this
 folder, the law's text, the question files in `data/golden/`), with no models, no Docker and no
 Ollama. On 2026-12-15 all 13 of them were deleted from a clean export of `main` at `0986d44` and
-made again by those scripts; every one came out byte-identical to the committed file. The two
+made again by those scripts; every one came out byte-identical to the committed file. The
 `run-log.txt` files were copied by hand; every other file needs Postgres, Ollama or the reranker
 to make again, and none was re-run for this page.
 
@@ -56,3 +56,8 @@ to make again, and none was re-run for this page.
 | `citation-support/answers.json` | `scripts/citation_support.py run` (judge `ollama:qwen2.5:14b-8k` on a private Ollama 0.40.18 server, temperature 0, seed 0, a throwaway "Hi" before each request) | Every one of the 262 distinct saved answers with each citation's brackets, verdict, reason, re-asks, prompt tokens and the judge's raw replies, the answer's flag, the commit, the server build and the judge's digest. Pushed by the script before anything was summarised (`98551ff`). |
 | `citation-support/summary.json` † | `scripts/citation_support.py summary` (at `9e0ad5f`; later commits change the script after the run, so it refuses there by design) | The registered rule applied: catches, flags on the fully correct answers, the verdict ("fit as a screen") and the reported counts (`ec2835b`). |
 | `citation-support/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the run | The memory gate, the server settings and its one model load, the commit watchdog's lines for the run's window, memory peaks, and the attempt's commits. |
+| `new-answers/<model>.json` (`llama3.1-8b`, `gemma3-12b`, `sailor2-8b`) | `scripts/new_answers.py generate ollama:llama3.1:8b ollama:gemma3:12b ollama:sailor2:8b` (private Ollama 0.40.18 server, temperature 0, seed 0, at most 512 tokens, 4,096-token context) | S24p, 2026-12-17: 110 answers each (the 60, the 40, the 10 unanswerable) with the default prompt, on the default setup's contexts recorded in `generation-s22/structural-dense.json` and `refusal-prompt/heldout/default.json` (rebuilt from the law by label; the prompts' hash `1b030262…`), with the deterministic citation checks and no judge grades. Committed and pushed unread (`05bfabe`) before any judge request. |
+| `citation-support-s24p/attempts.txt` | `scripts/citation_support.py run --study s24p` (the `started` and `finished` lines); the `watchdog:` line by hand, before `answers.json` was opened | S24p, 2026-12-17: one attempt, `watchdog: none`, so final. Pre-registered in `../prereg-s24p-new-answers.md`. |
+| `citation-support-s24p/answers.json` | `scripts/citation_support.py run --study s24p` (S24o's check unchanged: the same judge, digest af304f5c…, server build and settings) | Every one of the 312 distinct new answers with each citation's verdict, reason and raw replies, the code-made catch tier and wrong citations, and the flag. Pushed by the script before anything was summarised (`233b5a5`). |
+| `citation-support-s24p/summary.json` † | `scripts/citation_support.py summary --study s24p` (refuses if the script or `support.py` changed since the run's commit `981fbf2`) | The registered rule applied: 14 of 23 caught, 12 of 178 flagged, the verdict ("partial"), and the reported counts by generator and tier (`86599e3`). |
+| `citation-support-s24p/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the run | The generators' and the judge's loads, the memory gate, both watchdogs' lines for the night, memory peaks, and the commits in order. |
