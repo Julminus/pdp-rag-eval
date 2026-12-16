@@ -40,7 +40,7 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     services:
       postgres:
-        image: pgvector/pgvector:0.8.1-pg17
+        image: mirror.gcr.io/pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21  # Docker Hub image via Google's mirror (GitHub runners hit Docker Hub pull limits on 2026-12-16); same digest as Docker Hub
         env:
           POSTGRES_USER: pdp
           POSTGRES_PASSWORD: pdp
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: pgvector/pgvector:0.8.1-pg17
+        image: mirror.gcr.io/pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21  # Docker Hub image via Google's mirror (GitHub runners hit Docker Hub pull limits on 2026-12-16); same digest as Docker Hub
         env:
           POSTGRES_USER: pdp
           POSTGRES_PASSWORD: pdp
