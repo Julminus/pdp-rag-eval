@@ -1383,8 +1383,8 @@ How much the verdict carries:
   has an exact 95% interval of 0.050 to 0.140, read as independent, and the 15 fall on 10
   questions (id-23 alone has 4, the same answer, near word for word, from four runs), so the
   real uncertainty is wider. 12 more fully correct answers were flagged `unclear`, which the
-  rule doesn't count; none was flagged `error`, so the worst case with errors counted is
-  also 15.
+  rule doesn't count (27 of 172 with them); none was flagged `error`, so counting `error`
+  as flagged also gives 15.
 - **The four misses**, with the judge's reasons in `answers.json`: S21's id-17 (Pasal 22
   ayat (4), how a consent request must be worded, restated for "what must they tell me";
   judged supported), S21's en-29 (registered *sentence* tier: the answer gives Pasal 33's
@@ -1393,9 +1393,10 @@ How much the verdict carries:
   substitute prison term, which Pasal 72 ayat (1) replaces for a corporation; supported) and
   S24l's id-03 (`[Terikat] [Pasal 2 ayat 1]`, where the exemption is in ayat (2); unclear,
   the miss the registration predicted). Post hoc, from these four, and only a hypothesis:
-  two (ho-id-15, id-03) are the limit the registration named, a general clause that an
-  exception elsewhere overrides, which a judge shown only the cited clause can't see; en-29
-  is a mismatch between the statement and its clause that the judge accepted; only id-17 is
+  id-03 is the limit the registration named, a general clause that an exception elsewhere
+  overrides, which a judge shown only the cited clause can't see; ho-id-15 is partly that
+  (Pasal 72 ayat (1) holds the corporate rule) but also a party mismatch the prompt tells the
+  judge to mark `not_supported`, since the question names a corporation; en-29 is a mismatch between the statement and its clause that the judge accepted; only id-17 is
   a clause restated correctly for a question it doesn't answer. The tiers don't separate
   either (5 of 6 against 6 of 9). The other known wrong answers that repeat id-17's or
   en-29's wrong citation (three, the same questions, so not independent) were also judged
@@ -1422,8 +1423,9 @@ three reach the right conclusion but attribute it to the wrong clause (ho-en-10,
 - ho-en-10, 2 answers, and ho-en-03: the conclusion is right, but the clause cited for it
   doesn't say it, which the code checks pass because the clause's article is gold. That the
   controller stays responsible is Pasal 51 ayat (3); both answers attribute it to ayat (1)
-  (itself a gold clause for ho-en-10, but about the processor following instructions). S24f's
-  answer also cites ayat (6) for what the processor answers for, correctly, and the judge
+  (itself a gold clause for ho-en-10, but about the processor following instructions; S24f's
+  answer even restates it with the roles swapped, "the company must follow its
+  instructions"). S24f's answer also cites ayat (6) for what the processor answers for, correctly, and the judge
   marked that citation `not_supported` too: a false alarm inside a flagged answer. That
   recorded and written consent have the same legal force is Pasal 22 ayat (3); ho-en-03
   cites ayat (2).
@@ -1455,9 +1457,9 @@ Pasal 56 ayat (3) say the conditions of ayat (2) are "not specified".
 **Against the expectation written before the run:** 5 or 6 of the 6 *sentence* cases (5),
 3 to 6 of the 9 *question* cases (6), 8 to 12 caught (11), "likely partial, possibly fit as
 a screen" (fit, on the threshold). The flag rate was expected at 5 to 15% (8.7%), mostly on
-terse answers and on Pasal 1 definitions cited as the whole article. The terse part held
-(10 of the 15 are one sentence, the four id-23 answers among them); none of the
-15 is on Pasal 1.
+terse answers and on Pasal 1 definitions cited as the whole article. Whether flags favour
+terse answers wasn't measured: 10 of the 15 are one sentence, but so are most of the 172.
+None of the 15 is on Pasal 1.
 
 **How it ran** (excerpts of the local logs in
 [`run-log.txt`](docs/results/citation-support/run-log.txt)). One attempt, final: started
@@ -1466,7 +1468,7 @@ terse answers and on Pasal 1 definitions cited as the whole article. The terse p
 cache is disabled") with one model load, the judge's, and nothing else loaded; the main
 server on 11434 had no model loaded either (its `/api/ps` was empty before the run). The
 script's memory gate (at most 28.0 GB committed) passed; it doesn't record its reading, and
-the watchdog's last sample before it was 24.39 GB. Committed memory peaked at 34.9 of 40.1 GB with the judge loaded; RAM in use stayed under 22.3 GB.
+the watchdog's last logged peak before it was 24.39 GB. Committed memory peaked at 34.9 of 40.1 GB with the judge loaded; RAM in use stayed under 22.3 GB.
 The commit watchdog the registration names logged only those peaks, and the server log has
 no restart, so the line written before `answers.json` was opened is `watchdog: none`
 ([`attempts.txt`](docs/results/citation-support/attempts.txt)). Departures from the
@@ -1704,11 +1706,14 @@ check then ran once, the same morning, as registered: its start line, its answer
 watchdog line and its summary were each pushed in that order (`e3314cb`, `98551ff`,
 `3651c97`, `ec2835b`), and the README section on it was written afterwards (`84e91db`). Two
 fresh Opus reviewers then read it against the outputs, the law and the registration: every
-number held; they found a post hoc "weak spot" stated as a finding (two of the four misses
-are the registration's own general-clause limit), post hoc readings without their label in
+number held; they found a post hoc "weak spot" stated as a finding (arguably, some of the
+misses are the registration's own general-clause limit instead), post hoc readings without their label in
 the summary rows, missing limits (the flag rate's interval, the catch set's clustering, the
 judge seeing only the cited clause) and a claim, in this paragraph, that the reviews had
-happened before they had. All fixed in the next commit.
+happened before they had. All fixed in `6044846`; a third fresh Opus reviewer read that
+fix alone (nothing high; medium: a post hoc reading still stated as fact in two places,
+ho-id-15 not cleanly the general-clause limit, a terse-answer claim without its base rate),
+fixed in the commit after it.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is

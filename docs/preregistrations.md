@@ -109,8 +109,8 @@ weight 0 ranks as dense).
   4 are false alarms and 1 is borderline (7 of the 10 are wrong or incomplete answers, 3 right
   answers citing the wrong clause). The 15 catch-set answers had been read before the judge
   prompt was written, so the catch count is a development-set number; the 11 catches fall on 9
-  questions. Post hoc, two of the four misses are the registration's own limit (a general
-  clause overridden by an exception elsewhere).
+  questions. Post hoc, and only a hypothesis: id-03, and partly ho-id-15, of the four misses
+  are the registration's own limit (a general clause overridden by an exception elsewhere).
 
 ## How the order was checked
 

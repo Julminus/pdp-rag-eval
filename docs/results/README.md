@@ -6,7 +6,7 @@ repository README quotes these files; every measured result there can be recompu
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
 are in `../prereg-s24*.md` (S24i to S24o) and, for S22, S24b, S24d, S24f and S24h, in the
-docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24o's rules were committed before their runs
+docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's and S24o's rules were committed before their runs
 (for S24b the README notes that this rests on the commit order); S22's was committed (`2e204c1`,
 02:02) while the matrix was already running, before any cell's scores were printed. S24c
 (`routed-hybrid.json`) is post hoc and S24e (`without-p20.json`) a check; neither has a rule.
