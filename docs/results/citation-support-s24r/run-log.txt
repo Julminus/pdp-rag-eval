@@ -93,4 +93,4 @@ loaded, untouched; committed memory 16.97 GB.
 CI: every run from 20:17Z on (the reviewers' commits and these) failed before the tests,
 pulling pgvector/pgvector:0.8.1-pg17 from Docker Hub ("429 Too Many Requests"); a re-run
 of 49899265284's failed jobs failed the same way. Locally: ruff, ruff format, mypy clean;
-206 passed, 29 skipped (no Postgres).
+208 passed, 29 skipped (no Postgres).

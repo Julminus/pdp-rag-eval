@@ -238,7 +238,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-17, after S24r): 235 collected locally, 206 of them run without Postgres
+The tests (2026-12-17, after S24r): 237 collected locally, 208 of them run without Postgres
 (the rest skip without pgvector, the ui extra or Ollama); at S24p, 180 ran in CI with 94%
 branch coverage (CI has not run since S24r: see How this was built). The pgvector tests run
 in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
@@ -2198,7 +2198,7 @@ start line, its answers, the watchdog line and its summary (`b43acd8`, `3415b80`
 afterwards. No reviewer read the registration before it was pushed; fresh reviews come after
 the run. CI could not confirm these commits: every run from 20:17Z on failed before the tests,
 pulling `pgvector/pgvector` from Docker Hub (HTTP 429, rate limit), the reviewers' commits too;
-locally 206 passed and 29 skipped (no Postgres).
+locally 208 passed and 29 skipped (no Postgres).
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
