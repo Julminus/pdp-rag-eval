@@ -5,7 +5,7 @@ repository README quotes these files; every measured result there can be recompu
 (not the run notes it quotes from the session logs: memory peaks, timings measured by hand, test
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
-are in `../prereg-s24*.md` (S24i to S24m) and, for S22, S24b, S24d, S24f and S24h, in the
+are in `../prereg-s24*.md` (S24i to S24o) and, for S22, S24b, S24d, S24f and S24h, in the
 docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's rules were committed before their runs
 (for S24b the README notes that this rests on the commit order); S22's was committed (`2e204c1`,
 02:02) while the matrix was already running, before any cell's scores were printed. S24c
@@ -52,3 +52,7 @@ to make again, and none was re-run for this page.
 | `bm25-low-weight/selection.json` † | `scripts/bm25_low_weight.py select` | The weight chosen on the 60 in each of the 4 cells, overall and for the Indonesian questions alone, committed and pushed in `2abd62f` before any run on the 40. |
 | `bm25-low-weight/heldout-w<W>.json` | the same `pdp-rag evaluate` call with `--golden data/golden/heldout.yaml --cache data/cache/s24f` | The same ten weights on the 40 held-out questions (`8ca24f0`). |
 | `bm25-low-weight/summary.json` † | `scripts/bm25_low_weight.py confirm` | The chosen weights against dense on the 40 (and the Indonesian 20) at the registered p < 0.00625 (set for up to 8 tests; 4 ran, since both reranked cells chose 0, which is dense), and the decision: no answer-level test. |
+| `citation-support/attempts.txt` | `scripts/citation_support.py run` (the `started` and `finished` lines); the `watchdog:` line by hand, as the registration orders, before `answers.json` was opened | S24o, 2026-12-16: the append-only log of attempts. One attempt, `watchdog: none`, so final. Pre-registered in `../prereg-s24o-citation-support.md`. |
+| `citation-support/answers.json` | `scripts/citation_support.py run` (judge `ollama:qwen2.5:14b-8k` on a private Ollama 0.40.18 server, temperature 0, seed 0, a throwaway "Hi" before each request) | Every one of the 262 distinct saved answers with each citation's brackets, verdict, reason, re-asks, prompt tokens and the judge's raw replies, the answer's flag, the commit, the server build and the judge's digest. Pushed by the script before anything was summarised (`98551ff`). |
+| `citation-support/summary.json` † | `scripts/citation_support.py summary` | The registered rule applied: catches, flags on the fully correct answers, the verdict ("fit as a screen") and the reported counts (`ec2835b`). |
+| `citation-support/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the run | The memory gate, the server settings and its one model load, the commit watchdog's lines for the run's window, memory peaks, and the attempt's commits. |

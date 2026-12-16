@@ -26,6 +26,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups answer significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
+| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); read afterwards (post hoc), 10 of those 15 are real errors | [Details](#a-check-of-what-an-answer-says-measured) |
 
 ## In brief
 
@@ -46,7 +47,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 12 pre-registered tests on one page, nulls included, plus one registered and not yet run, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 13 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -1305,6 +1306,157 @@ as for S24k, with `OLLAMA_MAX_LOADED_MODELS=1`), then
 rather than in two passes; at temperature 0 it should give the same replies (the default
 reproduced S24k's, which ran that way).
 
+## A check of what an answer says, measured
+
+The citation checks in code read labels only: a citation is valid if the clause exists,
+grounded if it was in the context, gold if its article is a gold article. A real clause cited
+for the wrong point passes all three (the five worst answers above), and so do several wrong
+answers from the prompts tested since. This check asks a judge instead, one request per
+citation: the question, the whole answer, the bracket(s) that carry the citation, and the
+cited clause's text **from the law** (not the context), each in its own tag. The judge,
+qwen2.5:14b-8k at temperature 0, says whether that clause supports what the answer says
+there, as an answer to that question: `supported`, `not_supported` or `unclear`. A citation
+of a clause the law doesn't have is `not_supported` without a request. The code is
+[`src/pdp_rag_eval/support.py`](src/pdp_rag_eval/support.py), run by
+[`scripts/citation_support.py`](scripts/citation_support.py). It reads saved answers only; no
+answer was generated.
+
+**The rule, pushed before any model ran**
+([`docs/prereg-s24o-citation-support.md`](docs/prereg-s24o-citation-support.md), commit
+`030a224`, its CI run created 2026-12-15 20:45:38Z; two pre-run corrections appended in
+`f5f8011` and `1f4220e`, the last on GitHub by 21:00:50Z; the run's start line was pushed in
+`e3314cb` before its first judge request, at 00:27:10Z by the PC's clock on 2026-12-16):
+
+- **The answers:** 262 distinct answers from 7 saved results files (S21, S22, S24d, S24f
+  twice, S24l twice); 30 refusals and 14 answers without a bracketed citation need no
+  request, and 9 citations name a clause the law doesn't have, so 252 judge requests.
+- **Primary 1, catches:** of 15 known wrong answers (the README's real clauses cited for the
+  wrong point; 6 where the statement says something the clause doesn't, *sentence* tier, and
+  9 where it restates a clause about another point, *question* tier), how many have a
+  registered wrong citation judged `not_supported`.
+- **Primary 2, flags:** of the 172 answers the code checks call fully correct (and that are
+  not among the 24 known wrong answers), the share flagged `not_supported`. It is an upper
+  bound on false alarms: a flagged answer may be really wrong.
+- **The verdict:** "uninterpretable" if more than 5% of requests end in `error` or a prompt
+  could pass the 8,192-token context; "fit as a screen" at 11 or more caught and at most 10%
+  flagged; "catches, but flags too many correct answers" at 11 or more and above 10%;
+  "misses" at 7 or fewer; otherwise "partial".
+- **Known before the run:** every catch-set answer had been read against the law before the
+  judge prompt was written, so the catch count is a development-set number, likely
+  optimistic; 15 answers can't estimate a rate closely. Whatever the verdict, the default
+  pipeline doesn't change.
+
+From [`docs/results/citation-support/`](docs/results/citation-support/)
+([`summary.json`](docs/results/citation-support/summary.json); every verdict, reason and raw
+reply in [`answers.json`](docs/results/citation-support/answers.json)):
+
+| Measure | Result |
+|---|---|
+| **Primary 1:** catch-set answers caught | **11 of 15** (*sentence* 5 of 6, *question* 6 of 9) |
+| **Primary 2:** fully correct answers flagged `not_supported` | **15 of 172 (0.087)**, on 10 of their 75 questions |
+| Judge requests, errors, re-asks | 252, 0, 0 |
+| Largest prompt of one request | 1,506 tokens (+ 512 reply tokens, under 8,192) |
+| Reported: caught, `unclear` counted as a catch | 12 of 15 |
+| Reported: the 9 other known wrong answers caught | 5 of 9 |
+| Reported: fully correct answers with any citation `not_supported` or `unclear` | 27 of 172 |
+| Reported: S21's and S22's id-11 (valid citations, no gold article) | both `supported` |
+| Flags on all 262 answers | 159 supported, 45 not supported, 14 unclear, 30 refused, 14 no citation |
+| Citation verdicts (with the 9 decided by the check) | Indonesian 82 supported, 20 not supported, 5 unclear; English 110, 34, 10 |
+
+**The registered verdict is "fit as a screen":** 11 of 15 caught, at least 11 needed, and
+15 of 172 fully correct answers flagged (8.7%, at most 10% allowed), with no errors. As the
+rule says, the check is recommended as an opt-in screen that sends flagged answers to a
+person, not as a score. Today it runs over saved answers through the script; it isn't wired
+into `pdp-rag generate`, the API or the gate, and nothing in the default pipeline changes.
+The next step the rule names is a test on answers nobody has read: What's next item 1's
+in-topic unanswerable questions, once a person has written them.
+
+How much the verdict carries:
+
+- **It passed on the threshold.** 11 is the lowest count that passes; one catch fewer would
+  have been "partial". 11 of 15 has an exact 95% interval of 0.45 to 0.92, and the 15 were
+  read before the prompt was written. So the run shows the check can see most of these
+  cases, not that it finds a given share of new ones.
+- **The four misses**, with the judge's reasons in `answers.json`: S21's id-17 (Pasal 22
+  ayat (4), how a consent request must be worded, restated for "what must they tell me";
+  judged supported), S21's en-29 (Pasal 33's grounds for refusing to *change* data, offered
+  for a request to *restrict* processing; supported), S24f's ho-id-15 (an individual's
+  substitute prison term, for a corporation's; supported) and S24l's id-03
+  (`[Terikat] [Pasal 2 ayat 1]`, where the exemption is in ayat (2); unclear, the miss the
+  registration predicted). In all four the clause is about a neighbouring point (how consent
+  is asked, a different right, a different party, the general scope), so the judge's weak
+  spot is the part of the prompt that asks whether the clause answers *this* question. The
+  other known wrong answers agree: all three that repeat id-17's or en-29's wrong citation
+  were judged supported (the fourth miss there is S24l's ho-id-19, a wrong definition number
+  the check can't see by design), and S21's and S22's id-11, which the prompt's rule makes
+  `not_supported`, were both judged supported.
+- **The 15 flags fall on 10 questions;** id-23 alone has 4 (the same answer, near word for
+  word, from four runs). 12 more fully correct answers were flagged `unclear`, which the rule
+  doesn't count.
+
+**Post hoc: the 15 flagged fully correct answers, read against the law** (by Claude, after
+the run and knowing the judge's verdicts, so not blind; not part of the rule). Ten are real
+errors that every code check passes, on 5 questions:
+
+- id-23, 4 answers: "the company must *delete* the data within 3 × 24 hours"
+  `[Pasal 43 ayat 1]`. Pasal 43 ayat (1) requires deletion on withdrawal but sets no time;
+  the 3 × 24 hours is Pasal 40 ayat (2)'s limit for *stopping processing*, which the
+  answers don't mention.
+- en-24, 2 answers (S21, S24d): S21's says the data "can still be sent abroad" and cites
+  Pasal 56 ayat (3), which requires the binding safeguards the question says are missing;
+  S24d's says it "cannot" be sent, citing the same clause. The law's answer is ayat (4):
+  only with the person's consent. Neither answer is supported by ayat (3).
+- ho-id-01: lists Pasal 3's principles and adds "kerahasiaan (confidentiality) is not
+  mentioned". Pasal 3 huruf h is kerahasiaan: the answer contradicts its own clause.
+- ho-en-10, 2 answers, and ho-en-03: a wrong clause of a gold article, the case the
+  registration warned the code checks would pass. That the controller stays responsible is
+  Pasal 51 ayat (3); both answers cite ayat (1) (one also ayat (6)). That recorded and written
+  consent have the same legal force is Pasal 22 ayat (3); the answer cites ayat (2).
+
+Four are false alarms: id-08 (the judge faulted an uncited part, the right to ask), S24d's
+en-18 (faulted for leaving out the other grounds in Pasal 42 ayat (1), completeness that
+the prompt says not to judge), ho-id-18 (Pasal 17 ayat (2) does lift ayat (1)'s ban on
+identifying people, for law enforcement) and ho-id-05 (faulted for "company" where the clause
+says "controller"). One is borderline: ho-en-08 (being told is supported by Pasal 48 ayat (2);
+"the data will be transferred according to the law" simplifies ayat (3), which it doesn't
+cite). So, by this reading, 4 or 5 of the 172 are false alarms (about 2 to 3%), and the
+screen found real errors on 5 questions that the code checks call fully correct.
+
+What it doesn't show: one judge, one prompt and one server build (Ollama 0.40.18, judge
+digest `af304f5c…`, both in `answers.json`); temperature 0 and a throwaway "Hi" before each
+request make it repeatable there, not across builds. qwen2.5:14b is the generator's larger
+sibling and may share its readings. No person labelled any answer: the catch set, the tiers
+and the reading above are Claude's. The check works at clause level, so a wrong definition
+number or point letter inside a cited clause can't be seen, and an answer that misses the
+question with clauses that do support what it says (id-11), or adds an uncited wrong claim,
+is not its job.
+
+**Against the expectation written before the run:** 5 or 6 of the 6 *sentence* cases (5),
+3 to 6 of the 9 *question* cases (6), 8 to 12 caught (11), "likely partial, possibly fit as
+a screen" (fit, on the threshold). The flag rate was expected at 5 to 15% (8.7%), mostly on
+terse answers and on Pasal 1 definitions cited as the whole article; none of the 15 flags
+is on Pasal 1, and most are on a time limit, a conclusion or a neighbouring clause.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](docs/results/citation-support/run-log.txt)). One attempt, final: started
+00:27:10Z, finished 00:30:59Z (3 min 49 s for 252 requests), on a private Ollama server
+(port 11435, `LLAMA_ARG_CACHE_RAM=0`, `OLLAMA_MAX_LOADED_MODELS=1`; its log says "prompt
+cache is disabled") with one model load, the judge's, and nothing else loaded. Committed
+memory was about 24.4 GB when `run` checked it (the watchdog's sample just before; limit
+28.0), and peaked at 34.9 of 40.1 GB with the judge loaded; RAM in use stayed under 22.3 GB.
+The commit watchdog the registration names logged only those peaks, and the server log has
+no restart, so the line written before `answers.json` was opened is `watchdog: none`
+([`attempts.txt`](docs/results/citation-support/attempts.txt)). Departures from the
+registration's text, none in the rule or the inputs: the server was also given
+`OLLAMA_MODELS` (where this PC keeps its models); `qwen2.5:14b-8k` was the copy already
+created from the Modelfile, not re-created (its digest is recorded); and a second, RAM
+watchdog was also running, which the registration doesn't name. Its log was read too, and it
+logged nothing during the run.
+
+`uv run python scripts/citation_support.py summary` rebuilds `summary.json` from
+`answers.json` without a model. `run` now refuses on this repository by design: a finished
+run that isn't void is final.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -1456,7 +1608,9 @@ the corrections then tell you if the transcription changed under them.
   (17 of 60), and some wrong answers read as confident (see the five worst). Every citation
   should be checked against the law; the page marks the ones that don't exist or weren't
   retrieved, but it can't tell a real clause cited for the wrong point (id-17, and the 8k
-  run's id-19, there).
+  run's id-19, there). A judge's check of saved answers
+  [catches most of the known cases](#a-check-of-what-an-answer-says-measured), but not
+  id-17, and it isn't on the page.
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
@@ -1522,7 +1676,11 @@ re-run after seeing a result, Windows line endings that the commit hook would ha
 rejected) are fixed and listed at the end of the registration. A fifth review, also before
 any run, added a dated pre-run correction there: nothing registered may change once an
 attempt has started, and whether a run is void is read from named logs before its answers
-are opened.
+are opened. A sixth review, also before any run, made the attempts log append-only. The
+check then ran once, the same morning, as registered: its start line, its answers, the
+watchdog line and its summary were each pushed in that order (`e3314cb`, `98551ff`,
+`3651c97`, `ec2835b`), and the README section on it was written afterwards and read by two
+fresh Opus reviewers against the outputs and the registration.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1574,15 +1732,17 @@ checked).
    refusals left, en-22 and ho-id-18 were shown only the gold clause that doesn't answer
    (retrieval), and ho-id-16 is a real false refusal on a negative question (do old rules lapse?) with its gold
    shown. The wrong answers without the gold clause point to in-topic unanswerable questions
-   (item 1) and a check of what an answer says, not to another wording. That check is now
-   **built and pre-registered, not yet run** (2026-12-16): a judge reads each cited clause's
-   text from the law and says whether it supports what the answer says where it cites it
-   ([`src/pdp_rag_eval/support.py`](src/pdp_rag_eval/support.py), run by
-   [`scripts/citation_support.py`](scripts/citation_support.py)). The
-   [registration](docs/prereg-s24o-citation-support.md) fixes the 262 saved answers it reads,
-   the 15 known wrong-point citations it should catch (at least 11 to pass), and a limit of
-   10% on the 172 answers the code checks call fully correct. The run waits for a night with
-   memory for the 14B judge. A hybrid that weighs BM25 by the
+   (item 1) and a check of what an answer says, not to another wording. That check
+   [ran as registered](#a-check-of-what-an-answer-says-measured) on 2026-12-16: a judge
+   reads each cited clause's text from the law and says whether it supports what the answer
+   says where it cites it. Its verdict is "fit as a screen", on the threshold: it caught 11
+   of the 15 known wrong-point citations (at least 11 needed) and flagged 15 of the 172
+   answers the code checks call fully correct (limit 10%); read afterwards, 10 of those 15
+   are real errors. It is recommended as an opt-in screen that sends flagged answers to a
+   person, not as a score; it isn't wired into the pipeline. Its weak spot is a clause
+   restated for a neighbouring question (id-17, en-29). The next test of it is on answers
+   nobody has read: those to item 1's in-topic unanswerable questions, once written. A
+   hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
    ones (using each question's labelled language; a deployed version would need a language

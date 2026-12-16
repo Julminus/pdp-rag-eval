@@ -46,7 +46,7 @@ held-out ones. "Order" is explained in the last section.
 | S24k | 2026-12-14 | [Does a prompt sentence asking for `[Pasal 1]` on a definition (`--cite-pasal-1`) give more valid gold citations on the definition questions?](../README.md#a-prompt-that-asks-for-pasal-1-on-a-definition-measured) | [prereg](prereg-s24k-pasal-1-prompt.md), [`e8b8d75`](https://github.com/Julminus/pdp-rag-eval/commit/e8b8d75) | [`5018bb2`](https://github.com/Julminus/pdp-rag-eval/commit/5018bb2) | Valid gold citation, as recorded, on the 8 questions whose gold includes Pasal 1, the 60 and the 40 pooled, against the default re-run, exact McNemar; guard: the same on the other 92; floors per set | On the 8: 2 gained, none lost, p = 0.5. Guard: 2 / 3, p = 1.0. No floor missed. The 60: 43 of 60 against 44; the 40: 31 of 40 against 29 | "no detectable difference" | shown |
 | S24l | 2026-12-15 | [Does a sentence that calibrates refusal (`--calibrate-refusal`) cut false refusals more than a placebo sentence of the same length?](../README.md#a-prompt-that-calibrates-refusal-against-a-control-sentence-measured) | [prereg](prereg-s24l-refusal-prompt.md), [`602c70e`](https://github.com/Julminus/pdp-rag-eval/commit/602c70e) | [`fc0707f`](https://github.com/Julminus/pdp-rag-eval/commit/fc0707f) | Refusal on the 87 answerable questions whose gold clause was shown, calibrate against control, exact McNemar, both sets pooled; guards: valid gold citation on all 100, at most 2 more of the 13 without their gold clause answered, floors per set | Both arms refused the same 3 (en-22, ho-id-16, ho-id-18): no discordant pair, p = 1.0. Valid gold citation 78 against 75 (5 / 2, p = 0.45); calibrate answered 2 more of the 13; no floor missed | "no detectable difference" | shown |
 | S24m | 2026-12-15 | [Does a BM25 weight below 0.25, or any weight on 512-word windows, chosen on the 60, beat dense on the 40?](../README.md#bm25-weights-below-025-and-on-512-word-windows) | [prereg](prereg-s24m-bm25-low-weight.md), [`0defe0b`](https://github.com/Julminus/pdp-rag-eval/commit/0defe0b) | [`2abd62f`](https://github.com/Julminus/pdp-rag-eval/commit/2abd62f) (the choice on the 60); [`8ca24f0`](https://github.com/Julminus/pdp-rag-eval/commit/8ca24f0) (the 40) | Best hit@3 on the 60 per cell (ties to the lower weight; Indonesian alone as a secondary); the chosen weight against dense on the 40 (Indonesian: on its 20), exact McNemar, each test at p < 0.00625 | Chosen: clauses 0.1 (Indonesian 0.02), 512-word windows 0.75 (Indonesian 0.5) without the reranker; 0 with it (no test). On the 40: clauses 33 and 33 (2 / 2, p = 1.0); windows 36 and 36 (2 / 2, p = 1.0); the Indonesian weights find the same questions as dense | "Registered decision: no answer-level test." None of the four tests that ran has a single question more on one side | shown |
-| S24o | 2026-12-16 | [Does a judge's check of what an answer says catch the known real-clause-for-the-wrong-point citations, and how often does it flag answers the code checks call fully correct?](../README.md#whats-next) Saved answers, a judge model | [prereg](prereg-s24o-citation-support.md), [`030a224`](https://github.com/Julminus/pdp-rag-eval/commit/030a224) (the code in [`1b6b056`](https://github.com/Julminus/pdp-rag-eval/commit/1b6b056)) | **registered, not run** | Of 15 catch-set answers, those with a registered wrong citation judged not supported; of 172 fully correct answers, the share flagged; "fit as a screen" at 11 or more caught and at most 10% flagged, "misses" at 7 or fewer | – | – | – |
+| S24o | 2026-12-16 | [Does a judge's check of what an answer says catch the known real-clause-for-the-wrong-point citations, and how often does it flag answers the code checks call fully correct?](../README.md#a-check-of-what-an-answer-says-measured) Saved answers, a judge model | [prereg](prereg-s24o-citation-support.md), [`030a224`](https://github.com/Julminus/pdp-rag-eval/commit/030a224) (the code in [`1b6b056`](https://github.com/Julminus/pdp-rag-eval/commit/1b6b056); pre-run corrections [`f5f8011`](https://github.com/Julminus/pdp-rag-eval/commit/f5f8011), [`1f4220e`](https://github.com/Julminus/pdp-rag-eval/commit/1f4220e)) | [`98551ff`](https://github.com/Julminus/pdp-rag-eval/commit/98551ff) (the answers; the attempt's start line in [`e3314cb`](https://github.com/Julminus/pdp-rag-eval/commit/e3314cb), the summary in [`ec2835b`](https://github.com/Julminus/pdp-rag-eval/commit/ec2835b)) | Of 15 catch-set answers, those with a registered wrong citation judged not supported; of 172 fully correct answers, the share flagged; "fit as a screen" at 11 or more caught and at most 10% flagged, "misses" at 7 or fewer | Caught 11 of 15 (*sentence* 5 of 6, *question* 6 of 9); flagged 15 of 172 (0.087), on 10 of 75 questions; 252 requests, 0 errors; one attempt, `watchdog: none` | "fit as a screen" (on the threshold: one catch fewer would have been "partial"). Recommended as an opt-in screen for a person, not a score; the default pipeline doesn't change | shown |
 
 ## Notes
 
@@ -104,6 +104,12 @@ weight 0 ranks as dense).
   eight tests a pass needed at least 9 to 0, more than dense missed in any cell. Exploratory:
   the 40 would have chosen 0.05 on clauses and 0.25 on windows.
 
+- **S24o.** Read after the run, knowing the verdicts (post hoc, not part of the rule): 10 of
+  the 15 flagged fully correct answers are real errors the code checks pass (on 5 questions),
+  4 are false alarms and 1 is borderline. The 15 catch-set answers had been read before the
+  judge prompt was written, so the catch count is a development-set number, and the README
+  says the check's weak spot is a clause restated for a neighbouring question (id-17, en-29).
+
 ## How the order was checked
 
 For each registration commit: its committer time; when it was on GitHub (the earlier of its
@@ -131,6 +137,7 @@ Times are UTC+7 for commits, UTC for GitHub.
 | S24l | `602c70e` 2026-12-15 00:33:00 | 2026-12-14 17:34:29 (49349388904) | `fc0707f` 00:54:07 | 17:57:41 (49354190001) | 1,267 s | 1,178 s | shown |
 | S24m, the 60 | `0defe0b` 2026-12-15 02:08:52 | 2026-12-14 19:10:22 (49369206072) | `2abd62f` 02:18:54 | 19:20:25 (49371304936) | 602 s | 512 s | shown |
 | S24m, the 40 | `0defe0b` | as above | `8ca24f0` 02:24:16 | 19:25:47 (49372411738) | 924 s | 834 s | shown |
+| S24o | `030a224` 2026-12-16 03:44:07 | 2026-12-15 20:45:38 (49643308968) | `98551ff` 07:30:59 | 00:32:30 (49684346270) | 13,612 s | 13,521 s | shown |
 
 **Where the order can't be shown from timestamps.**
 
@@ -150,5 +157,7 @@ For the others the README adds the start of the first model run or retrieval, by
 clock: S24k's first model load at 21:48:45 (about 14:50:02Z, after the registration's CI run
 at 14:46:58Z), S24l's at 00:38:07 (about 17:39:32Z, after its push at 17:34:29Z and CI run at 17:34:31Z), and S24m's first run at
 02:12:39 (about 19:14:01Z, after 19:10:22Z), with its choice on the 60 on GitHub (19:20:25Z)
-before the first run on the 40 (02:19:08, about 19:20:30Z). That last gap is about 5 s by mixed
+before the first run on the 40 (02:19:08, about 19:20:30Z). S24o's run pushed its own start line (`e3314cb`, 00:27:10 by the PC's clock in UTC; CI run
+49683722996 created 00:28:41Z) before its first judge request; the judge's model load is at
+07:27:14 local, hours after the last pre-run correction was on GitHub (21:00:50Z). That last gap is about 5 s by mixed
 clocks, too close to call on its own; the choice was committed 602 s after the registration.

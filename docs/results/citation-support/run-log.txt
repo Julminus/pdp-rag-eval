@@ -1,0 +1,44 @@
+S24o run log: excerpts of the PC's local logs (not published), copied after the run.
+Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) unless marked Z.
+
+Before the run (2026-12-16)
+  ~07:25    committed memory 23.67 of 40.12 GB (Get-Counter); no llama-server.exe running;
+            the main Ollama server (11434) left as it was; GPU lock taken
+  07:26:5x  the commit watchdog (commit-watchdog-evalkit.ps1, defaults: reset 36.5 GB,
+            stop 39.0 GB) started, its stop file deleted first
+  07:26:58  private server started: OLLAMA_HOST=127.0.0.1:11435 OLLAMA_MODELS=<models>
+            OLLAMA_MAX_LOADED_MODELS=1 LLAMA_ARG_CACHE_RAM=0 ollama serve, log to a file;
+            /api/tags: qwen2.5:14b-8k af304f5cbd06a0b1aed7ea71216aaadddd05c2028dd706a5e465873306e0dd60
+            (existing; not re-created); /api/ps: nothing loaded
+  `plan`    262 distinct answers, 252 requests, prompts sha256 0c0155ab...018a0 (as registered)
+
+The commit watchdog's log (commit-watchdog-evalkit-2.log), every line from its start to the
+end of the run; there are no other lines:
+  2026-12-16T07:26:59 peak 23.84/40.1 GB
+  2026-12-16T07:27:02 peak 24.39/40.1 GB
+  2026-12-16T07:27:14 peak 33.00/40.1 GB
+  2026-12-16T07:27:21 peak 34.93/40.1 GB
+
+The private server's log, the lines the prereg names, and the judge's load:
+  time=2026-12-16T07:26:58.694+07:00 msg="Listening on 127.0.0.1:11435 (version 0.40.18)"
+  time=2026-12-16T07:27:14.023+07:00 msg="loading model via llama-server" model=<models>\blobs\sha256-2049f567...a54
+  load_tensors: offloaded 49/49 layers to GPU
+  llama_context: n_ctx                 = 8192
+  srv    load_model: prompt cache is disabled - use `--cache-ram N` to enable it
+  (one "Listening on" line, before the window; one "loading model via llama-server" line)
+
+The RAM watchdog (ram-watchdog.ps1: 27 GB RAM / 39.5 GB commit, also running; not named by
+the prereg) logged nothing on 2026-12-16 after 03:13:55 (its peak 22.03 GB RAM then; it logs
+a new peak only 0.25 GB above the last), so RAM in use stayed under 22.3 GB during the run.
+
+attempts.txt (UTC):
+  00:27:10Z started (pushed in e3314cb; its CI run created 00:28:41Z)
+  00:30:59Z finished (answers.json pushed in 98551ff; CI run created 00:32:30Z)
+  00:31:16Z watchdog: none (3651c97), written from the two logs above before answers.json
+            was opened; then `summary` (ec2835b)
+
+`run` printed only 1/262 ... 262/262 and the line asking for the watchdog line; exit 0.
+Wall time 3 min 49 s for 252 judge requests, each after a throwaway "Hi".
+
+After the run: the private server stopped (its llama-server exited with it), the commit
+watchdog stopped by its stop file, the GPU lock deleted; 11434 still answering, untouched.
