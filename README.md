@@ -1969,7 +1969,10 @@ checked).
    so the next step is the judge, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
-   provide. Until then it is not recommended as a screen. A
+   provide. Until then it is not recommended as a screen. A first step on the judge is
+   [registered, not run](docs/prereg-s24q-gemma-judge.md) (S24q): the same check, prompts,
+   answers and rule with gemma3:12b as the judge, not blind (S24p's answers and verdicts have
+   been read), so a pass would call for a test on answers neither judge has seen. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
