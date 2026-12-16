@@ -1,0 +1,362 @@
+{
+ "primary": {
+  "caught": "16 of 22",
+  "fully correct answers flagged not supported": "12 of 113",
+  "flag rate": 0.106
+ },
+ "verdict": "partial",
+ "secondary": {
+  "caught by tier": {
+   "no-gold": "15 of 21",
+   "unanswerable": "1 of 1"
+  },
+  "caught, unclear counted": 17,
+  "catch set, distinct questions caught": "12 of 16",
+  "by file (first seen)": {
+   "new-answers-s24r/llama3.2-3b.json": {
+    "caught": "2 of 3",
+    "fully correct flagged": "0 of 17"
+   },
+   "new-answers-s24r/qwen2.5-3b.json": {
+    "caught": "5 of 5",
+    "fully correct flagged": "5 of 30"
+   },
+   "new-answers-s24r/gemma3-4b.json": {
+    "caught": "9 of 14",
+    "fully correct flagged": "7 of 66"
+   }
+  },
+  "other known wrong answers caught": "0 of 0",
+  "fully correct flagged, unclear counted": 18,
+  "fully correct flagged, error counted as flagged": 12,
+  "fully correct flagged, distinct questions": "11 of 73",
+  "fully correct, every citation a gold clause: flagged": "7 of 104",
+  "catch set, each": {
+   "new-answers-s24r/llama3.2-3b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers-s24r/llama3.2-3b.json en-14": [
+    [
+     "Pasal 75",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/llama3.2-3b.json ho-en-18": [
+    [
+     "Pasal 10",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/qwen2.5-3b.json id-01": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/qwen2.5-3b.json en-02": [
+    [
+     "Pasal 7",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/qwen2.5-3b.json en-06": [
+    [
+     "Pasal 40 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/qwen2.5-3b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/qwen2.5-3b.json ho-en-13": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-01": [
+    [
+     "Pasal 6",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-07": [
+    [
+     "Pasal 13 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-11": [
+    [
+     "Pasal 11",
+     "not_supported"
+    ],
+    [
+     "Pasal 6",
+     "not_supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-12": [
+    [
+     "Pasal 44 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 43 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json en-02": [
+    [
+     "Pasal 2 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json en-09": [
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json en-14": [
+    [
+     "Pasal 74",
+     "unclear"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json en-29": [
+    [
+     "Pasal 33",
+     "supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json ho-id-11": [
+    [
+     "Pasal 35",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json ho-en-13": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24r/gemma3-4b.json un-en-3": [
+    [
+     "Pasal 57 ayat 3",
+     "not_supported"
+    ]
+   ]
+  },
+  "other known wrong answers, each": {},
+  "flags, fully correct": {
+   "supported": 95,
+   "unclear": 6,
+   "not_supported": 12
+  },
+  "flags, every citation valid but no gold article cited": {},
+  "flags, all": {
+   "no_citation": 83,
+   "supported": 101,
+   "unclear": 7,
+   "refused": 59,
+   "not_supported": 47
+  },
+  "citation verdicts by language": {
+   "id": {
+    "supported": 50,
+    "not_supported": 18,
+    "unclear": 1
+   },
+   "en": {
+    "unclear": 7,
+    "supported": 76,
+    "not_supported": 38
+   }
+  },
+  "not supported by the check (no such clause)": 10,
+  "fully correct answers flagged (for a reading against the law)": [
+   {
+    "id": "id-22",
+    "file": "new-answers-s24r/qwen2.5-3b.json",
+    "flagged": [
+     [
+      "Pasal 46 ayat 2",
+      "The excerpt specifies the content that must be included in the notification but does not mention who must be notified or the deadline for notification."
+     ]
+    ]
+   },
+   {
+    "id": "id-26",
+    "file": "new-answers-s24r/qwen2.5-3b.json",
+    "flagged": [
+     [
+      "Pasal 57 ayat 1",
+      "The cited excerpt does not specify the amount of administrative fine, but rather lists the provisions whose violations are subject to administrative sanctions."
+     ]
+    ]
+   },
+   {
+    "id": "en-18",
+    "file": "new-answers-s24r/qwen2.5-3b.json",
+    "flagged": [
+     [
+      "Pasal 42 ayat 1",
+      "The excerpt mentions that the processing of personal data must be stopped when the purpose of processing the personal data has been achieved, which is consistent with the answer. However, the answer does not mention the other reasons for stopping data processing listed in the excerpt."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-01",
+    "file": "new-answers-s24r/qwen2.5-3b.json",
+    "flagged": [
+     [
+      "Pasal 3",
+      "The excerpt lists values a through h as the basis of the law, but the answer only mentions values a through g and does not include h. The answer is incomplete."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-04",
+    "file": "new-answers-s24r/qwen2.5-3b.json",
+    "flagged": [
+     [
+      "Pasal 26 ayat 1",
+      "The excerpt only states that the processing of personal data for persons with disabilities should be conducted specifically, but it does not mention communication methods suitable for them or the requirement for consent."
+     ],
+     [
+      "Pasal 26 ayat 3",
+      "The excerpt only mentions the requirement for consent from a person with disabilities or their guardian, but does not address the communication methods suitable for them."
+     ]
+    ]
+   },
+   {
+    "id": "id-18",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 4",
+      "The excerpt describes requirements for consent forms that include other purposes, but it does not specify the consequences of not meeting these requirements."
+     ]
+    ]
+   },
+   {
+    "id": "id-19",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 25 ayat 1",
+      "The excerpt states that the processing of personal data of children is carried out specifically, but it does not specify that children's data is classified as sensitive data."
+     ]
+    ]
+   },
+   {
+    "id": "id-22",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 46 ayat 1",
+      "The excerpt specifies that the Data Controller must notify the Data Subject and institutions within 3 x 24 hours in case of a data protection failure, but it does not mention notifying the public or the content of the notification."
+     ],
+     [
+      "Pasal 46 ayat 3",
+      "The excerpt specifies that in certain circumstances, the Data Controller must inform the public about data protection failures, but it does not specify who else must be informed or the content of the notification."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt lists conditions under which the controller must delete personal data, including when the data subject withdraws consent. However, it does not specify the time frame for deletion."
+     ]
+    ]
+   },
+   {
+    "id": "id-25",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 55 ayat 2",
+      "The excerpt states that both the data controller transferring personal data and the one receiving it are obligated to protect the data, whereas the answer only mentions the recipient's obligation."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-03",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 1",
+      "The excerpt states that consent for processing personal data can be either written or recorded, but it does not indicate that recorded consent is legally weaker."
+     ],
+     [
+      "Pasal 22 ayat 5",
+      "The excerpt states that consent not meeting the requirements of Article 22 paragraph 1 and paragraph 4 is null and void, but it does not specify that recorded consent is weaker than signed consent."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "new-answers-s24r/gemma3-4b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt states that the Processor Data Pribadi must process personal data based on the Controller’s instructions, but it does not address the responsibility of the company (Controller) for the processing done by the Processor Data Pribadi."
+     ]
+    ]
+   }
+  ]
+ },
+ "run": {
+  "judge requests (citations)": 180,
+  "errors": 0,
+  "error rate": 0.0,
+  "re-asks": 0,
+  "largest prompt of one request (tokens)": 1391,
+  "a request could pass the context": false
+ }
+}
