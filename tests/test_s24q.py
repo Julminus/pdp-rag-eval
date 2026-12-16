@@ -259,6 +259,17 @@ def test_summary_adds_s24qs_section_and_refuses_after_this_file_changed(
     assert steps[-1] == ["plan", "--study", "s24q"]
 
 
+def test_the_published_s24q_summary_is_what_the_code_makes_of_its_answers(s24q: None) -> None:
+    # `summary`'s git guard covers four files, but the summary also reads code it doesn't
+    # cover (generate.refused, support.citing): this pins the published file to the code.
+    data = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))
+    largest = data["largest prompt of one request (tokens)"]
+    made = cs.summarize(data["answers"], largest)
+    made["s24q"] = q.extra(data["answers"], largest, q.before())
+    text = json.dumps(made, ensure_ascii=False, indent=1) + "\n"  # as cs.write writes it
+    assert text == (cs.OUT / "summary.json").read_text(encoding="utf-8")
+
+
 # How support.py (unchanged, S24o's) reads gemma3:12b's replies. gemma3:12b fences every JSON
 # reply: 866 of 866 of its saved judge replies in llm-evalkit's results are one ```json block.
 
