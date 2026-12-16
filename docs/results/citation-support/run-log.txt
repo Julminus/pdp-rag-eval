@@ -3,7 +3,7 @@ Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) un
 
 Before the run (2026-12-16)
   ~07:25    committed memory 23.67 of 40.12 GB (Get-Counter); no llama-server.exe running;
-            the main Ollama server (11434) left as it was; GPU lock taken
+            the main Ollama server (11434) left as it was, nothing loaded (/api/ps empty); GPU lock taken
   07:26:5x  the commit watchdog (commit-watchdog-evalkit.ps1, defaults: reset 36.5 GB,
             stop 39.0 GB) started, its stop file deleted first
   07:26:58  private server started: OLLAMA_HOST=127.0.0.1:11435 OLLAMA_MODELS=<models>

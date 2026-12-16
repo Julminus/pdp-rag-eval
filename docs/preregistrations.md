@@ -106,9 +106,11 @@ weight 0 ranks as dense).
 
 - **S24o.** Read after the run, knowing the verdicts (post hoc, not part of the rule): 10 of
   the 15 flagged fully correct answers are real errors the code checks pass (on 5 questions),
-  4 are false alarms and 1 is borderline. The 15 catch-set answers had been read before the
-  judge prompt was written, so the catch count is a development-set number, and the README
-  says the check's weak spot is a clause restated for a neighbouring question (id-17, en-29).
+  4 are false alarms and 1 is borderline (7 of the 10 are wrong or incomplete answers, 3 right
+  answers citing the wrong clause). The 15 catch-set answers had been read before the judge
+  prompt was written, so the catch count is a development-set number; the 11 catches fall on 9
+  questions. Post hoc, two of the four misses are the registration's own limit (a general
+  clause overridden by an exception elsewhere).
 
 ## How the order was checked
 
@@ -157,7 +159,7 @@ For the others the README adds the start of the first model run or retrieval, by
 clock: S24k's first model load at 21:48:45 (about 14:50:02Z, after the registration's CI run
 at 14:46:58Z), S24l's at 00:38:07 (about 17:39:32Z, after its push at 17:34:29Z and CI run at 17:34:31Z), and S24m's first run at
 02:12:39 (about 19:14:01Z, after 19:10:22Z), with its choice on the 60 on GitHub (19:20:25Z)
-before the first run on the 40 (02:19:08, about 19:20:30Z). S24o's run pushed its own start line (`e3314cb`, 00:27:10 by the PC's clock in UTC; CI run
+before the first run on the 40 (02:19:08, about 19:20:30Z). That last gap is about 5 s by mixed
+clocks, too close to call on its own; the choice was committed 602 s after the registration. S24o's run pushed its own start line (`e3314cb`, 00:27:10 by the PC's clock in UTC; CI run
 49683722996 created 00:28:41Z) before its first judge request; the judge's model load is at
-07:27:14 local, hours after the last pre-run correction was on GitHub (21:00:50Z). That last gap is about 5 s by mixed
-clocks, too close to call on its own; the choice was committed 602 s after the registration.
+07:27:14 local, hours after the last pre-run correction was on GitHub (21:00:50Z).

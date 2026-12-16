@@ -26,7 +26,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups answer significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
-| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); read afterwards (post hoc), 10 of those 15 are real errors | [Details](#a-check-of-what-an-answer-says-measured) |
+| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
 
 ## In brief
 
@@ -1375,28 +1375,39 @@ How much the verdict carries:
 
 - **It passed on the threshold.** 11 is the lowest count that passes; one catch fewer would
   have been "partial". 11 of 15 has an exact 95% interval of 0.45 to 0.92, and the 15 were
-  read before the prompt was written. So the run shows the check can see most of these
-  cases, not that it finds a given share of new ones.
+  read before the prompt was written. They aren't independent either: en-09 and id-25 are
+  each in the catch set twice, from two runs, and all four were caught, so the 11 catches
+  fall on 9 questions. So the run shows the check can see most of these cases, not that it
+  finds a given share of new ones.
+- **A pass doesn't show the flag rate is under 10%**, as the registration said: 15 of 172
+  has an exact 95% interval of 0.050 to 0.140, read as independent, and the 15 fall on 10
+  questions (id-23 alone has 4, the same answer, near word for word, from four runs), so the
+  real uncertainty is wider. 12 more fully correct answers were flagged `unclear`, which the
+  rule doesn't count; none was flagged `error`, so the worst case with errors counted is
+  also 15.
 - **The four misses**, with the judge's reasons in `answers.json`: S21's id-17 (Pasal 22
   ayat (4), how a consent request must be worded, restated for "what must they tell me";
-  judged supported), S21's en-29 (Pasal 33's grounds for refusing to *change* data, offered
-  for a request to *restrict* processing; supported), S24f's ho-id-15 (an individual's
-  substitute prison term, for a corporation's; supported) and S24l's id-03
-  (`[Terikat] [Pasal 2 ayat 1]`, where the exemption is in ayat (2); unclear, the miss the
-  registration predicted). In all four the clause is about a neighbouring point (how consent
-  is asked, a different right, a different party, the general scope), so the judge's weak
-  spot is the part of the prompt that asks whether the clause answers *this* question. The
-  other known wrong answers agree: all three that repeat id-17's or en-29's wrong citation
-  were judged supported (the fourth miss there is S24l's ho-id-19, a wrong definition number
-  the check can't see by design), and S21's and S22's id-11, which the prompt's rule makes
-  `not_supported`, were both judged supported.
-- **The 15 flags fall on 10 questions;** id-23 alone has 4 (the same answer, near word for
-  word, from four runs). 12 more fully correct answers were flagged `unclear`, which the rule
-  doesn't count.
+  judged supported), S21's en-29 (registered *sentence* tier: the answer gives Pasal 33's
+  grounds for refusing to *change* data as grounds for refusing to *restrict* processing,
+  and says "may" where the law says "must"; supported), S24f's ho-id-15 (Pasal 71 ayat (4)'s
+  substitute prison term, which Pasal 72 ayat (1) replaces for a corporation; supported) and
+  S24l's id-03 (`[Terikat] [Pasal 2 ayat 1]`, where the exemption is in ayat (2); unclear,
+  the miss the registration predicted). Post hoc, from these four, and only a hypothesis:
+  two (ho-id-15, id-03) are the limit the registration named, a general clause that an
+  exception elsewhere overrides, which a judge shown only the cited clause can't see; en-29
+  is a mismatch between the statement and its clause that the judge accepted; only id-17 is
+  a clause restated correctly for a question it doesn't answer. The tiers don't separate
+  either (5 of 6 against 6 of 9). The other known wrong answers that repeat id-17's or
+  en-29's wrong citation (three, the same questions, so not independent) were also judged
+  supported; the fourth miss there is S24l's ho-id-19, a wrong definition number the check
+  can't see by design. S21's and S22's id-11, which the prompt's rule makes `not_supported`,
+  were both judged supported.
 
 **Post hoc: the 15 flagged fully correct answers, read against the law** (by Claude, after
-the run and knowing the judge's verdicts, so not blind; not part of the rule). Ten are real
-errors that every code check passes, on 5 questions:
+the run and knowing the judge's verdicts, so not blind; no person has checked it; not part
+of the rule). By this reading ten have a real error that every code check passes, on 5
+questions: seven give the reader a wrong or incomplete answer (id-23, en-24, ho-id-01), and
+three reach the right conclusion but attribute it to the wrong clause (ho-en-10, ho-en-03):
 
 - id-23, 4 answers: "the company must *delete* the data within 3 × 24 hours"
   `[Pasal 43 ayat 1]`. Pasal 43 ayat (1) requires deletion on withdrawal but sets no time;
@@ -1408,10 +1419,14 @@ errors that every code check passes, on 5 questions:
   only with the person's consent. Neither answer is supported by ayat (3).
 - ho-id-01: lists Pasal 3's principles and adds "kerahasiaan (confidentiality) is not
   mentioned". Pasal 3 huruf h is kerahasiaan: the answer contradicts its own clause.
-- ho-en-10, 2 answers, and ho-en-03: a wrong clause of a gold article, the case the
-  registration warned the code checks would pass. That the controller stays responsible is
-  Pasal 51 ayat (3); both answers cite ayat (1) (one also ayat (6)). That recorded and written
-  consent have the same legal force is Pasal 22 ayat (3); the answer cites ayat (2).
+- ho-en-10, 2 answers, and ho-en-03: the conclusion is right, but the clause cited for it
+  doesn't say it, which the code checks pass because the clause's article is gold. That the
+  controller stays responsible is Pasal 51 ayat (3); both answers attribute it to ayat (1)
+  (itself a gold clause for ho-en-10, but about the processor following instructions). S24f's
+  answer also cites ayat (6) for what the processor answers for, correctly, and the judge
+  marked that citation `not_supported` too: a false alarm inside a flagged answer. That
+  recorded and written consent have the same legal force is Pasal 22 ayat (3); ho-en-03
+  cites ayat (2).
 
 Four are false alarms: id-08 (the judge faulted an uncited part, the right to ask), S24d's
 en-18 (faulted for leaving out the other grounds in Pasal 42 ayat (1), completeness that
@@ -1420,7 +1435,10 @@ identifying people, for law enforcement) and ho-id-05 (faulted for "company" whe
 says "controller"). One is borderline: ho-en-08 (being told is supported by Pasal 48 ayat (2);
 "the data will be transferred according to the law" simplifies ayat (3), which it doesn't
 cite). So, by this reading, 4 or 5 of the 172 are false alarms (about 2 to 3%), and the
-screen found real errors on 5 questions that the code checks call fully correct.
+screen found real errors on 5 questions that the code checks call fully correct. Only the
+15 flagged answers were read: the 12 flagged `unclear` and the 145 judged supported were
+not, so this says nothing about errors the judge passed, and the "172 fully correct"
+already holds at least 10 that aren't.
 
 What it doesn't show: one judge, one prompt and one server build (Ollama 0.40.18, judge
 digest `af304f5c…`, both in `answers.json`); temperature 0 and a throwaway "Hi" before each
@@ -1429,21 +1447,26 @@ sibling and may share its readings. No person labelled any answer: the catch set
 and the reading above are Claude's. The check works at clause level, so a wrong definition
 number or point letter inside a cited clause can't be seen, and an answer that misses the
 question with clauses that do support what it says (id-11), or adds an uncited wrong claim,
-is not its job.
+is not its job. The judge sees only the cited clause, not the clauses it refers to: Pasal 17
+ayat (2) says only that "ayat (1) huruf b and c" are exempted, so the judge never saw that
+huruf c is the ban on identifying people (the ho-id-18 false alarm), and its reasons on
+Pasal 56 ayat (3) say the conditions of ayat (2) are "not specified".
 
 **Against the expectation written before the run:** 5 or 6 of the 6 *sentence* cases (5),
 3 to 6 of the 9 *question* cases (6), 8 to 12 caught (11), "likely partial, possibly fit as
 a screen" (fit, on the threshold). The flag rate was expected at 5 to 15% (8.7%), mostly on
-terse answers and on Pasal 1 definitions cited as the whole article; none of the 15 flags
-is on Pasal 1, and most are on a time limit, a conclusion or a neighbouring clause.
+terse answers and on Pasal 1 definitions cited as the whole article. The terse part held
+(10 of the 15 are one sentence, the four id-23 answers among them); none of the
+15 is on Pasal 1.
 
 **How it ran** (excerpts of the local logs in
 [`run-log.txt`](docs/results/citation-support/run-log.txt)). One attempt, final: started
 00:27:10Z, finished 00:30:59Z (3 min 49 s for 252 requests), on a private Ollama server
 (port 11435, `LLAMA_ARG_CACHE_RAM=0`, `OLLAMA_MAX_LOADED_MODELS=1`; its log says "prompt
-cache is disabled") with one model load, the judge's, and nothing else loaded. Committed
-memory was about 24.4 GB when `run` checked it (the watchdog's sample just before; limit
-28.0), and peaked at 34.9 of 40.1 GB with the judge loaded; RAM in use stayed under 22.3 GB.
+cache is disabled") with one model load, the judge's, and nothing else loaded; the main
+server on 11434 had no model loaded either (its `/api/ps` was empty before the run). The
+script's memory gate (at most 28.0 GB committed) passed; it doesn't record its reading, and
+the watchdog's last sample before it was 24.39 GB. Committed memory peaked at 34.9 of 40.1 GB with the judge loaded; RAM in use stayed under 22.3 GB.
 The commit watchdog the registration names logged only those peaks, and the server log has
 no restart, so the line written before `answers.json` was opened is `watchdog: none`
 ([`attempts.txt`](docs/results/citation-support/attempts.txt)). Departures from the
@@ -1609,8 +1632,8 @@ the corrections then tell you if the transcription changed under them.
   should be checked against the law; the page marks the ones that don't exist or weren't
   retrieved, but it can't tell a real clause cited for the wrong point (id-17, and the 8k
   run's id-19, there). A judge's check of saved answers
-  [catches most of the known cases](#a-check-of-what-an-answer-says-measured), but not
-  id-17, and it isn't on the page.
+  [catches most of the known cases](#a-check-of-what-an-answer-says-measured) (in sample,
+  on cases read before its prompt was written), but not id-17, and it isn't on the page.
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
@@ -1679,8 +1702,13 @@ attempt has started, and whether a run is void is read from named logs before it
 are opened. A sixth review, also before any run, made the attempts log append-only. The
 check then ran once, the same morning, as registered: its start line, its answers, the
 watchdog line and its summary were each pushed in that order (`e3314cb`, `98551ff`,
-`3651c97`, `ec2835b`), and the README section on it was written afterwards and read by two
-fresh Opus reviewers against the outputs and the registration.
+`3651c97`, `ec2835b`), and the README section on it was written afterwards (`84e91db`). Two
+fresh Opus reviewers then read it against the outputs, the law and the registration: every
+number held; they found a post hoc "weak spot" stated as a finding (two of the four misses
+are the registration's own general-clause limit), post hoc readings without their label in
+the summary rows, missing limits (the flag rate's interval, the catch set's clustering, the
+judge seeing only the cited clause) and a claim, in this paragraph, that the reviews had
+happened before they had. All fixed in the next commit.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
@@ -1737,10 +1765,9 @@ checked).
    reads each cited clause's text from the law and says whether it supports what the answer
    says where it cites it. Its verdict is "fit as a screen", on the threshold: it caught 11
    of the 15 known wrong-point citations (at least 11 needed) and flagged 15 of the 172
-   answers the code checks call fully correct (limit 10%); read afterwards, 10 of those 15
-   are real errors. It is recommended as an opt-in screen that sends flagged answers to a
-   person, not as a score; it isn't wired into the pipeline. Its weak spot is a clause
-   restated for a neighbouring question (id-17, en-29). The next test of it is on answers
+   answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind
+   reading, 10 of those 15 have real errors. It is recommended as an opt-in screen that sends
+   flagged answers to a person, not as a score; it isn't wired into the pipeline. The next test of it is on answers
    nobody has read: those to item 1's in-topic unanswerable questions, once written. A
    hybrid that weighs BM25 by the
    question's language has a
