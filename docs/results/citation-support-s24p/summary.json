@@ -1,0 +1,376 @@
+{
+ "primary": {
+  "caught": "14 of 23",
+  "fully correct answers flagged not supported": "12 of 178",
+  "flag rate": 0.067
+ },
+ "verdict": "partial",
+ "secondary": {
+  "caught by tier": {
+   "no-gold": "14 of 23",
+   "unanswerable": "0 of 0"
+  },
+  "caught, unclear counted": 15,
+  "catch set, distinct questions caught": "11 of 15",
+  "by file (first seen)": {
+   "new-answers/llama3.1-8b.json": {
+    "caught": "4 of 7",
+    "fully correct flagged": "5 of 64"
+   },
+   "new-answers/gemma3-12b.json": {
+    "caught": "5 of 10",
+    "fully correct flagged": "5 of 78"
+   },
+   "new-answers/sailor2-8b.json": {
+    "caught": "5 of 6",
+    "fully correct flagged": "2 of 36"
+   }
+  },
+  "other known wrong answers caught": "0 of 0",
+  "fully correct flagged, unclear counted": 18,
+  "fully correct flagged, error counted as flagged": 12,
+  "fully correct flagged, distinct questions": "10 of 82",
+  "fully correct, every citation a gold clause: flagged": "8 of 166",
+  "catch set, each": {
+   "new-answers/llama3.1-8b.json id-01": [
+    [
+     "Pasal 6",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-12": [
+    [
+     "Pasal 33",
+     "supported"
+    ],
+    [
+     "Pasal 44 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-25": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json en-09": [
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-11": [
+    [
+     "Pasal 8",
+     "supported"
+    ],
+    [
+     "Pasal 11",
+     "supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-12": [
+    [
+     "Pasal 33",
+     "not_supported"
+    ],
+    [
+     "Pasal 22 ayat 5",
+     "not_supported"
+    ],
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "supported"
+    ],
+    [
+     "Pasal 55 ayat 2",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-09": [
+    [
+     "Pasal 23",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-14": [
+    [
+     "Pasal 74",
+     "unclear"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-19": [
+    [
+     "Pasal 43 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json ho-id-11": [
+    [
+     "Pasal 35",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json ho-en-12": [
+    [
+     "Pasal 34 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json id-02": [
+    [
+     "Pasal 50 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 49",
+     "not_supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json en-26": [
+    [
+     "Pasal 12 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-11": [
+    [
+     "Pasal 36",
+     "not_supported"
+    ],
+    [
+     "Pasal 35",
+     "not_supported"
+    ],
+    [
+     "Pasal 27",
+     "not_supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-15": [
+    [
+     "Pasal 71 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-18": [
+    [
+     "Pasal 20 ayat 2",
+     "not_supported"
+    ]
+   ]
+  },
+  "other known wrong answers, each": {},
+  "flags, fully correct": {
+   "supported": 160,
+   "not_supported": 12,
+   "unclear": 6
+  },
+  "flags, every citation valid but no gold article cited": {},
+  "flags, all": {
+   "not_supported": 41,
+   "refused": 43,
+   "supported": 169,
+   "no_citation": 52,
+   "unclear": 7
+  },
+  "citation verdicts by language": {
+   "id": {
+    "not_supported": 26,
+    "supported": 102,
+    "unclear": 5
+   },
+   "en": {
+    "supported": 108,
+    "not_supported": 22,
+    "unclear": 3
+   }
+  },
+  "not supported by the check (no such clause)": 7,
+  "fully correct answers flagged (for a reading against the law)": [
+   {
+    "id": "id-18",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 5",
+      "The excerpt states that a consent that does not meet the requirements of the previous articles is null and void, but it does not specify that overly complicated or mixed-up forms cause this. The answer makes a specific claim about overly complicated forms, which the excerpt does not address."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt lists conditions under which personal data must be deleted, including when the data subject withdraws consent (point b). However, it does not specify a time frame for deletion."
+     ]
+    ]
+   },
+   {
+    "id": "en-21",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 48 ayat 1",
+      "The excerpt states that a data controller in the form of a legal entity must notify the data subject about the transfer of personal data when certain events occur, including mergers and takeovers. However, the excerpt does not specify that the notification must be made before and after the merger or takeover, as the answer claims."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-04",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 29 ayat 1",
+      "The excerpt states that the Data Controller must ensure the accuracy, completeness, and consistency of personal data, but it does not explicitly mention that the Data Controller must check the accuracy of the data before storing it."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 6",
+      "The excerpt states that if the Data Processor processes personal data outside the instructions and purposes set by the Data Controller, the processing becomes the responsibility of the Data Processor. However, it does not address the situation where the Data Processor follows the instructions of the Data Controller."
+     ]
+    ]
+   },
+   {
+    "id": "id-03",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 2 ayat 1",
+      "The excerpt states that the law applies to 'Setiap Orang' who perform legal acts as regulated in the law, but it does not specify that storing personal data for personal use is a legal act covered by the law."
+     ]
+    ]
+   },
+   {
+    "id": "id-24",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 53 ayat 1",
+      "The excerpt specifies when a controller or processor of personal data must appoint a data protection officer, which aligns with the answer's statement about when a company must have a data protection officer. However, the excerpt does not mention the tasks of the data protection officer, which the answer claims are part of the cited text."
+     ]
+    ]
+   },
+   {
+    "id": "en-06",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 41 ayat 2",
+      "The excerpt lists exceptions to the pause or restriction of personal data processing, but does not specify the compliance time frame."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-03",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 1",
+      "The excerpt states that consent for processing personal data can be either written or recorded, but it does not provide any information about the legal strength of recorded consent compared to written consent."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt states that the processor must process personal data based on the controller's instructions, but it does not address the controller's responsibility for the processing done by the processor."
+     ]
+    ]
+   },
+   {
+    "id": "id-18",
+    "file": "new-answers/sailor2-8b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 5",
+      "The excerpt states that a consent that does not meet the requirements of the previous articles is null and void, but it does not specify that the consent is invalid if it is written in a convoluted manner or mixed with other matters."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-16",
+    "file": "new-answers/sailor2-8b.json",
+    "flagged": [
+     [
+      "Pasal 75",
+      "The excerpt states that existing regulations on personal data protection remain in effect to the extent they are not inconsistent with the new law, which contradicts the answer's claim that old regulations automatically cease to apply."
+     ]
+    ]
+   }
+  ]
+ },
+ "run": {
+  "judge requests (citations)": 259,
+  "errors": 0,
+  "error rate": 0.0,
+  "re-asks": 0,
+  "largest prompt of one request (tokens)": 1280,
+  "a request could pass the context": false
+ }
+}
