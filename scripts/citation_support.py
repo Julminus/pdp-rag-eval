@@ -9,6 +9,10 @@ send hash to PROMPTS_SHA256, the reply cache is empty and committed memory is lo
     # OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_MODELS=... ollama serve; then
     uv run python scripts/citation_support.py run       # -> docs/results/citation-support/
     uv run python scripts/citation_support.py summary   # the summary again, no model
+
+S24p (docs/prereg-s24p-new-answers.md) runs the same check, unchanged, on new answers nobody
+has read (scripts/new_answers.py), with a catch set defined by code: every step takes
+`--study s24p`, which swaps the files, the catch set, the outputs and the registered hash.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from evalkit.providers.base import GenerationParams
 
 from pdp_rag_eval import cli, evaluate, generate, law, support
 
+NAME = "S24o"
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "docs/results"
 OUT = RESULTS / "citation-support"
@@ -116,8 +121,38 @@ CATCH = (
     ("refusal-prompt/heldout/calibrate-refusal.json", "ho-id-19", ("Pasal 1",), "other"),
 )
 PRIMARY = ("sentence", "question")
-CATCH_FIT, CATCH_MISS = 11, 7  # of 15: at least 11 caught, or at most 7
+CATCH_BY_CODE = False  # S24p: the catch set comes from `by_code`, not the table above
+CATCH_FIT, CATCH_MISS = 11, 7  # of 15 (S24p: the same shares of its catch set)
 MAX_FLAG_RATE = 0.10  # of the fully correct answers
+MIN_CATCH, MIN_CORRECT = 0, 0  # S24p: fewer is "too few to tell"
+SAME_CHECK_AS = None  # S24p: support.py must be as S24o registered it (this commit)
+
+# S24p: the same check on new answers; what differs from S24o, swapped in by `--study s24p`.
+STUDIES: dict[str, dict[str, Any]] = {
+    "s24p": {
+        "NAME": "S24p",
+        "OUT": RESULTS / "citation-support-s24p",
+        "PREREG": ROOT / "docs/prereg-s24p-new-answers.md",
+        "CACHE": ROOT / "data/cache/s24p",
+        "FILES": (
+            "new-answers/llama3.1-8b.json",
+            "new-answers/gemma3-12b.json",
+            "new-answers/sailor2-8b.json",
+        ),
+        "CATCH": (),
+        "CATCH_BY_CODE": True,
+        "PRIMARY": ("no-gold", "unanswerable"),
+        "MIN_CATCH": 10,
+        "MIN_CORRECT": 40,
+        "SAME_CHECK_AS": "030a224",
+        "PROMPTS_SHA256": "not registered yet",
+    }
+}
+
+
+def use(study: str) -> None:
+    """Swap in a study's settings (S24o's are the module's own)."""
+    globals().update(STUDIES.get(study, {}))
 
 
 def fully_correct(row: Mapping[str, Any]) -> bool:
@@ -135,10 +170,56 @@ def fully_correct(row: Mapping[str, Any]) -> bool:
     )
 
 
+def golds() -> dict[str, tuple[evaluate.Gold, ...]]:
+    """Each answerable question's gold clauses (the unanswerable ones have none)."""
+    pasals = list(load_law().values())
+    return {
+        q.id: q.gold
+        for name in ("questions.yaml", "heldout.yaml")
+        for q in evaluate.load_questions(ROOT / "data/golden" / name, pasals)
+    }
+
+
+def by_code(
+    qid: str,
+    answer: str,
+    gold: Mapping[str, Sequence[evaluate.Gold]],
+    index: Mapping[int, set[int | None]],
+) -> tuple[tuple[str, ...], str | None]:
+    """S24p's catch set, from the gold annotations alone (no one reads the answer): an
+    answer, not a refusal, that cites at least one clause the law has, and no gold article
+    (tier "no-gold"), or any clause at all for a question the law doesn't answer
+    ("unanswerable"). Its wrong citations are every cited clause the law has."""
+    if generate.refused(answer):
+        return (), None
+    cited = generate.citations(answer)[0]
+    real = tuple(generate.cite(p, a) for p, a in cited if generate.exists(p, a, index))
+    if qid not in gold:
+        return (real, "unanswerable") if real else ((), None)
+    articles = {g.pasal for g in gold[qid]}
+    if real and not any(p in articles for p, _ in cited):
+        return real, "no-gold"
+    return (), None
+
+
+def gold_clauses(
+    qid: str, cites: Sequence[str], gold: Mapping[str, Sequence[evaluate.Gold]]
+) -> bool:
+    """Every citation is a gold clause (a bare article, or a gold entry without a clause,
+    matches any clause of its article), as `pdp-rag generate` reads gold clause retrieval."""
+    parsed = [c for x in cites for c in generate.citations(f"[{x}]")[0]]
+    return all(
+        any(g.pasal == p and (g.ayat is None or a is None or g.ayat == a) for g in gold[qid])
+        for p, a in parsed
+    )
+
+
 def answers(results: Path = RESULTS) -> Iterator[dict[str, Any]]:
     """Every distinct saved answer of FILES, first file first, with the files it is in."""
     seen: dict[tuple[str, str], dict[str, Any]] = {}
     tiers = {(f, q): (cites, tier) for f, q, cites, tier in CATCH}
+    gold = golds() if CATCH_BY_CODE else {}
+    index = generate.clause_index(list(load_law().values())) if CATCH_BY_CODE else {}
     for name in FILES:
         rows = json.loads((results / name).read_text(encoding="utf-8"))["questions"]
         for qid, row in rows.items():
@@ -148,7 +229,10 @@ def answers(results: Path = RESULTS) -> Iterator[dict[str, Any]]:
             if key in seen:
                 seen[key]["files"].append(name)
                 continue
-            cites, tier = tiers.get((name, qid), ((), None))
+            if CATCH_BY_CODE:
+                cites, tier = by_code(qid, row["answer"], gold, index)
+            else:
+                cites, tier = tiers.get((name, qid), ((), None))
             seen[key] = {
                 "id": qid,
                 "lang": row["lang"],
@@ -159,6 +243,11 @@ def answers(results: Path = RESULTS) -> Iterator[dict[str, Any]]:
                 "gold_cited": row.get("gold_cited"),
                 "wrong_citations": list(cites),
                 "catch": tier,
+                **(
+                    {"gold_clauses": bool(row["cited"]) and gold_clauses(qid, row["cited"], gold)}
+                    if CATCH_BY_CODE and qid in gold
+                    else {}
+                ),
             }
     yield from seen.values()
 
@@ -223,9 +312,16 @@ def plan(items: Sequence[dict[str, Any]]) -> dict[str, Any]:
             not generate.exists(p, a, index) for p, a in cites
         ),
         "range citations": ranges,
-        "known wrong answers found": f"{len(known)} of {len(CATCH)}",
+        **({} if CATCH_BY_CODE else {"known wrong answers found": f"{len(known)} of {len(CATCH)}"}),
         "catch set": sum(a["catch"] in PRIMARY for a in known),
-        "known wrong citations not found in their answer": missing,
+        **(
+            {
+                "catch set by tier": {t: sum(a["catch"] == t for a in known) for t in PRIMARY},
+                "catch set, distinct questions": len({a["id"] for a in known}),
+            }
+            if CATCH_BY_CODE
+            else {"known wrong citations not found in their answer": missing}
+        ),
         "fully correct answers": len(correct),
         "fully correct, distinct questions": len({a["id"] for a in correct}),
         "every citation valid, no gold article cited": no_gold,
@@ -256,18 +352,27 @@ def caught(item: Mapping[str, Any], unclear: bool = False) -> bool:
     )
 
 
-def verdict(n_caught: int, flagged: int, correct: int, error_rate: float, too_long: bool) -> str:
-    """The registered decision (prereg, "The rule")."""
+def verdict(
+    n_caught: int, flagged: int, correct: int, error_rate: float, too_long: bool, of: int = 15
+) -> str:
+    """The registered decision (prereg, "The rule"); `of` is the catch set's size, and the
+    thresholds are S24o's shares of 15 (11 of 15 caught, 7 of 15)."""
     if error_rate > MAX_ERROR_RATE or too_long:
         return "uninterpretable"
-    if n_caught >= CATCH_FIT:
+    if of < MIN_CATCH or correct < MIN_CORRECT:
+        return "too few to tell"
+    if n_caught * 15 >= CATCH_FIT * of:
         rate = flagged / correct if correct else 1.0
         return (
             "fit as a screen"
             if rate <= MAX_FLAG_RATE
             else "catches, but flags too many correct answers"
         )
-    return "misses" if n_caught <= CATCH_MISS else "partial"
+    return "misses" if n_caught * 15 <= CATCH_MISS * of else "partial"
+
+
+def by_file(group: Sequence[dict[str, Any]], name: str) -> list[dict[str, Any]]:
+    return [a for a in group if a["files"][0] == name]
 
 
 def summarize(items: Sequence[dict[str, Any]], max_request_tokens: int) -> dict[str, Any]:
@@ -297,7 +402,9 @@ def summarize(items: Sequence[dict[str, Any]], max_request_tokens: int) -> dict[
             "fully correct answers flagged not supported": f"{len(flagged)} of {len(correct)}",
             "flag rate": round(len(flagged) / len(correct), 3) if correct else None,
         },
-        "verdict": verdict(n_caught, len(flagged), len(correct), error_rate, too_long),
+        "verdict": verdict(
+            n_caught, len(flagged), len(correct), error_rate, too_long, of=len(catch)
+        ),
         "secondary": {
             "caught by tier": {
                 t: f"{sum(caught(a) for a in catch if a['catch'] == t)} of "
@@ -305,6 +412,18 @@ def summarize(items: Sequence[dict[str, Any]], max_request_tokens: int) -> dict[
                 for t in PRIMARY
             },
             "caught, unclear counted": sum(caught(a, unclear=True) for a in catch),
+            "catch set, distinct questions caught": (
+                f"{len({a['id'] for a in catch if caught(a)})} of {len({a['id'] for a in catch})}"
+            ),
+            "by file (first seen)": {
+                name: {
+                    "caught": f"{sum(map(caught, by_file(catch, name)))} of "
+                    f"{len(by_file(catch, name))}",
+                    "fully correct flagged": f"{len(by_file(flagged, name))} of "
+                    f"{len(by_file(correct, name))}",
+                }
+                for name in FILES
+            },
             "other known wrong answers caught": f"{sum(caught(a) for a in other)} of {len(other)}",
             "fully correct flagged, unclear counted": sum(
                 any(c["verdict"] in ("not_supported", "unclear") for c in a["citations"])
@@ -315,6 +434,16 @@ def summarize(items: Sequence[dict[str, Any]], max_request_tokens: int) -> dict[
             ),
             "fully correct flagged, distinct questions": (
                 f"{len({a['id'] for a in flagged})} of {len({a['id'] for a in correct})}"
+            ),
+            **(
+                {
+                    "fully correct, every citation a gold clause: flagged": (
+                        f"{sum(a.get('gold_clauses', False) for a in flagged)} of "
+                        f"{sum(a.get('gold_clauses', False) for a in correct)}"
+                    )
+                }
+                if CATCH_BY_CODE
+                else {}
             ),
             "catch set, each": each(catch),
             "other known wrong answers, each": each(other),
@@ -469,6 +598,9 @@ def refusals(items: Sequence[dict[str, Any]], current: str) -> list[str]:
         first_head and git("diff", "--quiet", first_head, "HEAD", "--", *map(str, paths)).returncode
     ):
         out.append("the registered files changed since the first attempt started")
+    support_py = "src/pdp_rag_eval/support.py"
+    if SAME_CHECK_AS and git("diff", "--quiet", SAME_CHECK_AS, "HEAD", "--", support_py).returncode:
+        out.append(f"{support_py} changed since {SAME_CHECK_AS}: not the check S24o registered")
     if CACHE.exists() and any(CACHE.iterdir()):
         out.append(f"{rel(CACHE)} is not empty: delete it (a new attempt starts empty)")
     gib = commit_gib()
@@ -529,7 +661,7 @@ async def run(items: Sequence[dict[str, Any]], head: str, server_build: str) -> 
         async with provider:
             await provider.preflight()  # a server that is down or lacks the model: no attempt
             attempt(f"started at {head} on {server_build}")
-            publish("data: S24o attempt started (scripts/citation_support.py run)", OUT / LOG)
+            publish(f"data: {NAME} attempt started (scripts/citation_support.py run)", OUT / LOG)
             params = GenerationParams(temperature=0.0, seed=0, max_tokens=MAX_TOKENS)
             judge = Judge(provider, params=params, concurrency=1, cache=ResponseCache(CACHE))
             for n, a in enumerate(items, 1):
@@ -562,7 +694,10 @@ WATCHDOG = (
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     p.add_argument("step", choices=("plan", "run", "summary"))
-    step = p.parse_args(argv).step
+    p.add_argument("--study", choices=("s24o", *STUDIES), default="s24o")
+    args = p.parse_args(argv)
+    step = args.step
+    use(args.study)
     if step == "plan":
         print(json.dumps(plan(list(answers())), indent=2))
         return 0
@@ -577,7 +712,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         meta |= {"finished": now(), "files": FILES, "prompts sha256": PROMPTS_SHA256}
         write(OUT / "answers.json", meta | checked)
         attempt("finished: answers.json written")
-        publish("data: S24o answers, the registered run", OUT / "answers.json", OUT / LOG)
+        publish(f"data: {NAME} answers, the registered run", OUT / "answers.json", OUT / LOG)
         print(f"Done; nothing is summarised yet. {WATCHDOG}")
         return 0
     lines = log_lines((OUT / LOG).read_text(encoding="utf-8"))
