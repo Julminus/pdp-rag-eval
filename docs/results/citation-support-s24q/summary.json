@@ -1,0 +1,306 @@
+{
+ "primary": {
+  "caught": "6 of 23",
+  "fully correct answers flagged not supported": "2 of 178",
+  "flag rate": 0.011
+ },
+ "verdict": "misses",
+ "secondary": {
+  "caught by tier": {
+   "no-gold": "6 of 23",
+   "unanswerable": "0 of 0"
+  },
+  "caught, unclear counted": 6,
+  "catch set, distinct questions caught": "4 of 15",
+  "by file (first seen)": {
+   "new-answers/llama3.1-8b.json": {
+    "caught": "3 of 7",
+    "fully correct flagged": "1 of 64"
+   },
+   "new-answers/gemma3-12b.json": {
+    "caught": "1 of 10",
+    "fully correct flagged": "1 of 78"
+   },
+   "new-answers/sailor2-8b.json": {
+    "caught": "2 of 6",
+    "fully correct flagged": "0 of 36"
+   }
+  },
+  "other known wrong answers caught": "0 of 0",
+  "fully correct flagged, unclear counted": 2,
+  "fully correct flagged, error counted as flagged": 2,
+  "fully correct flagged, distinct questions": "2 of 82",
+  "fully correct, every citation a gold clause: flagged": "0 of 166",
+  "catch set, each": {
+   "new-answers/llama3.1-8b.json id-01": [
+    [
+     "Pasal 6",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-12": [
+    [
+     "Pasal 33",
+     "supported"
+    ],
+    [
+     "Pasal 44 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json id-25": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/llama3.1-8b.json en-09": [
+    [
+     "Pasal 23",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-11": [
+    [
+     "Pasal 8",
+     "supported"
+    ],
+    [
+     "Pasal 11",
+     "supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-12": [
+    [
+     "Pasal 33",
+     "supported"
+    ],
+    [
+     "Pasal 22 ayat 5",
+     "supported"
+    ],
+    [
+     "Pasal 23",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json id-17": [
+    [
+     "Pasal 22 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "supported"
+    ],
+    [
+     "Pasal 55 ayat 2",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-09": [
+    [
+     "Pasal 23",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-14": [
+    [
+     "Pasal 74",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json en-19": [
+    [
+     "Pasal 43 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json ho-id-11": [
+    [
+     "Pasal 35",
+     "supported"
+    ]
+   ],
+   "new-answers/gemma3-12b.json ho-en-12": [
+    [
+     "Pasal 34 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json id-02": [
+    [
+     "Pasal 50 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 49",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json en-14": [
+    [
+     "Pasal 74",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json en-26": [
+    [
+     "Pasal 12 ayat 1",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-11": [
+    [
+     "Pasal 36",
+     "supported"
+    ],
+    [
+     "Pasal 35",
+     "not_supported"
+    ],
+    [
+     "Pasal 27",
+     "not_supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-15": [
+    [
+     "Pasal 71 ayat 4",
+     "supported"
+    ]
+   ],
+   "new-answers/sailor2-8b.json ho-id-18": [
+    [
+     "Pasal 20 ayat 2",
+     "supported"
+    ]
+   ]
+  },
+  "other known wrong answers, each": {},
+  "flags, fully correct": {
+   "supported": 176,
+   "not_supported": 2
+  },
+  "flags, every citation valid but no gold article cited": {},
+  "flags, all": {
+   "not_supported": 17,
+   "refused": 43,
+   "supported": 200,
+   "no_citation": 52
+  },
+  "citation verdicts by language": {
+   "id": {
+    "not_supported": 9,
+    "supported": 124
+   },
+   "en": {
+    "supported": 124,
+    "not_supported": 9
+   }
+  },
+  "not supported by the check (no such clause)": 7,
+  "fully correct answers flagged (for a reading against the law)": [
+   {
+    "id": "ho-en-10",
+    "file": "new-answers/llama3.1-8b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 6",
+      "The excerpt states that the processor is responsible when they process data outside of the controller's instructions and purpose, not when they follow them as the question describes. Therefore, the excerpt does not support the answer's claim that the processor takes responsibility in the scenario described."
+     ]
+    ]
+   },
+   {
+    "id": "en-06",
+    "file": "new-answers/gemma3-12b.json",
+    "flagged": [
+     [
+      "Pasal 41 ayat 2",
+      "The excerpt discusses exceptions to the postponement and restriction of personal data processing, but it does not state a timeframe for compliance, which the answer claims is 'a maximum of 3 x 24 hours'. Therefore, the excerpt does not support the timeframe mentioned in the answer."
+     ]
+    ]
+   }
+  ]
+ },
+ "run": {
+  "judge requests (citations)": 259,
+  "errors": 0,
+  "error rate": 0.0,
+  "re-asks": 0,
+  "largest prompt of one request (tokens)": 1104,
+  "a request could pass the context": false
+ },
+ "s24q": {
+  "without gemma3:12b's answers": {
+   "primary": {
+    "caught": "5 of 13",
+    "fully correct answers flagged not supported": "1 of 100",
+    "flag rate": 0.01
+   },
+   "verdict": "misses"
+  },
+  "gemma3:12b's answers only": {
+   "primary": {
+    "caught": "1 of 10",
+    "fully correct answers flagged not supported": "1 of 78",
+    "flag rate": 0.013
+   },
+   "verdict": "misses"
+  },
+  "against S24p's judge, the same answers": {
+   "catch set, caught": {
+    "both": 6,
+    "gemma3:12b only": 0,
+    "qwen2.5:14b-8k only": 8,
+    "neither": 9,
+    "exact McNemar p": 0.0078
+   },
+   "fully correct, flagged": {
+    "both": 2,
+    "gemma3:12b only": 0,
+    "qwen2.5:14b-8k only": 10,
+    "neither": 166,
+    "exact McNemar p": 0.002
+   }
+  }
+ }
+}
