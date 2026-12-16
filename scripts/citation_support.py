@@ -18,6 +18,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -365,6 +366,11 @@ def git(*args: str) -> subprocess.CompletedProcess[str]:
         raise SystemExit("refused: the registered run needs git") from None
 
 
+def is_hash(value: object) -> bool:
+    """A commit hash read from a file, safe to give git (never an option like --output=)."""
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{7,40}", value) is not None
+
+
 def committed(path: Path) -> bool:
     """git tracks `path` and it is as committed at HEAD."""
     return not (
@@ -457,7 +463,11 @@ def refusals(items: Sequence[dict[str, Any]], current: str) -> list[str]:
         out.append(f"the server is {current}, not the first attempt's")
     # a void or crashed attempt's answers may have been seen: nothing may change after it
     first_head = first.split()[2] if first else None  # "started at <head> on ..."
-    if first_head and git("diff", "--quiet", first_head, "HEAD", "--", *map(str, paths)).returncode:
+    if first_head and not is_hash(first_head):
+        out.append("the first `started` line names no commit hash")
+    elif (
+        first_head and git("diff", "--quiet", first_head, "HEAD", "--", *map(str, paths)).returncode
+    ):
         out.append("the registered files changed since the first attempt started")
     if CACHE.exists() and any(CACHE.iterdir()):
         out.append(f"{rel(CACHE)} is not empty: delete it (a new attempt starts empty)")
@@ -577,6 +587,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     data = json.loads((OUT / "answers.json").read_text(encoding="utf-8"))
     code = ("scripts/citation_support.py", "src/pdp_rag_eval/support.py")
+    if not is_hash(data.get("head")):
+        print("refused: answers.json's head is not a commit hash", file=sys.stderr)
+        return 1
     if git("diff", "--quiet", data["head"], "HEAD", "--", *code).returncode:
         print("refused: the check's code changed since the run", file=sys.stderr)
         return 1

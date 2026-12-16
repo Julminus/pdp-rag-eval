@@ -1479,8 +1479,14 @@ watchdog was also running, which the registration doesn't name. Its log was read
 logged nothing during the run.
 
 `uv run python scripts/citation_support.py summary` rebuilds `summary.json` from
-`answers.json` without a model. `run` now refuses on this repository by design: a finished
-run that isn't void is final.
+`answers.json` without a model, byte for byte, at `9e0ad5f` (`git checkout 9e0ad5f`, run it,
+then `git checkout main`). On later commits it refuses by design, because the script changed
+after the run: it now checks that the commit hashes it reads from `attempts.txt` and
+`answers.json` are hashes (7 to 40 lowercase hex characters) before giving them to git, so a
+value like `--output=<file>`, planted by someone with push access, can't reach `git diff` as
+an option (a test covers it). That change touches no prompt, reading or rule; the recorded
+run, its outputs and its verdict are unchanged. `run` now refuses on this repository by
+design: a finished run that isn't void is final.
 
 ## The text, and the six corrections
 
@@ -1713,7 +1719,11 @@ judge seeing only the cited clause) and a claim, in this paragraph, that the rev
 happened before they had. All fixed in `6044846`; a third fresh Opus reviewer read that
 fix alone (nothing high; medium: a post hoc reading still stated as fact in two places,
 ho-id-15 not cleanly the general-clause limit, a terse-answer claim without its base rate),
-fixed in the commit after it.
+fixed in the commit after it. After that, and after the final run, a low finding from an
+audit was fixed in the script: the commit hashes it reads from `attempts.txt` and
+`answers.json` go to git only if they are hashes (a test covers it). The recorded run, its
+outputs and its verdict are unchanged; `summary` now rebuilds `summary.json` only at
+`9e0ad5f`, the last commit before the change.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is

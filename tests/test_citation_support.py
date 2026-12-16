@@ -363,6 +363,38 @@ def test_main_runs_publishes_then_summarises_only_after_the_watchdog_line(
     assert summary["run"]["largest prompt of one request (tokens)"] == 1200
 
 
+def test_a_commit_read_from_a_file_reaches_git_only_as_a_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    planted = "--output=pwned"  # someone with push access edits attempts.txt or answers.json
+    calls: list[tuple[str, ...]] = []
+
+    def fake_git(*args: str) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        out = f"t started at {planted} on b1\n" if args[0] == "show" else ""
+        return subprocess.CompletedProcess(args, 0, out, "")
+
+    monkeypatch.setattr(cs, "git", fake_git)
+    monkeypatch.setattr(cs, "commit_gib", lambda: 20.0)
+    monkeypatch.setattr(cs, "prompts_sha256", lambda items: cs.PROMPTS_SHA256)
+    monkeypatch.setattr(cs, "CACHE", tmp_path / "cache")
+    assert "the first `started` line names no commit hash" in cs.refusals([], "b1")
+
+    monkeypatch.setattr(cs, "OUT", tmp_path)
+    monkeypatch.setattr(cs, "committed", lambda path: True)
+    monkeypatch.setattr(cs, "on_origin", lambda: True)
+    (tmp_path / "attempts.txt").write_text(
+        "t1 started at x on y\nt2 finished: x\nt3 watchdog: none\n", encoding="utf-8"
+    )
+    (tmp_path / "answers.json").write_text(json.dumps({"head": planted}), encoding="utf-8")
+    assert cs.main(["summary"]) == 1
+    assert "not a commit hash" in capsys.readouterr().err
+    assert not any(planted in arg for call in calls for arg in call)
+    assert cs.is_hash("1f4220e")
+    assert cs.is_hash("a" * 40)
+    assert not any(map(cs.is_hash, ("1f4220", "A" * 40, "a" * 41, "abc1234\n", None)))
+
+
 class Supporting(Provider):
     """A judge that finds every citation supported (and says hello to the isolate request)."""
 
