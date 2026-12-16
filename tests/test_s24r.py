@@ -346,3 +346,23 @@ def test_each_dev_record_is_its_version_and_what_the_code_makes_of_it(path: Path
     # the same 312 answers, read the same way as S24p's run
     before = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))["answers"]
     assert r.paired(data["answers"], before) is not None
+
+
+@pytest.mark.parametrize("which", ["original", "revised"])
+def test_the_published_s24r_summaries_are_what_the_code_makes_of_their_answers(
+    which: str, arm: Any
+) -> None:
+    arm(which)
+    data = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))
+    made = cs.summarize(data["answers"], data["largest prompt of one request (tokens)"])
+    if which == "revised":
+        other = cs.STUDIES["s24r-original"]["OUT"] / "answers.json"
+        original = json.loads(other.read_text(encoding="utf-8"))["answers"]
+        made["s24r"] = {
+            "against S24o's question, the same answers": r.paired(data["answers"], original)
+        }
+    text = json.dumps(made, ensure_ascii=False, indent=1) + "\n"  # as cs.write writes it
+    assert text == (cs.OUT / "summary.json").read_text(encoding="utf-8")
+    assert made["verdict"] == {"revised": "catches, but flags too many correct answers"}.get(
+        which, "partial"
+    )
