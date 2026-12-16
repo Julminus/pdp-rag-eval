@@ -307,6 +307,12 @@ def test_run_refuses_unless_everything_is_committed_pushed_and_as_registered(
 def test_main_runs_publishes_then_summarises_only_after_the_watchdog_line(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    head = "a" * 40  # git faked: scripts/verify_staged.sh runs this in an export with no repo
+
+    def fake_git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args, 0, f"{head}\n" if args[0] == "rev-parse" else "")
+
+    monkeypatch.setattr(cs, "git", fake_git)
     monkeypatch.setattr(cs, "server", lambda: {"version": {"version": "x"}})
     monkeypatch.setattr(cs, "refusals", lambda items, b: ["the prereg is not committed"])
     assert cs.main(["run"]) == 1
@@ -328,7 +334,7 @@ def test_main_runs_publishes_then_summarises_only_after_the_watchdog_line(
     saved = json.loads((tmp_path / "answers.json").read_text(encoding="utf-8"))
     assert len(saved["answers"]) == 2
     assert saved["server"] == {"version": {"version": "x"}}
-    assert len(saved["head"]) == 40
+    assert saved["head"] == head
     assert saved["prompts sha256"] == cs.PROMPTS_SHA256
     log = cs.log_lines((tmp_path / "attempts.txt").read_text(encoding="utf-8"))
     assert log == [
