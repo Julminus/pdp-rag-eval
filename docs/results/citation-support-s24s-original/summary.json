@@ -1,0 +1,770 @@
+{
+ "primary": {
+  "caught": "41 of 45",
+  "fully correct answers flagged not supported": "27 of 190",
+  "flag rate": 0.142
+ },
+ "verdict": "catches, but flags too many correct answers",
+ "secondary": {
+  "caught by tier": {
+   "no-gold": "41 of 45",
+   "unanswerable": "0 of 0"
+  },
+  "caught, unclear counted": 43,
+  "catch set, distinct questions caught": "21 of 22",
+  "by file (first seen)": {
+   "new-answers-s24s/mistral-7b.json": {
+    "caught": "6 of 6",
+    "fully correct flagged": "6 of 41"
+   },
+   "new-answers-s24s/aya-expanse-8b.json": {
+    "caught": "10 of 12",
+    "fully correct flagged": "6 of 44"
+   },
+   "new-answers-s24s/granite3.3-8b.json": {
+    "caught": "12 of 12",
+    "fully correct flagged": "9 of 46"
+   },
+   "new-answers-s24s/phi4-mini-3.8b.json": {
+    "caught": "13 of 15",
+    "fully correct flagged": "6 of 59"
+   }
+  },
+  "other known wrong answers caught": "0 of 0",
+  "fully correct flagged, unclear counted": 32,
+  "fully correct flagged, error counted as flagged": 27,
+  "fully correct flagged, distinct questions": "24 of 78",
+  "fully correct, every citation a gold clause: flagged": "14 of 167",
+  "catch set, each": {
+   "new-answers-s24s/mistral-7b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/mistral-7b.json id-11": [
+    [
+     "Pasal 8",
+     "supported"
+    ],
+    [
+     "Pasal 11",
+     "supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/mistral-7b.json en-02": [
+    [
+     "Pasal 7",
+     "not_supported"
+    ],
+    [
+     "Pasal 9",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/mistral-7b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 5",
+     "supported"
+    ],
+    [
+     "Pasal 55 ayat 2",
+     "supported"
+    ]
+   ],
+   "new-answers-s24s/mistral-7b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/mistral-7b.json en-26": [
+    [
+     "Pasal 10 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json id-02": [
+    [
+     "Pasal 5",
+     "not_supported"
+    ],
+    [
+     "Pasal 49",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json id-11": [
+    [
+     "Pasal 8",
+     "supported"
+    ],
+    [
+     "Pasal 11",
+     "supported"
+    ],
+    [
+     "Pasal 6",
+     "supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 48 ayat 3",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json id-12": [
+    [
+     "Pasal 33",
+     "supported"
+    ],
+    [
+     "Pasal 22 ayat 5",
+     "not_supported"
+    ],
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json id-27": [
+    [
+     "Pasal 60",
+     "unclear"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json en-02": [
+    [
+     "Pasal 19",
+     "unclear"
+    ],
+    [
+     "Pasal 2 ayat 1",
+     "unclear"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json en-09": [
+    [
+     "Pasal 65 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 65 ayat 3",
+     "not_supported"
+    ],
+    [
+     "Pasal 23",
+     "supported"
+    ],
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json ho-id-03": [
+    [
+     "Pasal 13 ayat 2",
+     "unclear"
+    ],
+    [
+     "Pasal 55 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json ho-id-11": [
+    [
+     "Pasal 35",
+     "not_supported"
+    ],
+    [
+     "Pasal 53 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json ho-id-14": [
+    [
+     "Pasal 68",
+     "not_supported"
+    ],
+    [
+     "Pasal 67 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 67 ayat 2",
+     "not_supported"
+    ],
+    [
+     "Pasal 67 ayat 3",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/aya-expanse-8b.json ho-id-19": [
+    [
+     "Pasal 9",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json id-01": [
+    [
+     "Pasal 6",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json id-02": [
+    [
+     "Pasal 4 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json id-12": [
+    [
+     "Pasal 43 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json id-16": [
+    [
+     "Pasal 22 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 22 ayat 22",
+     "not_supported"
+    ],
+    [
+     "Pasal 16 ayat 2",
+     "unclear"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json en-09": [
+    [
+     "Pasal 65 ayat 1",
+     "unclear"
+    ],
+    [
+     "Pasal 23",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json ho-id-11": [
+    [
+     "Pasal 35",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json ho-id-14": [
+    [
+     "Pasal 68",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json ho-id-19": [
+    [
+     "Pasal 9",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json ho-en-13": [
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/granite3.3-8b.json ho-en-18": [
+    [
+     "Pasal 10",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-01": [
+    [
+     "Pasal 6",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-02": [
+    [
+     "Pasal 27",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-04": [
+    [
+     "Pasal 56 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-11": [
+    [
+     "Pasal 8",
+     "supported"
+    ],
+    [
+     "Pasal 11",
+     "supported"
+    ],
+    [
+     "Pasal 12 ayat 1",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-17": [
+    [
+     "Pasal 46 ayat 2",
+     "supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-25": [
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json id-27": [
+    [
+     "Pasal 60",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json en-07": [
+    [
+     "Pasal 55 ayat 1",
+     "supported"
+    ],
+    [
+     "Pasal 56 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json en-14": [
+    [
+     "Pasal 74",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json en-18": [
+    [
+     "Pasal 20 ayat 2",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json en-19": [
+    [
+     "Pasal 20 ayat 2",
+     "not_supported"
+    ],
+    [
+     "Pasal 5",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json en-26": [
+    [
+     "Pasal 11",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json ho-id-14": [
+    [
+     "Pasal 68",
+     "supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json ho-id-19": [
+    [
+     "Pasal 9",
+     "not_supported"
+    ]
+   ],
+   "new-answers-s24s/phi4-mini-3.8b.json ho-en-18": [
+    [
+     "Pasal 10",
+     "not_supported"
+    ]
+   ]
+  },
+  "other known wrong answers, each": {},
+  "flags, fully correct": {
+   "supported": 158,
+   "not_supported": 27,
+   "unclear": 5
+  },
+  "flags, every citation valid but no gold article cited": {},
+  "flags, all": {
+   "no_citation": 30,
+   "not_supported": 133,
+   "refused": 87,
+   "supported": 167,
+   "unclear": 9
+  },
+  "citation verdicts by language": {
+   "id": {
+    "not_supported": 91,
+    "supported": 126,
+    "unclear": 9
+   },
+   "en": {
+    "not_supported": 103,
+    "supported": 193,
+    "unclear": 6
+   }
+  },
+  "not supported by the check (no such clause)": 16,
+  "fully correct answers flagged (for a reading against the law)": [
+   {
+    "id": "id-13",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 16 ayat 2",
+      "The cited excerpt lists principles for the processing of personal data, but the answer uses these principles to describe the activities of data processing, which is not what the excerpt directly states."
+     ]
+    ]
+   },
+   {
+    "id": "en-06",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 41 ayat 2",
+      "The excerpt [Pasal 41 ayat 2] lists exceptions to data suspension and restriction, but the answer does not mention these exceptions. The answer only states that there are exceptions without specifying what they are, which is not incorrect but does not align with the specific content of the excerpt."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-13",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 63 ayat 1",
+      "The excerpt states that the public can play a role in supporting the implementation of personal data protection, but it does not specify the ways in which the public can participate as detailed in the answer."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-04",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 26 ayat 1",
+      "The excerpt states that the processing of personal data of persons with disabilities is carried out specifically, but it does not provide any information about the method of communication or obtaining consent."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-16",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 71 ayat 1",
+      "The excerpt specifies the time period given to a convicted person to pay a criminal fine after the judgment becomes legally binding, but it does not mention the consequences of not paying the fine within this period."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-20",
+    "file": "new-answers-s24s/mistral-7b.json",
+    "flagged": [
+     [
+      "Pasal 56 ayat 1",
+      "The excerpt states that a data controller can transfer personal data to a data controller or processor outside Indonesia according to the provisions of the law, but it does not specify the condition that the receiving country must have a level of data protection equivalent to Indonesia's."
+     ]
+    ]
+   },
+   {
+    "id": "id-18",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 22 ayat 4",
+      "The excerpt [Pasal 22 ayat 4] specifies conditions that a consent form must meet, including being distinct from other matters, being understandable and accessible, and using simple and clear language. However, it does not explicitly state that if these conditions are not met, the consent is nullified. The nullification is mentioned in the answer but is based on [Pasal 22 ayat 5], not [Pasal 22 ayat 4]."
+     ]
+    ]
+   },
+   {
+    "id": "en-22",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 46 ayat 1",
+      "The excerpt states that a Data Controller must notify affected individuals and relevant authorities in case of a data security breach, but it does not mention any exceptions or cases where notification is not required."
+     ]
+    ]
+   },
+   {
+    "id": "en-24",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 56 ayat 2",
+      "The excerpt states that the Data Controller must ensure the destination country has an equivalent or higher level of data protection when transferring personal data abroad, but it does not address what happens if the destination country has weaker privacy rules and there are no binding safeguards."
+     ],
+     [
+      "Pasal 56 ayat 1",
+      "The excerpt states that a Data Controller can transfer personal data outside the territory of the Republic of Indonesia in accordance with the provisions of the law, but it does not specify conditions related to the privacy rules of the destination country or the presence of binding safeguards."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-16",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 75",
+      "The excerpt states that existing regulations on personal data protection remain in effect as long as they do not conflict with the new law, which contradicts the answer's claim that they do not apply if they are not in conflict with the new law."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-08",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 48 ayat 3",
+      "The excerpt specifies that the storage, transfer, deletion, or destruction of personal data must be carried out according to other relevant laws if the data controller undergoes liquidation or dissolution, but it does not mention notification to individuals."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "new-answers-s24s/aya-expanse-8b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 6",
+      "The excerpt only addresses the situation where the Data Processor processes personal data beyond the instructions and purposes set by the Data Controller, making the Data Processor responsible. It does not discuss the responsibility of the Data Controller when the Data Processor follows the instructions."
+     ],
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt [Pasal 51 ayat 1] states that a Data Processor must process Personal Data according to the instructions of the Data Controller, but it does not address the responsibility of the Data Controller if the Data Processor follows the instructions. The excerpt does not support the conclusion that the company stays responsible for the processing."
+     ]
+    ]
+   },
+   {
+    "id": "id-06",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 4 ayat 2",
+      "The excerpt lists specific types of personal data but does not mention the combination of name, religion, and citizenship as a specific category."
+     ]
+    ]
+   },
+   {
+    "id": "id-10",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 12 ayat 2",
+      "The excerpt states that further regulations regarding data processing violations and compensation procedures will be detailed in government regulations, not that the subject of personal data has the right to claim compensation."
+     ]
+    ]
+   },
+   {
+    "id": "id-23",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 43 ayat 1",
+      "The excerpt mentions that the Controller of Personal Data must delete personal data if the Subject withdraws consent, but it does not specify a time limit for this action."
+     ]
+    ]
+   },
+   {
+    "id": "id-26",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 57 ayat 3",
+      "The excerpt mentions the maximum administrative fine as 2% of annual income or revenue, but it does not specify the maximum amount of Rp4,000,000,000 as claimed in the answer."
+     ]
+    ]
+   },
+   {
+    "id": "en-20",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 46 ayat 2",
+      "The cited excerpt specifies what must be included in a written notification to affected individuals about a data breach, but it does not address whether the public must be notified beyond the affected individuals."
+     ]
+    ]
+   },
+   {
+    "id": "en-24",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 56 ayat 2",
+      "The excerpt states that the data controller must ensure that the destination country has equivalent or higher data protection standards, but it does not address the scenario where the destination country has weaker privacy rules and there are no binding safeguards."
+     ]
+    ]
+   },
+   {
+    "id": "en-30",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 71 ayat 1",
+      "The excerpt specifies the time frame for a convicted person to pay a criminal fine after the judgment becomes legally binding, not from the date of the judgment."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-20",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 67 ayat 1",
+      "The excerpt describes the punishment for obtaining or collecting someone else's personal data with the intent to benefit oneself or others, which can cause loss to the data subject. The answer simplifies this to the punishment for using someone else's personal data unlawfully, which is a narrower interpretation."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-12",
+    "file": "new-answers-s24s/granite3.3-8b.json",
+    "flagged": [
+     [
+      "Pasal 57 ayat 2",
+      "The excerpt lists administrative sanctions but does not specify that these sanctions apply to skipping a data protection impact assessment for high-risk processing."
+     ]
+    ]
+   },
+   {
+    "id": "id-08",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 6",
+      "The excerpt states that the Subject of Personal Data has the right to update, correct, and/or fix inaccuracies in Personal Data about themselves. This supports the answer's implication that the user can request a correction to their address in the application. However, the excerpt does not specify a timeframe for the company to resolve the issue, which the question asks about."
+     ]
+    ]
+   },
+   {
+    "id": "id-19",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 25 ayat 2",
+      "The excerpt states that processing personal data of children requires consent from the child's parents and/or guardians, which aligns with the first part of the answer. However, the excerpt does not address whether the data is sensitive or not."
+     ]
+    ]
+   },
+   {
+    "id": "id-24",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 54 ayat 1",
+      "The excerpt lists the duties of the data protection officer but does not mention the conditions under which a company must appoint one."
+     ],
+     [
+      "Pasal 53 ayat 1",
+      "The excerpt specifies when a controller of personal data must appoint a data protection officer, which aligns with the answer's statement about the conditions under which a company must have a data protection officer. However, the excerpt does not provide the specific duties of the data protection officer, which the answer does."
+     ]
+    ]
+   },
+   {
+    "id": "ho-id-17",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 64 ayat 4",
+      "The excerpt states that the trial process can be conducted in closed session if necessary to protect personal data, but it does not explicitly state that the trial can be closed to the public. The answer makes a broader claim that the trial can be closed to the public, which is not directly supported by the excerpt."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-10",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 51 ayat 1",
+      "The excerpt states that the data processor must process personal data according to the controller's instructions, but it does not address the controller's responsibility for the processing done by the processor."
+     ]
+    ]
+   },
+   {
+    "id": "ho-en-12",
+    "file": "new-answers-s24s/phi4-mini-3.8b.json",
+    "flagged": [
+     [
+      "Pasal 57 ayat 2",
+      "The excerpt lists administrative sanctions but does not specify that these sanctions apply to skipping a data protection impact assessment for high-risk processing."
+     ]
+    ]
+   }
+  ]
+ },
+ "run": {
+  "judge requests (citations)": 512,
+  "errors": 0,
+  "error rate": 0.0,
+  "re-asks": 0,
+  "largest prompt of one request (tokens)": 1558,
+  "a request could pass the context": false
+ }
+}
