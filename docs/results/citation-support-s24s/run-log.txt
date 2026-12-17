@@ -1,0 +1,66 @@
+S24s run log: excerpts of the PC's local logs (not published), copied after the runs.
+Local paths are shortened to <models>. Times are the PC's local clock (UTC+7) unless marked Z;
+on this morning the PC's clock was about 90 s behind GitHub's (api.github.com's Date header,
+00:05:04Z against the PC's 00:03:34Z).
+
+Before anything ran (2026-12-17)
+  ~06:50   committed memory 16.92 GB, RAM in use 12.85 GB (CIM); no llama-server.exe, no
+           Docker backend running; WSL: no running distributions; nothing answering on 11434
+           (the main Ollama server not started, and not touched); no GPU lock
+  06:51:15 GPU lock taken (logs\gpu.lock, exclusive create); both watchdogs started, their
+           stop files deleted first: commit-watchdog-evalkit.ps1 (defaults: reset 36.5 GB,
+           stop 39.0 GB; log commit-watchdog-evalkit-2.log) and ram-watchdog.ps1 (27 GB RAM /
+           39.5 GB commit); private server started: OLLAMA_HOST=127.0.0.1:11435
+           OLLAMA_MODELS=<models> OLLAMA_MAX_LOADED_MODELS=1 LLAMA_ARG_CACHE_RAM=0 ollama
+           serve, log to a file; no OLLAMA_CONTEXT_LENGTH ("vram-based default context"
+           default_num_ctx=4096); version 0.40.18; committed memory 17.2 GB
+  06:51-06:58 pulled onto the private server (network only, no model loaded): mistral:7b,
+           aya-expanse:8b, granite3.3:8b, phi4-mini:3.8b; /api/tags digests 6577803a...,
+           65f98668..., fd429f23..., 78fad5d1... (all Q4_K_M); judge qwen2.5:14b-8k
+           af304f5cbd06a0b1... (S24p's digest; existing, not re-created)
+
+Development, on S24p's and S24r's answers (scripts/citation_support_s24s.py dev v1)
+  06:52:30 the selection rule written to a local note, before any development run (v1 frozen
+           if it flags at most 29 of 291 and catches at least 30 of 45 on the pooled dev set)
+  06:54:24 the judge's load (n_ctx 8192, "prompt cache is disabled"); run 23:54:16Z-00:01:19Z;
+           439 requests, 0 errors, 0 re-asks: 36 of 45 caught, 28 of 291 flagged
+  07:01:39 the note's second line: v1 frozen by the rule; no v2
+
+Registration and the fresh answers
+  07:02:54 the code and the dev record committed (adc99e3); 07:03:10 part 1 (4c7d5a2); pushed
+           together; activity API push 00:04:51Z, CI run 49937812552 created 00:04:54Z (green);
+           `git merge-base --is-ancestor HEAD origin/main` after a fetch: pushed
+  07:08:43 part 1 confirmed on a freshly fetched origin/main again; generation started
+  07:08:48 mistral:7b loaded (run id 20261217T000844Z, about 00:10:14Z by GitHub's clock,
+           5 min 20 s after part 1's push), 07:10:27 aya-expanse:8b, 07:12:17 granite3.3:8b,
+           07:14:04 phi4-mini:3.8b; each n_ctx 4096, "prompt cache is disabled", one model at a
+           time, each unloaded after its 110 answers; 0 failed answers
+  07:15:32 the answers committed unread (44e5233), pushed (activity 00:17:12Z)
+  07:16:29 part 2 (0615cba: counts, both prompt hashes), pushed (activity 00:18:10Z)
+
+The primary arm, more shown (scripts/citation_support_s24s.py run), exit 0
+  07:16:38 committed memory 17.04 GB (gate at most 28.0); 11435 with nothing loaded
+  The private server's log: 07:16:54 the judge's load, n_ctx 8192, "prompt cache is
+  disabled", loaded runners count=1; no other load in the window; 1,024 slot lines
+  "truncated = 0" (512 requests, each after a throwaway "Hi"), none "truncated = 1"
+  attempts.txt (UTC by the PC's clock):
+    00:16:44Z started at 0615cba (pushed in 8e7828c by the script)
+    00:25:44Z finished (answers.json pushed in 39f93cc by the script)
+    00:26:33Z watchdog: none (66195e7), before answers.json was opened
+
+The secondary arm, S24o's check (run --arm original), exit 0
+  07:26:39 committed memory 17.07 GB; 11435 with nothing loaded
+  The private server's log: 07:26:50 the judge's load, n_ctx 8192, "prompt cache is
+  disabled", loaded runners count=1; no other load; 1,024 slot lines "truncated = 0", none
+  "truncated = 1"
+  attempts.txt:
+    00:26:44Z started at 66195e7 (pushed in f30def3)
+    00:34:38Z finished (answers.json pushed in 6d90463)
+    00:35:10Z watchdog: none (fe7ee61), before its answers.json was opened
+  07:35:14 summary --arm original (e157845); 07:35:17 summary with the paired table (ee4d6bb)
+
+The watchdogs, the whole morning
+  commit-watchdog-evalkit-2.log: peaks only, the highest 28.65 of 39.1 GB at 07:00:19 (the
+  judge loaded, dev run); no "reset" or "stopping" line
+  ram-watchdog.log: "start: max 27 GB RAM, 39.5 GB commit" at 06:51:15, peaks only, the
+  highest RAM 14.88 GB (commit 28.3 GB) at 06:55:25; no "LIMIT" line

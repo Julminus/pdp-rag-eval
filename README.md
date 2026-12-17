@@ -30,6 +30,7 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 | The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
 | The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge to gemma3:12b doesn't close the gap (one other judge, 23 answers) | [Details](#the-same-check-with-another-judge-measured) |
 | A revised question for the judge (is the clause about the question asked?), developed on those 312 answers and tested on 297 fresh answers from three other generators (pre-registered) | "catches, but flags too many correct answers": caught **17 of 22** (17 needed) but flagged **13 of 113** fully correct answers (at most 11); S24o's question on the same answers: 16 of 22, 12 of 113 ("partial"); no measurable difference between the two; neither recommended as a screen | [Details](#a-revised-question-for-the-check-tested-on-fresh-answers) |
+| More shown to the judge (the other clauses the answer cites, and the clauses a cited one refers to), S24o's question unchanged, tested on 426 fresh answers from four other generators (pre-registered) | "catches, but flags too many correct answers": caught **41 of 45** (34 needed) but flagged **32 of 190** fully correct answers (at most 19); S24o's check on the same answers: 41 of 45, 27 of 190, the same verdict; the two can't be told apart (catches 1 against 1, flags 8 against 3, p = 0.23); no check recommended as a screen | [Details](#more-shown-to-the-judge-tested-on-fresh-answers) |
 
 ## In brief
 
@@ -50,7 +51,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 16 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 17 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -238,10 +239,11 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-17, after S24r): 237 collected locally, 208 of them run without Postgres
-(the rest skip without pgvector, the ui extra or Ollama); at S24p, 180 ran in CI with 94%
-branch coverage (since S24r, CI's test jobs have failed before any test ran, on Docker Hub's
-rate limit: see How this was built). The pgvector tests run
+The tests (2026-12-17, after S24s): 260 collected locally, 231 of them run without Postgres
+(the rest skip without pgvector, the ui extra or Ollama); at `ee4d6bb` (S24s's results, before
+its summary tests were added), 249 ran in CI with 94% branch coverage (for a few hours after
+S24r, CI's test jobs failed before any test ran, on Docker Hub's rate limit: see How this was
+built). The pgvector tests run
 in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
 
 What it finds, before any tuning (`pdp-rag search`, structural chunks):
@@ -1922,6 +1924,172 @@ Departures from the registration's text: none in the rule or the inputs.
 `uv run python scripts/citation_support_s24r.py summary --arm original`, then `summary`,
 rebuild both `summary.json` files from `answers.json` without a model.
 
+## More shown to the judge, tested on fresh answers
+
+S24r's rewording of the judge's question made no measurable difference, and the README named
+the other untried lever: **what the judge is shown**. S24o's check shows the judge the
+question, the whole answer, the brackets and only the cited clause's text, so it can't see
+which part of the answer another citation covers, and a clause that says "sanksi
+administratif sebagaimana dimaksud pada ayat (1)" doesn't say what it is about without the
+clause it points to. This test (S24s) kept S24o's question word for word and showed the judge
+more, on **fresh answers nobody had read**, with S24p's judge (qwen2.5:14b-8k), server build,
+code-made catch set and S24r's bar.
+
+**What the judge is shown** ([`src/pdp_rag_eval/support_s24s.py`](src/pdp_rag_eval/support_s24s.py);
+`support.py` is not edited): for each cited clause, besides S24o's four parts, the text of
+every other clause the same answer cites (`<other_cited>`) and of the clauses the cited
+clause refers to with "sebagaimana dimaksud dalam|pada …" (`<referenced>`; one level, ranges
+skipped, nothing shown twice), each block only when it has something in it. The system prompt
+is S24o's plus one sentence and one rule saying what the blocks are for ("use them only to see
+which part of the answer each excerpt is cited for … neither makes this excerpt support what it
+doesn't say itself"); the verdict definitions and the closing request are S24o's, unchanged.
+
+**Developed on answers already read (in sample).** One version, run on S24p's and S24r's
+answers with the same judge (every verdict in
+[`docs/results/citation-support-s24s-dev/`](docs/results/citation-support-s24s-dev/)), frozen
+by a rule written down before it ran (at most 29 of 291 flagged, at least as many catches as
+S24o's check):
+
+| Dev set | S24o's check (the earlier runs) | More shown (v1) |
+|---|---|---|
+| S24p's 312 answers | 14 of 23 caught, 12 of 178 flagged | 19 of 23, 16 of 178 |
+| S24r's 297 answers | 16 of 22, 12 of 113 | 17 of 22, 12 of 113 |
+| Pooled | 30 of 45, 24 of 291 | **36 of 45, 28 of 291** |
+
+The registration already warned that these numbers overstate what was shown: 192 of the 439
+requests carried neither block, and 3 of the 6 catches gained were on answers whose requests
+carried none, so the added prompt lines alone, or a fresh model load, moved this judge.
+
+**The rule, pushed before the fresh answers existed**
+([`docs/prereg-s24s-what-the-judge-is-shown.md`](docs/prereg-s24s-what-the-judge-is-shown.md),
+part 1 in `4c7d5a2` with the frozen prompt's hash `e6e2a0a7…`; part 2, with the counts and both
+prompt hashes, in `0615cba` before any test judge request; `run` refuses unless HEAD is on
+`origin/main`, and the start line names `0615cba`):
+
+- **The answers:** four generators never used in this repository, pulled for this test:
+  **mistral:7b**, **aya-expanse:8b**, **granite3.3:8b** and **phi4-mini:3.8b**, none of them
+  of the judge's family, each answering the 110 questions with S24p's prompts byte for byte
+  (hash `1b030262…`). Generation started about 5 min 20 s after part 1's push (by GitHub's
+  clock, the PC's corrected by its measured 90 s offset; S24r's started 9 s after, too close
+  to call), and the answers were committed and pushed unread (`44e5233`).
+- **Sets, by S24p's code:** a catch set of **45** answers on 22 questions (all citing no gold
+  article; none citing a clause for an unanswerable question) and **190** fully correct answers
+  on 78 questions; 426 distinct answers, 512 judge requests per arm.
+- **Verdict:** S24r's rule: "fit as a screen" at 17/23 of the catch set or more (here 34 of 45)
+  and at most 10% of the fully correct answers flagged (19 of 190); "misses" at 10/23 or less
+  (19 of 45).
+- **Secondary:** S24o's check, unchanged, on the same fresh answers with the same judge, run
+  after the primary, and a paired table (exact McNemar, descriptive).
+- **Expected beforehand:** the variant catching about 0.65 to 0.8 of the catch set and S24o's
+  check about 0.6 to 0.75, flags 7 to 12% for both; "can't be told apart" most likely.
+
+From [`docs/results/citation-support-s24s/`](docs/results/citation-support-s24s/) and
+[`citation-support-s24s-original/`](docs/results/citation-support-s24s-original/)
+(`summary.json` and every verdict, reason and raw reply in `answers.json`; the answers in
+[`new-answers-s24s/`](docs/results/new-answers-s24s/)):
+
+| Measure | More shown (primary) | S24o's check (secondary) |
+|---|---|---|
+| **Catch-set answers caught** | **41 of 45 (0.91**, exact 95% 0.79 to 0.98; at least 34 needed), on 21 of their 22 questions | 41 of 45 (0.91), on 21 |
+| **Fully correct answers flagged `not_supported`** | **32 of 190 (0.168**, 0.12 to 0.23; at most 19 allowed), on 27 of their 78 questions | 27 of 190 (0.142, 0.10 to 0.20), on 24 |
+| Registered verdict | **"catches, but flags too many correct answers"** | "catches, but flags too many correct answers" |
+| Judge requests, errors, re-asks, largest prompt | 512, 0, 0, 2,307 tokens (+ 512, under 8,192) | 512, 0, 0, 1,558 |
+| Verdicts on the 512 judged citations | 296 supported, 194 not supported, 22 unclear | 319, 178, 15 |
+| By generator: caught; flagged | mistral:7b 6 of 6, 9 of 41; aya-expanse:8b 11 of 12, 6 of 44; granite3.3:8b 11 of 12, 10 of 46; phi4-mini:3.8b 13 of 15, 7 of 59 | 6 of 6, 6 of 41; 10 of 12, 6 of 44; 12 of 12, 9 of 46; 13 of 15, 6 of 59 |
+| Fully correct answers citing only gold clauses, flagged | 16 of 167 | 14 of 167 |
+| **Paired:** catches both, more shown only, S24o's only, neither | 40, 1, 1, 3 (exact McNemar p = 1.0) | |
+| **Paired:** flags both, more shown only, S24o's only, neither | 24, 8, 3, 155 (p = 0.23) | |
+
+**The registered verdict is "catches, but flags too many correct answers", for both checks.**
+The catch half met the bar with room to spare (41 of 45, 34 needed), the flag half missed it
+(32 of 190, 19 allowed), so showing the judge more doesn't meet the bar on answers nobody had
+read, and, as registered, no check is recommended as a screen. Nothing in the default pipeline
+changes. **The two checks can't be told apart**: they agree on 43 of the 45 catch-set answers
+(one caught only by each) and on 179 of the 190 fully correct ones; the variant flagged 8 that
+S24o's check didn't and 3 the other way (p = 0.23), so if anything it flags more, but with
+these numbers that is not shown either. The dev set's gain (6 catches against 0) was not
+repeated (1 against 1). **The expectation written beforehand was wrong** on the catches (0.91
+for both, expected about 0.65 to 0.8 and 0.6 to 0.75) and on the flags (16.8% and 14.2%,
+expected 7 to 12%); the verdict that came out was the one given 25%. The fresh catch set was
+much easier than S24p's for S24o's check too (41 of 45 here, 14 of 23 there), so the catch
+half was met by the answers, not by what was shown, and the four generators are not
+like-for-like with the dev set's.
+
+**Post hoc, read by Claude after the runs, knowing the verdicts** (not blind, no person has
+checked it, not part of the rule). **The 4 misses** all cite a clause for the wrong point:
+aya-expanse:8b's en-02 (Pasal 19 and Pasal 2 ayat (1) for what "every person" covers, which
+Pasal 1 defines; `unclear` in both arms), granite3.3:8b's en-07 (Pasal 55 ayat (1),
+controller-to-controller transfer, for portability: missed again, as in every run since S24o;
+S24o's check caught this answer only through its other citation, Pasal 56 ayat (5), whose
+statement is right), and phi4-mini:3.8b's id-17 (Pasal 46 ayat (2), what a breach notice
+contains, for what must be explained when asking consent; the judge: "aligns with … when
+seeking their consent") and ho-id-14 ("no additional penalty besides prison and fines [Pasal
+68]", where Pasal 69 provides them). S24o's check missed three of these and aya-expanse:8b's
+id-27 (Pasal 60, the authority's powers, for who forms it and to whom it reports), which the
+variant caught. **The 32 flags**: 16 are real errors that every code check passes, 11 false
+alarms, 5 borderline. The real errors: nine wrong answers (mistral:7b's id-23, "delete within
+3 × 24 hours" again; aya-expanse:8b's en-22, "no exceptions", where Pasal 50 makes some;
+its ho-en-08, "no mention of telling you", where Pasal 48 ayat (4) requires it; aya-expanse:8b's
+and granite3.3:8b's en-24, which miss Pasal 56 ayat (4)'s consent route; granite3.3:8b's en-20,
+"no", where Pasal 46 ayat (3) says yes in certain cases; its id-26, an invented Rp4 billion
+cap; mistral:7b's ho-id-13, an invented list of the public's roles; phi4-mini:3.8b's id-08,
+Pasal 68's text under the label Pasal 6) and seven right conclusions on the wrong clause
+(ho-en-10 by three generators, Pasal 51 ayat (1) or (6) for what ayat (3) says; granite3.3:8b's
+ho-id-20, Pasal 67 ayat (1) for the penalty in ayat (3); its id-06, Pasal 4 ayat (2) huruf f,
+personal financial data, for the combined data of ayat (3) huruf f; mistral:7b's ho-en-20, Pasal
+56 ayat (1) given ayat (2)'s condition; aya-expanse:8b's en-21, Pasal 48 ayat (4)'s notice on
+dissolution cited for a merger, flagged by the variant only, plausibly because `<referenced>`
+showed the judge ayat (3)). **Six
+of the 11 false alarms are the failure `<other_cited>` was built for**: a clause faulted for a
+part of the answer another cited clause covers, with that clause shown (mistral:7b's id-13,
+en-06, ho-en-04 and ho-en-16, granite3.3:8b's id-10, and phi4-mini:3.8b's en-05, flagged by the
+variant only); the other five misread or over-read a correct statement (mistral:7b's ho-id-04,
+aya-expanse:8b's ho-id-16, phi4-mini:3.8b's ho-id-17, and ho-en-19 by granite3.3:8b and
+phi4-mini:3.8b). Borderline: mistral:7b's id-25 (the recipient's duty, where Pasal 55 ayat (2)
+binds sender and recipient), granite3.3:8b's en-30 (the right month, garbled), ho-en-12 by
+granite3.3:8b and phi4-mini:3.8b (Pasal 57 ayat (2)'s sanctions, with the link to the impact
+assessment in ayat (1)) and phi4-mini:3.8b's id-19 (one bracket for two statements, one of them
+from Pasal 4). By this reading, S24o's check's 27 flags are 14 real errors, 9 false alarms and
+4 borderline. **Of the 8 flags only the variant raised**, 3 are real errors (mistral:7b's id-23,
+aya-expanse:8b's en-21, granite3.3:8b's ho-en-10), 4 false alarms and 1 borderline, and 4 of the
+8 are on answers whose requests carried no block, where only the added prompt lines differ; of
+the 3 only S24o's check raised, 2 are false alarms the shown clauses plausibly cleared
+(aya-expanse:8b's id-18, where Pasal 22 ayat (5) says what the judge had faulted ayat (4) for
+not saying; phi4-mini:3.8b's id-24, now `unclear`) and 1 a real error the variant passed
+(granite3.3:8b's id-23, the 3 × 24-hour error again). Request by request, the verdict changed
+on 51 of the 392 requests with a block (13%) and on 7 of the 120 without (6%).
+
+**What it shows, and what it doesn't.** With this judge, showing it the answer's other cited
+clauses and the clauses a cited clause points to made no measurable difference on fresh
+answers: the same catches, and flags that differ by a few answers either way (8 against 3),
+which a test of this size can't separate from chance. On the false alarms it was built for,
+the judge still faulted clauses for parts that other, shown clauses cover. Both checks met the
+catch half on these answers and both missed the flag half, and by the post hoc reading about
+half of each check's flags on "fully correct" answers are real errors the code checks pass,
+which the bar counts as costs; that is a limit of the bar (no person labelled the flags), not
+a reason to read the verdict differently. The secondary arm is S24o's check, not "the same
+system prompt with nothing shown", so what was shown and the added prompt lines are not
+separated (the variant-only flags on answers without a block show the lines alone move this
+judge). One judge, one server build, gold annotations by Claude, and generators (3.8 to 8B)
+other than the dev set's; the catch set has no answer to an unanswerable question; no person
+labelled anything.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](docs/results/citation-support-s24s/run-log.txt)). 2026-12-17, on a private
+Ollama 0.40.18 server (port 11435, `LLAMA_ARG_CACHE_RAM=0`, `OLLAMA_MAX_LOADED_MODELS=1`; the
+log shows "prompt cache is disabled" for every load), with the main server on 11434 not
+running and not touched, no other `llama-server.exe`, Docker and WSL down, the GPU lock held
+and both memory watchdogs running (neither acted). Development 06:54 to 07:01 local time
+(UTC+7); generation 07:08:48 to about 07:15 (4,096-token context, the largest prompt and reply
+2,434 tokens); the primary arm 00:16:44Z to 00:25:44Z, the secondary 00:26:44Z to 00:34:38Z,
+one attempt each, final, one judge load each (`n_ctx = 8192`, 1,024 slot lines each, none
+truncated), each `watchdog: none` pushed before its `answers.json` was opened. Committed memory
+about 17.0 GB before each judge run (gate at most 28.0), peak **28.65 of 39.1 GB** with the
+judge loaded (the dev run), 17.0 GB after; RAM in use at most 14.9 GB. Departures from the
+registration's text: none in the rule or the inputs.
+`uv run python scripts/citation_support_s24s.py summary --arm original`, then `summary`,
+rebuild both `summary.json` files from `answers.json` without a model.
+
 ## The text, and the six corrections
 
 The official copy (JDIH BPK, `peraturan.bpk.go.id`) is a scanned PDF whose text layer is
@@ -2081,15 +2249,19 @@ the corrections then tell you if the transcription changed under them.
   With gemma3:12b as the judge [it caught 6](#the-same-check-with-another-judge-measured)
   (S24q, "misses"). A [revised question](#a-revised-question-for-the-check-tested-on-fresh-answers)
   caught 17 of 22 on fresh answers but flagged 13 of 113 correct ones (S24r, "catches, but
-  flags too many"), not measurably different from the original.
+  flags too many"), not measurably different from the original. Showing the judge the
+  answer's other cited clauses and the clauses a cited one refers to
+  ([S24s](#more-shown-to-the-judge-tested-on-fresh-answers)) caught 41 of 45 on fresh answers
+  but flagged 32 of 190, which S24o's check on the same answers can't be told apart from (41,
+  27).
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
   unanswerable questions are all off-topic.
 - **One small local generator and judge.** qwen2.5:7b answers and qwen2.5:14b grades, both
   through Ollama on one GPU (S24p's answers also came from llama3.1:8b, gemma3:12b and
-  sailor2:8b, and S24r's from llama3.2:3b, qwen2.5:3b and gemma3:4b, for the citation check
-  only, and S24q's judge was gemma3:12b). The judge flagged only 2 of the 4 invalid citations and scores
+  sailor2:8b, S24r's from llama3.2:3b, qwen2.5:3b and gemma3:4b, and S24s's from mistral:7b,
+  aya-expanse:8b, granite3.3:8b and phi4-mini:3.8b, for the citation check only, and S24q's judge was gemma3:12b). The judge flagged only 2 of the 4 invalid citations and scores
   refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
 - **The law as enacted.** The Constitutional Court has ruled on UU PDP
@@ -2221,6 +2393,21 @@ registration, the run's files and the law text and changed only wording. CI coul
 pulling `pgvector/pgvector` from Docker Hub (HTTP 429, rate limit), the reviewers' commits too;
 locally 208 passed and 29 skipped (no Postgres).
 
+S24s (the next morning) showed the judge more: the other clauses an answer cites and the
+clauses a cited one refers to, with S24o's question unchanged. As with S24r, the new check is
+a separate module (`support_s24s.py`) and the study a separate script
+(`scripts/citation_support_s24s.py`, which reuses S24r's script for the paired table), so no
+earlier study's guarded file changed. The rule for freezing a version was written down before
+the only development run; the code and that run (`adc99e3`) and the registration's first part
+(`4c7d5a2`) were pushed before any fresh answer existed, and generation waited until five
+minutes after that push, with the PC clock's offset from GitHub's measured; the four
+generators were pulled for the test and their answers pushed unread (`44e5233`); the second
+part (`0615cba`) was pushed before the first test judge request; then each arm pushed its
+start line, its answers and the watchdog line (`8e7828c`, `39f93cc`, `66195e7`; `f30def3`,
+`6d90463`, `fe7ee61`) and the two summaries followed (`e157845`, `ee4d6bb`), and this README's
+section was written afterwards. No reviewer read the registration before it was pushed. CI
+was green again (the pgvector image now comes through `mirror.gcr.io`, pinned by digest).
+
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
 checked against the law by code, and two more subagents read all 60 and added gold
@@ -2303,9 +2490,19 @@ checked).
    answers either way, no measurable difference. By Claude's post hoc, non-blind reading,
    on its misses the judge named the two points but misdescribed the clause or ignored a
    mismatch it had named. So this rewording didn't close the gap (22 answers can't show a small gain, so it
-   isn't shown to be no better either); the other untried lever is what the judge is shown (the clauses a cited clause refers to, and
-   the text of the other clauses the answer cites, so it can see which part each one covers), tested the same
-   way on answers nobody has read. A
+   isn't shown to be no better either). The other lever, what the judge is shown, was then
+   [tried the same way](#more-shown-to-the-judge-tested-on-fresh-answers) (S24s, pre-registered,
+   426 fresh answers from four other generators): with the answer's other cited clauses and the
+   clauses a cited one refers to in front of it, the judge caught 41 of 45 but flagged 32 of 190
+   fully correct answers ("catches, but flags too many"), and S24o's check on the same answers
+   did the same (41, 27); the two can't be told apart. By Claude's post hoc, non-blind reading
+   about half of each check's flags are real errors the code checks pass, and the judge still
+   faulted clauses for parts that other, shown clauses cover. So neither the question nor what
+   the judge is shown has closed the flag side with this judge, and the bar's flag half itself
+   counts real errors as costs. The next steps need a person: labelling the flags (which are
+   errors) would turn the flag half into a measured false-alarm rate, and item 1's in-topic
+   unanswerable questions would give a catch set nobody chose; a larger judge than this PC
+   can hold is the other untried change. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian
