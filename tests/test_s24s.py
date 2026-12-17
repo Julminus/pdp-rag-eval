@@ -292,3 +292,23 @@ def test_the_rule_in_counts_at_45_and_190(arm: Any) -> None:
     assert cs.verdict(33, 0, 190, 0.0, False, of=45) == "partial"
     assert cs.verdict(20, 0, 190, 0.0, False, of=45) == "partial"
     assert cs.verdict(19, 0, 190, 0.0, False, of=45) == "misses"
+
+
+@pytest.mark.parametrize("which", ["original", "shown"])
+def test_the_published_s24s_summaries_are_what_the_code_makes_of_their_answers(
+    which: str, arm: Any
+) -> None:
+    arm(which)
+    data = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))
+    made = cs.summarize(data["answers"], data["largest prompt of one request (tokens)"])
+    if which == "shown":
+        other = cs.STUDIES["s24s-original"]["OUT"] / "answers.json"
+        original = json.loads(other.read_text(encoding="utf-8"))["answers"]
+        pairs = s.s24r.paired(data["answers"], original, ("shown only", "original only"))
+        made["s24s"] = {"against S24o's check, the same answers": pairs}
+    text = json.dumps(made, ensure_ascii=False, indent=1) + "\n"  # as cs.write writes it
+    assert text == (cs.OUT / "summary.json").read_text(encoding="utf-8")
+    assert made["verdict"] == "catches, but flags too many correct answers"
+    assert made["primary"]["caught"] == "41 of 45"
+    flagged = {"shown": "32 of 190", "original": "27 of 190"}[which]
+    assert made["primary"]["fully correct answers flagged not supported"] == flagged
