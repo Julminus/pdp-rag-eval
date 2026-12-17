@@ -262,3 +262,69 @@ uv run python scripts/citation_support_s24s.py run --arm original
 uv run python scripts/citation_support_s24s.py summary --arm original
 uv run python scripts/citation_support_s24s.py summary      # + the paired table
 ```
+
+## Part 2
+
+Appended after the fresh answers were committed and pushed, before any test judge request.
+
+**Order.** Part 1 was pushed in `4c7d5a2` (code and development record in `adc99e3`, before
+it): GitHub's activity API logs the push at 2026-12-17 00:04:51Z, and its CI run (49937812552,
+green) was created at 00:04:54Z. The push was then confirmed against a freshly fetched
+`origin/main`. The PC's clock was about 90 s behind GitHub's (api.github.com's `Date` header
+read 00:05:04Z when the PC read 00:03:34Z). The first generator's run id is
+`20261217T000844Z` by the PC's clock, about 00:10:14Z by GitHub's: **about 5 min 20 s after
+part 1's push**, over the 5 minutes part 1 set. The last run id is `20261217T001403Z`; the
+answers were committed and pushed unread in `44e5233` (07:15:32 local). This part, with both
+registered hashes in the script and a test that pins the counts below, is committed and
+pushed before any test judge request.
+
+**What was printed between generation and this part** (nothing else was opened): the generate
+step's four lines (110 answers per model and the file written); each file's header (generator,
+the prompts' hash `1b030262…`, S24p's, the run id, the largest prompt + reply: mistral:7b
+2,434, aya-expanse:8b 1,559, granite3.3:8b 2,366, phi4-mini:3.8b 1,558 tokens, under the
+4,096-token context the server gives them) and its count of failed answers (0 in each);
+`plan` (below); and these counts per generator, from code: distinct answers first seen in each
+file, refusals, answers without a bracket, catch-set and fully correct answers, the catch set
+by language and tier, the number of wrong citations, the fully correct answers citing only
+gold clauses, each arm's request count and longest prompt in characters, and the requests
+carrying neither new block. No answer's text was printed.
+
+**`uv run python scripts/citation_support_s24s.py plan`:**
+
+| | All | mistral:7b | aya-expanse:8b | granite3.3:8b | phi4-mini:3.8b |
+|---|---|---|---|---|---|
+| Distinct answers (first seen in) | **426** | 110 | 110 | 110 | 96 |
+| Refusals (no request) | 87 | 41 | 12 | 21 | 13 |
+| Without a bracketed citation (no request) | 30 | 8 | 7 | 11 | 4 |
+| **Catch set** | **45**, on 22 questions (45 no-gold, 0 unanswerable) | 6 | 12 | 12 | 15 |
+| **Fully correct** | **190**, on 78 questions | 41 | 44 | 46 | 59 |
+
+14 of the 440 answers repeat an earlier file's answer word for word (all phi4-mini:3.8b's) and
+are counted once, under the first file. 528 citations, 16 of a clause the law doesn't have,
+so **512 judge requests** per arm before re-asks; the longest prompt is 7,917 characters with
+more shown and 5,569 with S24o's check. No answer cites a range. Of the 512 requests, 135
+carry `<referenced>`, 323 `<other_cited>`, and 120 neither (on those, the arms differ only in
+the system prompt). On the catch set, 61 of its 79 requests carry at least one block. The
+catch set is 26 Indonesian and 19 English answers with 79 wrong citations between them. Of
+the 190 fully correct answers, 167 cite only gold clauses (the stricter set reported). The
+prompts' hashes (`PROMPTS_SHA256`): more shown (v1)
+`97dcb1371a5d25cf66b968e9136f11814dc0a7dc3432420677a991a981eef0a3`, S24o's check
+`ef7d6c8ecce8584be45fd679e590e0a14fdb4e461681764812f465ddb5cd59b3`.
+
+**The rule in counts.** Both floors are met (45 ≥ 10, 190 ≥ 40). **"Fit as a screen" at 34 or
+more of 45 caught** (34 × 23 = 782 ≥ 17 × 45 = 765; 33 × 23 = 759 is not) **and 19 or fewer of
+190 flagged** (exactly 10%; 20 is 10.5%); "catches, but flags too many" at 34 or more caught and
+20 or more flagged; **"misses" at 19 or fewer caught** (19 × 23 = 437 ≤ 10 × 45 = 450; 20 × 23
+= 460 is not); 20 to 33 is "partial". 34 of 45 has an exact 95% interval of 0.60 to 0.87; 19
+of 190, 0.06 to 0.15. The 45 fall on 22 questions, so answers cluster and the real uncertainty
+is wider. Treating answers as independent, at a true catch rate of 0.8 the chance of at least
+34 of 45 is 0.83; at 0.75, 0.55; at 0.7, 0.26; at 0.65, 0.09. At a true flag rate of 0.067
+the chance of at most 19 of 190 is 0.97; at 0.096 (v1's pooled dev rate), 0.63; at 0.11,
+0.38. The catch set (45) and the correct set (190) are larger than the expectation guessed
+(20 to 35; 150 to 250 was right).
+
+**Generators' manifest digests** (`/api/tags`, pulled 2026-12-17): mistral:7b `6577803a…`,
+aya-expanse:8b `65f98668…`, granite3.3:8b `fd429f23…`, phi4-mini:3.8b `78fad5d1…`; all Q4_K_M.
+
+Nothing in Part 1 changed. The only code change with this part: the two `PROMPTS_SHA256`
+values and the tests that pin these counts.

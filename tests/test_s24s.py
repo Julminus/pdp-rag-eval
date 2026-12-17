@@ -246,3 +246,49 @@ def test_each_dev_record_is_its_version_and_what_the_code_makes_of_it(path: Path
     assert sizes == {k: len(v) for k, v in s.dev_items().items()}
     made = s.dev_record(data["version"], data, sizes)
     assert (made["pooled"], made["by dev set"]) == (data["pooled"], data["by dev set"])
+
+
+def test_plan_gives_the_registered_counts_and_both_prompt_hashes(
+    arm: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # docs/prereg-s24s-what-the-judge-is-shown.md, Part 2; a change is an amendment
+    assert s.main(["plan"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "distinct answers": 426,
+        "refusals (not checked)": 87,
+        "answers without a bracketed citation": 30,
+        "citations": 528,
+        "citations of a clause the law doesn't have (no request)": 16,
+        "range citations": 0,
+        "catch set": 45,
+        "catch set by tier": {"no-gold": 45, "unanswerable": 0},
+        "catch set, distinct questions": 22,
+        "fully correct answers": 190,
+        "fully correct, distinct questions": 78,
+        "every citation valid, no gold article cited": [],
+        "prompts sha256, shown": cs.STUDIES["s24s"]["PROMPTS_SHA256"],
+        "prompts sha256, original": cs.STUDIES["s24s-original"]["PROMPTS_SHA256"],
+        "requests with <referenced>": 135,
+        "requests with <other_cited>": 323,
+        "frozen version": "v1",
+        "its sha256": "e6e2a0a71675c9d3b6415187f516e5fe4acc07d02603fcbf4684523ed4927eed",
+    }
+    assert cs.STUDIES["s24s"]["PROMPTS_SHA256"].startswith("97dcb137")
+    assert cs.STUDIES["s24s-original"]["PROMPTS_SHA256"].startswith("ef7d6c8e")
+    # the fresh answers were made from S24p's prompts, byte for byte
+    for name in cs.STUDIES["s24s"]["FILES"]:
+        data = json.loads((cs.RESULTS / name).read_text(encoding="utf-8"))
+        assert data["prompts sha256"] == s.na.prompts_sha256(s.na.suite()[0])
+        assert data["prompts sha256"].startswith("1b030262")
+
+
+def test_the_rule_in_counts_at_45_and_190(arm: Any) -> None:
+    arm("shown")
+    # Part 2: fit at 34 or more of 45 and at most 19 of 190; misses at 19 or fewer caught
+    assert cs.verdict(34, 19, 190, 0.0, False, of=45) == "fit as a screen"
+    assert cs.verdict(34, 20, 190, 0.0, False, of=45) == (
+        "catches, but flags too many correct answers"
+    )
+    assert cs.verdict(33, 0, 190, 0.0, False, of=45) == "partial"
+    assert cs.verdict(20, 0, 190, 0.0, False, of=45) == "partial"
+    assert cs.verdict(19, 0, 190, 0.0, False, of=45) == "misses"
