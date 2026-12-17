@@ -2001,7 +2001,7 @@ From [`docs/results/citation-support-s24s/`](docs/results/citation-support-s24s/
 | Fully correct answers citing only gold clauses, flagged | 16 of 167 | 14 of 167 |
 | `unclear` counted as a catch / a flag | 42 of 45; 40 of 190 | 43 of 45; 32 of 190 |
 | Verdicts by language (supported, not supported, unclear; the 16 citations of clauses the law doesn't have counted as not supported) | Indonesian 115, 100, 11; English 181, 110, 11 | Indonesian 126, 91, 9; English 193, 103, 6 |
-| Requests carrying `<referenced>`, `<other_cited>`, neither | 135, 323, 120 (of 512) | none (S24o's prompt) |
+| Requests carrying `<referenced>`, `<other_cited>`, neither | 135, 323, 120 (of 512; 66 carry both) | none (S24o's prompt) |
 | **Paired:** catches both, more shown only, S24o's only, neither | 40, 1, 1, 3 (exact McNemar p = 1.0) | |
 | **Paired:** flags both, more shown only, S24o's only, neither | 24, 8, 3, 155 (p = 0.23) | |
 
@@ -2016,7 +2016,8 @@ these numbers that is not shown either. The dev set's gain (6 catches against 0)
 repeated (1 against 1). **The expectation written beforehand was wrong** on the catches (0.91
 for both, expected about 0.65 to 0.8 and 0.6 to 0.75) and on the flags (16.8% and 14.2%,
 expected 7 to 12%); the verdict that came out was the one given 25%. The paired expectation
-was wrong on the catches (1 against 1, expected two to four against zero to two) and on the
+was wrong on the catches (1 against 1: the variant's 1 was below the two to four expected;
+S24o's check's 1 was within the zero to two) and on the
 flag split (8 against 3, expected about even), and right that neither p would fall below
 0.05. The fresh catch set was
 much easier than S24p's for S24o's check too (41 of 45 here, 14 of 23 there), so both checks met the catch half on these answers and it can't be credited to what was
@@ -2072,8 +2073,7 @@ on 51 of the 392 requests with a block (13%) and on 7 of the 120 without (6%).
 **What it shows, and what it doesn't.** With this judge, showing it the answer's other cited
 clauses and the clauses a cited clause points to made no measurable difference on fresh
 answers: the same catches, and flags that differ by a few answers either way (8 against 3),
-which a test of this size can't separate from chance. By the post hoc reading, on the false alarms it was built for
-the judge still faulted clauses for parts that other, shown clauses cover. Both checks met the
+which a test of this size can't separate from chance. By the post hoc reading, on the false alarms it was built for, the judge still faulted clauses for parts that other, shown clauses cover. Both checks met the
 catch half on these answers and both missed the flag half, and by the post hoc reading about
 half of each check's flags on "fully correct" answers are real errors the code checks pass,
 which the bar counts as costs; that is a limit of the bar (no person labelled the flags), not
@@ -2083,8 +2083,9 @@ separated (the variant-only flags on answers without a block show that the added
 fresh model load, move this judge). The reference reading skips a whole reference that contains "sampai dengan", so Pasal
 50 ayat (1)'s list (with a range of points inside it) shows nothing, and a referenced whole
 article can repeat clauses already shown (one test request, ho-en-17's Pasal 73, repeats Pasal
-71 ayat (3) and (4)); no answer in the dev or test set cites
-Pasal 50. One judge, one server build, gold annotations by Claude, and generators (3.8 to 8B)
+71 ayat (3) and (4)); no test answer cites Pasal 50; one dev
+answer (sailor2:8b's id-02, in S24p's catch set) cites its ayat (1), and the variant caught it
+anyway. One judge, one server build, gold annotations by Claude, and generators (3.8 to 8B)
 other than the dev set's; the catch set has no answer to an unanswerable question; no person
 labelled anything.
 
@@ -2488,7 +2489,7 @@ checked).
    so the next step was how the judge checks, not the catch set: for example, showing it the clauses a
    cited clause refers to, or asking first which question the clause answers, each tested
    on answers nobody has read, which item 1's in-topic unanswerable questions would still
-   provide (both have since been tried: S24r and S24s, below). Until one passes, the check is not
+   provide (both have since been tried: S24s and S24r, below). Until one passes, the check is not
    recommended as a screen. Changing the judge to gemma3:12b
    [didn't help](#the-same-check-with-another-judge-measured) (S24q, pre-registered, the
    answers already read): it caught 6 of the 23 ("misses"), none that qwen2.5:14b-8k had
