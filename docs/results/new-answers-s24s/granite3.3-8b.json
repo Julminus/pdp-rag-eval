@@ -1,0 +1,2539 @@
+{
+ "generator": "ollama:granite3.3:8b",
+ "retrieval": {
+  "strategy": "structural",
+  "retriever": "dense",
+  "reranker": null,
+  "k": 5
+ },
+ "contexts from": [
+  "generation-s22/structural-dense.json",
+  "refusal-prompt/heldout/default.json"
+ ],
+ "prompts sha256": "1b030262b97409f39f25220ffdf7df62e913c9f337f7567e885a4ea365cfa9d9",
+ "generation_run": "20261217T001216Z-ollama-granite3.3-8b",
+ "max_tokens_used": 2366,
+ "questions": {
+  "id-01": {
+   "lang": "id",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 1",
+    "Pasal 13 ayat 1",
+    "Pasal 15 ayat 1",
+    "Pasal 5",
+    "Pasal 8"
+   ],
+   "answer": "Dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), Subjek Data Pribadi adalah orang perseorangan yang pada dirinya melekat Data Pribadi [Pasal 6]. Ini berarti, UU PDP fokus pada melindungi privasi individu atau orang perseorangan, bukan entitas lain seperti organisasi atau badan publik.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 6"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "id-02": {
+   "lang": "id",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 1",
+    "Pasal 50 ayat 1",
+    "Pasal 50 ayat 2",
+    "Pasal 27",
+    "Pasal 49"
+   ],
+   "answer": "Dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), vendor yang cuma mengolah data untuk klien yang menyuruhnya disebut sebagai Prosesor Data Pribadi. Ini terkandung dalam [Pasal 4 ayat (1) huruf b].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 4 ayat 1"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "id-03": {
+   "lang": "id",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 1",
+    "Pasal 15 ayat 1",
+    "Pasal 13 ayat 2",
+    "Pasal 74"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-04": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 56 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 1",
+    "Pasal 60"
+   ],
+   "answer": "Ya, UU PDP bisa menjerat pihak yang beraktivitas di luar negeri. Menurut [Pasal 2 ayat 1 b] UU PDP, undang-unang ini berlaku untuk setiap orang, badan publik, dan organisasi internasional yang melakukan perbuatan hukum sebagaimana diatur dalam Undang-Undang ini, yang memiliki akibat hukum bagi subjek data pribadi warga negara Indonesia di luar wilayah hukum Negara Republik Indonesia.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 2 ayat 1"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-05": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 4 ayat 2",
+    "Pasal 4 ayat 1",
+    "Pasal 26 ayat 1",
+    "Pasal 1",
+    "Pasal 15 ayat 1"
+   ],
+   "answer": "Ya, menurut [Pasal 4 ayat 2] dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), data kesehatan termasuk data pribadi yang bersifat spesifik.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 4 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-06": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 4 ayat 3",
+    "Pasal 1",
+    "Pasal 4 ayat 2",
+    "Pasal 48 ayat 1",
+    "Pasal 67 ayat 1"
+   ],
+   "answer": "Gabungan data seperti nama, agama, dan kewarganegaraan yang dikombinasikan untuk mengidentifikasi seseorang menyesuaikan dengan kategori [Pasal 4 ayat 2 huruf f] dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 4 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-07": {
+   "lang": "id",
+   "answerable": true,
+   "type": "right",
+   "context": [
+    "Pasal 7",
+    "Pasal 13 ayat 1",
+    "Pasal 12 ayat 1",
+    "Pasal 6",
+    "Pasal 65 ayat 1"
+   ],
+   "answer": "Ya, menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), Anda sebagai Subjek Data Pribadi memiliki hak untuk mendapatkan akses dan salinan Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan (Pasal 20 ayat 2).",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-08": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 30 ayat 1",
+    "Pasal 46 ayat 1",
+    "Pasal 68",
+    "Pasal 6",
+    "Pasal 41 ayat 1"
+   ],
+   "answer": "Sebagai Pengendali Data Pribadi, anda memiliki hak untuk memperbarui dan/atau memperbaiki kesalahan dan/atau ketidakakuratan data pribadi tentang dirinya sesuai dengan tujuan pemrosesan data pribadi [Pasal 6]. Jika terjadi kegagalan pelindungan data pribadi, Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada Subjek Data Pribadi [Pasal 46 ayat 1]. Untuk hal penundaan dan pembatasan pemrosesan data pribadi, Pengendali Data Pribadi wajib melakukan penundaan dan pembatasan paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima permintaan penundaan dan pembatasan pemrosesan data pribadi [Pasal 41 ayat 1]. Perusahaan harus menyelesaikan permintaan anda dalam waktu yang ditentukan, dan anda memiliki hak untuk meminta perbaikan dalam waktu yang sesuai dengan Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 6",
+    "Pasal 46 ayat 1",
+    "Pasal 41 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.3333333333333333
+  },
+  "id-09": {
+   "lang": "id",
+   "answerable": true,
+   "type": "right",
+   "context": [
+    "Pasal 10 ayat 1",
+    "Pasal 10 ayat 2",
+    "Pasal 22 ayat 5",
+    "Pasal 23",
+    "Pasal 22 ayat 2"
+   ],
+   "answer": "Yang benar, Anda bisa protes atas pinjaman ditolak otomatis oleh algoritma tanpa campur tangan manusia. Dengan demikian, pinjaman tersebut menciptakan akibat hukum atau berdampak signifikan pada Anda sebagai Subjek Data Pribadi, sesuai dengan [Pasal 10 ayat 1]. Anda memiliki hak untuk mengajukan keberatan atas tindakan tersebut. Ketentuan lebih lanjut mengenai pengajuan keberatan atas pemrosesan secara otomatis diatur dalam Peraturan Pemerintah sesuai dengan [Pasal 10 ayat 2]. Jika persetujuan yang tidak memenuhi ketentuan tersebut, dinyatakan batal demi hukum sesuai dengan [Pasal 22 ayat 5].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 10 ayat 1",
+    "Pasal 10 ayat 2",
+    "Pasal 22 ayat 5"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-10": {
+   "lang": "id",
+   "answerable": true,
+   "type": "right",
+   "context": [
+    "Pasal 12 ayat 1",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 68",
+    "Pasal 12 ayat 2"
+   ],
+   "answer": "Ya, menurut [Pasal 12 ayat 1] Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), Subjek Data Pribadi, seperti Anda, berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan data pribadi. Tetapi ketentuan lebih lanjut mengenai cara menggugat dan menuntut ganti rugi diatur dalam Peraturan Pemerintah sebagaimana diwaktu [Pasal 12 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 12 ayat 1",
+    "Pasal 12 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-11": {
+   "lang": "id",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 8",
+    "Pasal 11",
+    "Pasal 6",
+    "Pasal 12 ayat 1",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Untuk memenuhi hak-hak Anda atas data pribadi, Anda dapat mengacu pada Pasal 11 UU PDP. Anda sebagai Subjek Data Pribadi memiliki hak untuk menunda atau membatasi pemrosesan Data Pribadi secara proporsional sesuai dengan tujuan pemrosesan Data Pribadi. Untuk meminta perusahaan untuk melakukan penghapusan atau pembatasan, Anda dapat mengajukan permintaan kepada perusahaan, mengacu pada hak yang diwakili oleh Pasal 11 tersebut. Setelah permintaan Anda, perusahaan harus melakukan penghapusan atau pembatasan sesuai dengan ketentuan peraturan perundang-undangan.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-12": {
+   "lang": "id",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 44 ayat 1",
+    "Pasal 43 ayat 1",
+    "Pasal 22 ayat 5",
+    "Pasal 33",
+    "Pasal 23"
+   ],
+   "answer": "Dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), pengendali data wajib menghapus data pribadi dalam beberapa keadaan, seperti saat data tidak lagi diperlukan untuk tujuan pemrosesan, saat subjek data meminta penarikan kembali persetujuan, atau saat data diperoleh dan/atau diproses melawan hukum [Pasal 43 ayat 1]. Selanjutnya, persetujuan yang tidak memenuhi ketentuan sebagaimana dimaksud pada Pasal 22 ayat 5 dan klausul perjanjian yang tidak memuat persetujuan sah secara eksplisit dari subjek data dinyatakan batal demi hukum [Pasal 23]. Tetapi, UU PDP tidak menyebut keadaan khusus di mana hak untuk menghapus data atau mencabut persetujuan tidak bisa digunakan. Jadi, berdasarkan konteks yang diberikan, tidak ditemukan informasi yang menunjukkan keadaan khusus di mana hak tersebut tidak bisa digunakan.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 43 ayat 1",
+    "Pasal 23"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "id-13": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 16 ayat 1",
+    "Pasal 53 ayat 1",
+    "Pasal 16 ayat 2",
+    "Pasal 34 ayat 2",
+    "Pasal 20 ayat 2"
+   ],
+   "answer": "Pemrosesan data pribadi meliputi:\n\na. pemerolehan dan pengumpulan [Pasal 16 ayat 1 a];\nb. pengolahan dan penganalisisan [Pasal 16 ayat 1 b];\nc. penyimpanan [Pasal 16 ayat 1 c];\nd. perbaikan dan pembaruan [Pasal 16 ayat 1 d];\ne. penampilan, pengumuman, transfer, penyebarluasan, atau pengungkapan [Pasal 16 ayat 1 e]; dan\nf. penghapusan atau pemusnahan [Pasal 16 ayat 1 f].\n\nSituasi apa yang dianggap memiliki potensi risiko tinggi dalam pemrosesan data pribadi?\n\nPemrosesan data pribadi memiliki potensi risiko tinggi meliputu:\n\na. pengambilan keputusan secara otomatis yang memiliki akibat hukum atau dampak yang signifikan terhadap Subjek Data Pribadi [Pasal 34 ayat 2 a];\nb. pemrosesan atas Data Pribadi yang bersifat spesifik [Pasal 34 ayat 2 b];\nc. pemrosesan Data Pribadi dalam skala besar [Pasal 34 ayat 2 c];\nd. pemrosesan Data Pribadi untuk kegiatan evaluasi, penskoran, atau pemantauan yang sistematis terhadap Subjek Data Pribadi [Pasal 34 ayat 2 d];\ne. pemrosesan Data Pribadi untuk kegiatan pencocokan atau penggabungan sekelompok data [Pasal 34 ayat 2 e];\nf. penggunaan teknologi baru dalam pemrosesan Data Pribadi [Pasal 34 ayat 2 f]; dan/atau\ng. pemrosesan Data Pribadi yang membatasi pelaksanaan hak Subjek Data Pribadi [Pasal 34 ayat 2 g].\n\nDasar ap",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 16 ayat 1",
+    "Pasal 34 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-14": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 17 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 1",
+    "Pasal 22 ayat 4",
+    "Pasal 56 ayat 3"
+   ],
+   "answer": "Untuk memasang kamera CCTV di tempat umum, peraturan yang relevan adalah [Pasal 17 ayat 1] dari Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Syaratnya antara lain:\n\na. Harus dilakukan untuk tujuan keamanan, pencegahan bencana, dan/atau penyelenggaraan lalu lintas atau pengumpulan, analisis, dan pengaturan Informasi lalu lintas.\nb. Harus menampilkan informasi pada area yang telah dipasang kamera CCTV.\nc. Tidak digunakan untuk mengidentifikasi seseorang.\n\nJadi, untuk memasang kamera CCTV di tempat umum, perusahaan atau pihak yang melakukannya harus memastikan bahwa tujuan utamanya tersebut untuk keamanan, pencegahan bencana, atau penyelenggaraan lalu lintas, dan kamera tidak digunakan untuk mengidentifikasi individu tertentu.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 17 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-15": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 18 ayat 2",
+    "Pasal 22 ayat 4",
+    "Pasal 56 ayat 4",
+    "Pasal 29 ayat 1",
+    "Pasal 18 ayat 1"
+   ],
+   "answer": "Dalam hal Pemrosesan Data Pribadi dilakukan oleh 2 (dua) atau lebih Pengendali Data Pribadi harus memenuhi syarat minimal:\na. terdapat perjanjian antara para Pengendali Data Pribadi yang memuat peran, tanggung jawab, dan hubungan antar-Pengendali Data Pribadi;\nb. terdapat tujuan yang saling berkaitan dan cara pemrosesan Data Pribadi yang ditentukan secara bersama; dan\nc. terdapat narahubung yang ditunjuk secara bersama-sama [Pasal 18 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 18 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-16": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 20 ayat 2",
+    "Pasal 16 ayat 2",
+    "Pasal 22 ayat 4",
+    "Pasal 22 ayat 1",
+    "Pasal 24"
+   ],
+   "answer": "Dasar pemrosesan data pribadi yang diakui di Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) meliputi:\n\n1. **Dasar Persetujan**: Persetujan harus dibedakan dengan hal lain, dibuat dengan format yang mudah diakses, dan menggunakan bahasa yang sederhana dan jelas [Pasal 22 ayat 1 dan 22 ayat 4].\n\n2. **Dasar Kehadiran Tujuan**: Pemrosesan data dilakukan sesuai dengan tujuannya yang jelas dan sah [Pasal 16 ayat 2 b].\n\n3. **Dasar Hak Subjek Data Pribadi**: Pemrosesan data dilakukan dengan menjamin hak Subjek Data Pribadi [Pasal 16 ayat 2 c].\n\n4. **Dasar Keakuratan**: Pemrosesan data dilakukan secara akurat, lengkap, tidak menyesatkan, mutakhir, dan dapat dipertanggungjawabkan [Pasal 16 ayat 2 d].\n\n5. **Dasar Keamanan**: Pemrosesan data dilakukan dengan melindungi keamanan data dari pengaksesan yang tidak sah, pengungkapan yang tidak sah, pengubahan yang tidak sah, perusakan, dan/atau penghilangan [Pasal 16 ayat 2 e].\n\n6. **Dasar Penerimaan**: Pemrosesan data dilakukan dengan memberitahukan tujuan dan aktivitas pemrosesan, serta kegagalan Pelindungan Data Pribadi [Pasal 16 ayat 2 f].\n\n7. **Dasar Musnah**: Data Pribadi dimusnahkan dan/atau dihapus setelah masa retensi berakhir atau berdasarkan permintaan Subjek Data Pribadi, kecuali ditentukan lain oleh peraturan perundang-undangan [Pasal 16 ayat 2 g].\n\n8. **Dasar",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 22 ayat 1",
+    "Pasal 22 ayat 22",
+    "Pasal 16 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": false,
+   "grounded": false,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "id-17": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 22 ayat 4",
+    "Pasal 46 ayat 2",
+    "Pasal 51 ayat 5",
+    "Pasal 21 ayat 2",
+    "Pasal 17 ayat 1"
+   ],
+   "answer": "Perusahaan harus jelaskan tujuan persetujuan, format dan bahasa yang mudah diakses dan dipahami, serta informasi yang akan diungkap, kapan dan bagaimana data pribadi terungkap, dan upaya penanganan dan pemulihan oleh Pengendali Data Pribadi [Pasal 22 ayat 4, Pasal 46 ayat 2]. Selanjutnya, jika melibatkan Prosesor Data Pribadi lain, perusahaan harus mendapatkan persetujuan tertulis dari Pengendali Data Pribadi sebelumnya [Pasal 51 ayat 5]. Jika terdapat perubahan dalam informasi data pribadi, perusahaan harus memberitahukan kepada Subjek Data Pribadi sebelum perubahan terjadi [Pasal 21 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 22 ayat 4",
+    "Pasal 46 ayat 2",
+    "Pasal 51 ayat 5",
+    "Pasal 21 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.25
+  },
+  "id-18": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 22 ayat 4",
+    "Pasal 66",
+    "Pasal 22 ayat 5",
+    "Pasal 65 ayat 1",
+    "Pasal 67 ayat 3"
+   ],
+   "answer": "Kalau formulir izin pengguna ditulis berbelit-belit dan dicampur dengan urusan lain, maka persetujuan tersebut dinyatakan batal demi hukum sebagaran diperkenalkan dalam [Pasal 22 ayat 5] dan [Pasal 65 ayat 1] UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 22 ayat 5",
+    "Pasal 65 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-19": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 25 ayat 2",
+    "Pasal 25 ayat 1",
+    "Pasal 33",
+    "Pasal 17 ayat 1",
+    "Pasal 34 ayat 2"
+   ],
+   "answer": "Izin yang diperlukan adalah persetujuan dari orang tua anak, sesuai dengan ketentuan peraturan perundang-undangan, sebagaimana dikencanang pada [Pasal 25 ayat 2]. Data anak tergolong data sensitif, karena diwajibkan untuk dihargai dan diperlindungi sesuai dengan [Pasal 33].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 25 ayat 2",
+    "Pasal 33"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-20": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 32 ayat 2",
+    "Pasal 30 ayat 1",
+    "Pasal 41 ayat 1",
+    "Pasal 46 ayat 1",
+    "Pasal 40 ayat 2"
+   ],
+   "answer": "Dari konteks yang diberikan, pengendali data harus memberikan akses data kepada pemiliknya paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak mereka menerima permintaan akses. Ini terkait dengan [Pasal 32 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 32 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-21": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 34 ayat 3",
+    "Pasal 34 ayat 1",
+    "Pasal 46 ayat 1",
+    "Pasal 60",
+    "Pasal 33"
+   ],
+   "answer": "Perusahaan wajib melakukan penilaian dampak pelindungan data pribadi saat mengalami kegagalan pelindungan data pribadi, sebagaimana diatur dalam Pasal 34 ayat 3 UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-22": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 46 ayat 1",
+    "Pasal 46 ayat 2",
+    "Pasal 48 ayat 5",
+    "Pasal 46 ayat 3",
+    "Pasal 21 ayat 2"
+   ],
+   "answer": "Dalam hal kegagalan pelindungan data pribadi, Pengendali Data Pribadi harus menyampaikan pemberitahuan secara tertulis kepada:\n\na. Subjek Data Pribadi [Pasal 46 ayat 1(a)]\nb. lembaga [Pasal 46 ayat 1(b)]\n\nPemberitahuan harus dilaksanakan paling lambat 3 x 24 (tiga kali dua puluh empat) jam setelah terjadi kegagalan [Pasal 46 ayat 1]. Isi pemberitahuan harus minimal memuat:\n\na. Data Pribadi yang terungkap [Pasal 46 ayat 2(a)]\nb. Kapan dan bagaimana Data Pribadi terungkap [Pasal 46 ayat 2(b)]\nc. Upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi [Pasal 46 ayat 2(c)]\n\nKetentuan lebih lanjut mengenai tata cara pemberitahuan diatur dalam Peraturan Pemerintah [Pasal 46 ayat 3 dan 48 ayat 5]. Selain itu, jika terdapat perubahan Informasi, Pengendali Data Pribadi juga wajib memberitahukan kepada Subjek Data Pribadi sebelum terjadi perubahan Informasi [Pasal 21 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 46 ayat 1",
+    "Pasal 46 ayat 2",
+    "Pasal 46 ayat 3",
+    "Pasal 46 ayat 48",
+    "Pasal 21 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": false,
+   "grounded": false,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-23": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 44 ayat 1",
+    "Pasal 43 ayat 1",
+    "Pasal 40 ayat 2",
+    "Pasal 30 ayat 1",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Jika Anda mencabut izin penggunaan data pribadi Anda, perusahaan sebagai Pengendali Data Pribadi wajib menghapus atau memusnahkan data pribadi Anda dalam waktu paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak mereka menerima permintaan penarikan kembali persetujuan pemrosesan data pribadi (dengan referensi pada [Pasal 43 ayat 1 c & d] dan [Pasal 40 ayat 2]).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 43 ayat 1",
+    "Pasal 40 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-24": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 54 ayat 1",
+    "Pasal 53 ayat 2",
+    "Pasal 54 ayat 3",
+    "Pasal 53 ayat 1",
+    "Pasal 60"
+   ],
+   "answer": "Perusahaan harus memiliki petugas khusus pelindungan data dalam hal:\n\na. Pemrosesan data pribadi untuk kepentingan pelayanan publik.\nb. Kegiatan inti Pengendali Data Pribadi memiliki sifat, ruang lingkup, dan/atau tujuan yang memerlukan pemantauan secara teratur dan sistematis atas data pribadi dengan skala besar.\nc. Kegiatan inti Pengendali Data Pribadi terdiri dari pemrosesan data pribadi dalam skala besar untuk data pribadi yang bersifat spesifik dan/atau data pribadi yang berkaitan dengan tindak pidana.\n\nTugas petugas khusus pelindungan data adalah:\n\n1. Menginformasikan dan memberikan saran kepada Pengendali Data Pribadi atau Prosesor Data Pribadi agar mematuhi ketentuan dalam Undang-Undang ini.\n2. Memantau dan memastikan kepatuhan terhadap Undang-Undang ini dan kebijakan Pengendali Data Pribadi atau Prosesor Data Pribadi.\n3. Memberikan saran mengenai penilaian dampak Pelindungan Data Pribadi dan memantau kinerja Pengendali Data Pribadi dan Prosesor Data Pribadi.\n4. Berkoordinasi dan bertindak sebagai narahubung untuk isu yang berkaitan dengan pemrosesan data pribadi.\n\nSumber: [Pasal 53 ayat 1 dan 2, Pasal 54 ayat 1, 2, dan 3, Pasal 60]",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 53 ayat 1",
+    "Pasal 53 ayat 2",
+    "Pasal 54 ayat 1",
+    "Pasal 54 ayat 2",
+    "Pasal 60"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": true,
+   "citation_precision": 0.6666666666666666
+  },
+  "id-25": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 60",
+    "Pasal 1",
+    "Pasal 56 ayat 2",
+    "Pasal 54 ayat 3",
+    "Pasal 55 ayat 2"
+   ],
+   "answer": "Dalam konteks Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), jika data pelanggan diserahkan ke perusahaan lain di dalam negeri, Pengendali Data Pribadi (Data Controller) yang melakukan transfer data harus terus menjaga data itu. Ini terdapat dalam Pasal 55 ayat 2 UU PDP. Pengendali Data Pribadi harus memastikan bahwa perusahaan penerima (atau Prosesor Data Pribadi) mengikuti peraturan dan standar pelindungan data yang sama atau lebih tinggi seperti yang diatur dalam UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-26": {
+   "lang": "id",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 57 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 57 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 70 ayat 3"
+   ],
+   "answer": "Dengan berdasarkan kutipan di dalam <context>, dapat dipetakan bahwa sanksi administratif paling tinggi menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) adalah denda administratif sebesar 2% dari pendapatan tahunan atau penerimaan tahunan terhadap variabel pelanggaran, dengan batas maksimum yang dikenai adalah Rp4.000.000.000,00 (empat miliar rupiah) sebagaimana diwaspada pada [Pasal 57 ayat 3].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 57 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-27": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 60",
+    "Pasal 19",
+    "Pasal 1",
+    "Pasal 48 ayat 1",
+    "Pasal 54 ayat 1"
+   ],
+   "answer": "Otoritas pengawas data pribadi dikenal sebagai Lembaga Pelindungan Data Pribadi, yang diwakilkan oleh Badan Pengawas Data Pribadi (BPD) sebagaimana diwakili dalam [Pasal 58 ayat (2)]. Lembaga ini bertanggung jawab untuk melakukan pengawasan terhadap kepatuhan Pengendali Data Pribadi dan/atau Prosesor Data Pribadi.\n\nLembaga ini melapor kepada Pemerintah Pusat, sebagaimana diwakili dalam [Pasal 11]. Otoritas ini melapor kepada Presiden Republik Indonesia, yang memegang kekuasaan pemerintahan Negara Republik Indonesia sebagaimana dimaksud dalam Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 [Pasal 11].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 58 ayat 2",
+    "Pasal 11"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "id-28": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 64 ayat 1",
+    "Pasal 64 ayat 2",
+    "Pasal 64 ayat 4",
+    "Pasal 12 ayat 1",
+    "Pasal 12 ayat 2"
+   ],
+   "answer": "Dalam Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), jika Anda bersengketa dengan perusahaan tentang data pribadi, masalahnya dapat diselesaikan melalui arbitrase, pengadilan, atau lembaga penyelesaian sengketa alternatif lainnya sesuai dengan ketentuan peraturan perundang-undangan (Pasal 64 ayat 1). Hukum acara yang berlaku dalam penyelesaian sengketa dan/atau proses peradilan Pelindungan Data Pribadi juga dilaksanakan berdasarkan hukum acara yang sesuai dengan ketentuan peraturan perundang-undangan (Pasal 64 ayat 2). Jika diperlukan untuk melindungi Data Pribadi, proses persidangan dilakukan secara tertutup (Pasal 64 ayat 4). Selanjutnya, Subjek Data Pribadi berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan (Pasal 12 ayat 1 dan 2). Ketentuan lebih lanjut mengenai pelanggaran pemrosesan Data Pribadi dan tata cara pengenaan ganti rugi diatur dalam Peraturan Pemerintah.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "id-29": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 68",
+    "Pasal 66"
+   ],
+   "answer": "Dari kutipan di atas, ancaman hukuman bagi orang yang membocorkan data pribadi orang lain tanpa hak dapat ditemukan di Pasal 67 ayat 2 Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Orang yang dengan sengaja dan melawan hukum mengungkap data pribadi yang bukan miliknya, dapat dipidana dengan pidana penjara paling lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah). [Pasal 67 ayat 2]",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 67 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "id-30": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 74",
+    "Pasal 30 ayat 1",
+    "Pasal 72 ayat 1",
+    "Pasal 32 ayat 2",
+    "Pasal 41 ayat 1"
+   ],
+   "answer": "Masa peralihan yang diberikan kepada perusahaan untuk menyesuaikan diri dengan aturan baru Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) adalah paling lama 2 (dua) tahun sejak Undang-Undang ini diundangkan, sebagai kutipan di [Pasal 74].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 74"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-01": {
+   "lang": "en",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 1",
+    "Pasal 4 ayat 2",
+    "Pasal 15 ayat 1",
+    "Pasal 74",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "According to the PDP Law, personal data is defined as [Pasal 1 ayat 1]: \"data about an individual that can be identified directly or indirectly, either alone or in combination with other information, through electronic or non-electronic means.\"",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 1 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": false,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-02": {
+   "lang": "en",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 1",
+    "Pasal 19",
+    "Pasal 2 ayat 2",
+    "Pasal 65 ayat 2"
+   ],
+   "answer": "The term 'every person' in Indonesia's Law No. 27 of 2022 on Personal Data Protection (PDP Law) includes both individuals and companies, as defined by [Pasal 1 ayat 7] and [Pasal 1 ayat 8]. Companies are referred to as 'korporasi' and defined as a group of people and/or assets organized, whether or not legally constituted, while individuals are defined as natural persons or corporations [Pasal 1 ayat 7, 8]. Furthermore, [Pasal 19 ayat 2] explicitly lists 'every person' (Setiap Orang) as one of the entities that can be data controllers and processors. However, the law does not apply to the processing of personal data by individuals in their private or domestic activities [Pasal 2 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 1 ayat 7",
+    "Pasal 1 ayat 8",
+    "Pasal 19 ayat 2",
+    "Pasal 2 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": false,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.3333333333333333
+  },
+  "en-03": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 1",
+    "Pasal 19",
+    "Pasal 54 ayat 3",
+    "Pasal 2 ayat 1",
+    "Pasal 60"
+   ],
+   "answer": "Yes, according to [Pasal 19 ayat 1c], an international organization can act as a data controller. However, the text does not explicitly mention government agencies. Therefore, while international organizations can, government agencies' status as data controllers under this law is not explicitly confirmed.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 19 ayat 1"
+   ],
+   "strict_format": false,
+   "valid": false,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-04": {
+   "lang": "en",
+   "answerable": true,
+   "type": "right",
+   "context": [
+    "Pasal 5",
+    "Pasal 13 ayat 1",
+    "Pasal 13 ayat 2",
+    "Pasal 7",
+    "Pasal 13 ayat 3"
+   ],
+   "answer": "Yes, according to [Pasal 5], you have the right to know the identity of the party requesting your personal data and the purpose of the data request.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 5"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-05": {
+   "lang": "en",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 44 ayat 1",
+    "Pasal 43 ayat 1",
+    "Pasal 8",
+    "Pasal 48 ayat 3",
+    "Pasal 43 ayat 2"
+   ],
+   "answer": "Yes, you can request a company to erase your personal data. According to [Pasal 43 ayat 1], a Data Controller is obliged to delete personal data in the following situations:\na. The data is no longer needed for the purpose of processing;\nb. The data subject has withdrawn consent for processing;\nc. There is a request from the data subject; or\nd. The data was obtained and/or processed in violation of the law.\n\nFurthermore, [Pasal 8] grants data subjects the right to terminate processing, erase, and/or anonymize their personal data in accordance with the provisions of legislation.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 43 ayat 1",
+    "Pasal 8"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-06": {
+   "lang": "en",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 41 ayat 1",
+    "Pasal 40 ayat 2",
+    "Pasal 30 ayat 1",
+    "Pasal 41 ayat 2",
+    "Pasal 67 ayat 3"
+   ],
+   "answer": "Yes, you can request a company to put its processing of your personal data on hold. According to [Pasal 41 ayat 1], the Data Controller must delay and limit the processing of your personal data, either partially or entirely, within 3 x 24 (three times twenty-four) hours at the latest, starting from the time the Data Controller receives your request for delay and limitation of data processing.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 41 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-07": {
+   "lang": "en",
+   "answerable": true,
+   "type": "right",
+   "context": [
+    "Pasal 56 ayat 1",
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 2",
+    "Pasal 56 ayat 5",
+    "Pasal 55 ayat 2"
+   ],
+   "answer": "Yes, according to [Pasal 55 ayat 1], a Data Controller can transfer personal data to another Data Controller within the jurisdiction of the Republic of Indonesia. However, the specifics of the transfer process are outlined in further regulations as per [Pasal 56 ayat 5].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 5"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "en-08": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 16 ayat 2",
+    "Pasal 29 ayat 1",
+    "Pasal 27",
+    "Pasal 36",
+    "Pasal 35"
+   ],
+   "answer": "The processing of personal data must follow the principles of being limited and specific, lawful, transparent, processed for specified purposes, accurate, complete, up-to-date, and accountable (Pasal 16 ayat 2 a-h). Additionally, data controllers must ensure the accuracy, completeness, and consistency of personal data (Pasal 29 ayat 1), process personal data in a limited and specific manner, lawfully and transparently (Pasal 27), maintain confidentiality during processing (Pasal 36), and protect the security of processed personal data through technical and organizational measures (Pasal 35 a-b).",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "en-09": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 65 ayat 1",
+    "Pasal 5",
+    "Pasal 23",
+    "Pasal 15 ayat 1",
+    "Pasal 65 ayat 3"
+   ],
+   "answer": "No, a business cannot rely on its own legitimate interests to use your data without asking you first. According to [Pasal 65 ayat 1], it is prohibited to obtain or collect personal data without the data subject's consent for personal gain or the benefit of others, which may cause harm to the data subject. Additionally, [Pasal 23] states that any clause in a contract containing a request for personal data processing without explicit and valid consent from the data subject is void according to law.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 65 ayat 1",
+    "Pasal 23"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "en-10": {
+   "lang": "en",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 22 ayat 2",
+    "Pasal 22 ayat 4",
+    "Pasal 22 ayat 1",
+    "Pasal 25 ayat 2",
+    "Pasal 51 ayat 5"
+   ],
+   "answer": "Consent for processing personal data can be given either in writing or electronically, as stated in [Pasal 22 ayat 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 22 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-11": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 23",
+    "Pasal 22 ayat 5",
+    "Pasal 65 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 75"
+   ],
+   "answer": "According to the PDP Law, specifically [Pasal 23], any contract clause that allows the processing of personal data without explicit consent from the data subject is invalid according to law.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 23"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-12": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 24",
+    "Pasal 22 ayat 1",
+    "Pasal 22 ayat 4",
+    "Pasal 23",
+    "Pasal 29 ayat 2"
+   ],
+   "answer": "Yes, according to [Pasal 24], a data controller must provide evidence of consent given by the data subject when processing personal data.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 24"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-13": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 26 ayat 3",
+    "Pasal 26 ayat 1",
+    "Pasal 26 ayat 2",
+    "Pasal 25 ayat 2",
+    "Pasal 19"
+   ],
+   "answer": "The consent of the person with a disability and/or their legal guardian is needed to process the personal data of a person with a disability, as stated in [Pasal 26 ayat 3].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 26 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-14": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 74",
+    "Pasal 1",
+    "Pasal 75",
+    "Pasal 60",
+    "Pasal 30 ayat 1"
+   ],
+   "answer": "The PDP Law comes into force upon its enactment, as stated in [Pasal 74].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 74"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "en-15": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 33",
+    "Pasal 23",
+    "Pasal 65 ayat 1",
+    "Pasal 56 ayat 4",
+    "Pasal 41 ayat 2"
+   ],
+   "answer": "A company must turn down your request to change data it holds about you in the following situations:\n\n1. If granting the request would endanger your safety, physical health, or mental health, or that of others [Pasal 33(a)].\n2. If granting the request would lead to the disclosure of another person's personal data [Pasal 33(b)].\n3. If granting the request would contradict national security or defense interests [Pasal 33(c)].\n\nAdditionally, if the company's data processing terms do not include explicit consent from you, the data subject, such requests would be invalid under the law [Pasal 23].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 33",
+    "Pasal 23"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "en-16": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 35",
+    "Pasal 39 ayat 2",
+    "Pasal 36",
+    "Pasal 29 ayat 1",
+    "Pasal 33"
+   ],
+   "answer": "A company, as the Data Controller, must implement technical operational measures to protect personal data from processing interference that violates legal regulations [Pasal 35(a)]. Additionally, the company must determine the level of personal data security, considering the nature and risks of the data being processed [Pasal 35(b)]. To ensure data security, the company must employ data protection systems during processing and use electronic systems responsibly, securely, and accountably [Pasal 39(2)]. Furthermore, the company must maintain the confidentiality of personal data during processing [Pasal 36] and ensure the accuracy, completeness, and consistency of personal data in accordance with regulatory requirements [Pasal 29(1)]. The company must also refuse to grant data subjects access to modify their personal data if it poses a risk to safety, physical or mental health, or national security interests [Pasal 33(a),(b),(c)].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 35",
+    "Pasal 39",
+    "Pasal 36",
+    "Pasal 29",
+    "Pasal 33"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.4
+  },
+  "en-17": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 70 ayat 3",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 70 ayat 2"
+   ],
+   "answer": "According to the PDP Law, a corporation can be fined up to 10 times the maximum criminal fine when compared to an individual offense [Pasal 70 ayat 3]. The maximum criminal fine for individuals is Rp5,000,000,000.00 (five billion rupiah) [Pasal 67 ayat 1, 2, and 3]. Therefore, the maximum fine for a corporation would be Rp50,000,000,000.00 (fifty billion rupiah).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 70 ayat 3",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "en-18": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 42 ayat 1",
+    "Pasal 41 ayat 2",
+    "Pasal 33",
+    "Pasal 43 ayat 1",
+    "Pasal 44 ayat 1"
+   ],
+   "answer": "Apart from your own request, the PDP Law (Indonesia) requires a company to stop processing your data in the following cases:\n\na. The data has reached its retention period [Pasal 42 ayat 1(a)].\nb. The purpose for processing the personal data has been achieved [Pasal 42 ayat 1(b)].\nc. There is a request from you as the data subject [Pasal 42 ayat 1(c)].\n\nAdditionally, a company is exempted from delaying or limiting data processing in cases where:\n\na. There is a legal provision that does not allow delay or limitation of data processing [Pasal 41 ayat 2(a)].\nb. It poses a risk to the safety of others [Pasal 41 ayat 2(b)].\nc. You have a written agreement with the data controller that does not allow delay or limitation of data processing [Pasal 41 ayat 2(c)].\n\nNot found in the PDP Law: Any other reasons apart from those explicitly mentioned in the provided excerpts.",
+   "error": null,
+   "refused": true,
+   "cited": [
+    "Pasal 42 ayat 1",
+    "Pasal 41 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "en-19": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 44 ayat 1",
+    "Pasal 43 ayat 1",
+    "Pasal 48 ayat 3",
+    "Pasal 45",
+    "Pasal 44 ayat 2"
+   ],
+   "answer": "A company is required to destroy personal data when:\n\na. The data is no longer needed for the purpose of processing (Pasal 43 ayat 1a),\nb. The data subject has withdrawn consent for processing (Pasal 43 ayat 1b),\nc. There is a request from the data subject (Pasal 43 ayat 1c), or\nd. The data was obtained and/or processed in violation of the law (Pasal 43 ayat 1d).\n\nAdditionally, when a data controller is dissolved or its legal status changes, data storage, transfer, deletion, or destruction must be carried out according to the provisions of legislation (Pasal 48 ayat 3). The data controller must inform the data subject about the deletion and/or destruction of personal data (Pasal 45). The destruction of personal data is carried out in accordance with the provisions of legislation (Pasal 44 ayat 2).",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "en-20": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 46 ayat 2",
+    "Pasal 46 ayat 3",
+    "Pasal 46 ayat 1",
+    "Pasal 30 ayat 2",
+    "Pasal 67 ayat 2"
+   ],
+   "answer": "No, the PDP Law does not require companies to inform the general public about a data leak. According to [Pasal 46 ayat 2], the data controller must notify the public about data protection breaches only in certain circumstances, and [Pasal 46 ayat 3] specifies that notifications to the public are required only for data protection breaches. There is no provision in the given context for mandatory public disclosure of data leaks beyond affected individuals.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 46 ayat 2",
+    "Pasal 46 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-21": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 48 ayat 1",
+    "Pasal 48 ayat 2",
+    "Pasal 30 ayat 2",
+    "Pasal 48 ayat 4",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Yes, according to [Pasal 48 ayat 1] and [Pasal 48 ayat 2], the Data Controller, which includes banks, must inform the Data Subject (the bank's customer) about the transfer of personal data before and after a merger, acquisition, separation, fusion, or dissolution.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 48 ayat 1",
+    "Pasal 48 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-22": {
+   "lang": "en",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 46 ayat 3",
+    "Pasal 46 ayat 1",
+    "Pasal 46 ayat 2",
+    "Pasal 1",
+    "Pasal 65 ayat 2"
+   ],
+   "answer": "Not found in the PDP Law. According to [Pasal 46 ayat 1], a Data Controller must inform affected individuals about a data breach in writing within 3x24 hours, and [Pasal 46 ayat 2] specifies the contents of such notification. There are no exceptions mentioned for cases where a company does not need to inform affected people about a data breach.",
+   "error": null,
+   "refused": true,
+   "cited": [
+    "Pasal 46 ayat 1",
+    "Pasal 46 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-23": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 51 ayat 5",
+    "Pasal 51 ayat 4",
+    "Pasal 26 ayat 3",
+    "Pasal 51 ayat 1",
+    "Pasal 25 ayat 2"
+   ],
+   "answer": "Yes, a data processor can bring in a subcontractor (Prosesor Data Pribadi dapat melibatkan Prosesor Data Pribadi lain) [Pasal 51 ayat 4]. However, before involving another data processor, the data processor must obtain written consent from the data controller (Prosesor Data Pribadi wajib mendapatkan persetujuan tertulis dari Pengendali Data Pribadi sebelum melibatkan Prosesor Data Pribadi lain) [Pasal 51 ayat 5].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 51 ayat 4",
+    "Pasal 51 ayat 5"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-24": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 56 ayat 2",
+    "Pasal 56 ayat 3",
+    "Pasal 56 ayat 1",
+    "Pasal 56 ayat 5",
+    "Pasal 33"
+   ],
+   "answer": "Yes, according to [Pasal 56 ayat 1], data controllers can transfer personal data abroad as per the regulations set by the Indonesian law. However, if the destination country's privacy rules are weaker and there are no binding safeguards, [Pasal 56 ayat 2 and 3] stipulate that data controllers must ensure adequate and binding safeguards for the personal data protection. Therefore, while transfer is allowed, adequate safeguards must be in place.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 56 ayat 1",
+    "Pasal 56 ayat 2",
+    "Pasal 56 ayat 3"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-25": {
+   "lang": "en",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 1",
+    "Pasal 60",
+    "Pasal 57 ayat 2"
+   ],
+   "answer": "Administrative penalties for breaching data protection rules include written warnings, temporary suspension of data processing activities, deletion or destruction of personal data, and administrative fines. These penalties are imposed by the institutions as defined in Article 60, which includes the authority to impose sanctions, conduct investigations, and collaborate with international data protection bodies. [Pasal 57 ayat 2, a-d; Pasal 60]",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 57 ayat 2",
+    "Pasal 60"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-26": {
+   "lang": "en",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 60",
+    "Pasal 12 ayat 1",
+    "Pasal 64 ayat 1",
+    "Pasal 46 ayat 3",
+    "Pasal 10 ayat 1"
+   ],
+   "answer": "Yes, you can file a complaint and the data protection authority is obliged to accept and investigate such complaints. This is supported by [Pasal 60 ayat i] and [Pasal 60 ayat j].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 60"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-27": {
+   "lang": "en",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 68",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3",
+    "Pasal 66"
+   ],
+   "answer": "The maximum prison sentence for faking someone's personal data to make a profit is 6 years, as stated in [Pasal 68].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 68"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-28": {
+   "lang": "en",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 68",
+    "Pasal 70 ayat 2"
+   ],
+   "answer": "No, according to [Pasal 70 ayat 2] of the PDP Law, the penalty for a company committing a personal data crime is limited to a fine only.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 70 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-29": {
+   "lang": "en",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 11",
+    "Pasal 33",
+    "Pasal 41 ayat 2",
+    "Pasal 65 ayat 1",
+    "Pasal 10 ayat 1"
+   ],
+   "answer": "Yes, a company can lawfully refuse your request to restrict data processing under Indonesia's Law No. 27 of 2022 on Personal Data Protection, as stated in [Pasal 41 ayat 2], which excludes data processing restrictions in cases where there are legal provisions preventing it, when it may endanger others' safety, or when the data subject is bound by a written agreement with the data controller that does not allow for such restrictions. [Pasal 41 ayat 2]",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 41 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "en-30": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 71 ayat 1",
+    "Pasal 67 ayat 1",
+    "Pasal 72 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 68"
+   ],
+   "answer": "According to [Pasal 71 ayat 1], a person convicted of a criminal fine has 1 (one) month from the date of the judgment to obtain permanent legal authority to pay the fine.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 71 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-01": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 3",
+    "Pasal 1",
+    "Pasal 2 ayat 1",
+    "Pasal 59",
+    "Pasal 15 ayat 1"
+   ],
+   "answer": "Nilai-nilai dasar yang menjadi landasan Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) adalah: pelindungan, kepastian hukum, kepentingan umum, kemanfaatan, kehati-hatian, keseimbangan, pertanggungjawaban, dan kerahasiaan [Pasal 3].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-02": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 65 ayat 1",
+    "Pasal 1",
+    "Pasal 67 ayat 2",
+    "Pasal 66"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP. Pasal 65 ayat 1 menyatakan bahwa secara umum, sebagian atau seluruh orang dilarang memperoleh atau mengumpulkan data pribadi tanpa kehendak subjek data, yang dapat diinterpretasikan sebagai kebijakan tidak transparan terhadap pengumpulan data.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-03": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 56 ayat 1",
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 5",
+    "Pasal 13 ayat 2",
+    "Pasal 56 ayat 2"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-04": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 29 ayat 2",
+    "Pasal 29 ayat 1",
+    "Pasal 30 ayat 1",
+    "Pasal 33",
+    "Pasal 35"
+   ],
+   "answer": "Ya, menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), pengendali data wajib memastikan akurasi, kelengkapan, dan konsistensi Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan [Pasal 29 ayat 1 dan 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 29 ayat 1",
+    "Pasal 29 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-05": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 31",
+    "Pasal 44 ayat 1",
+    "Pasal 32 ayat 1",
+    "Pasal 36",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Ya, menurut Pasal 31 UU PDP, perusahaan wajib melakukan perekaman terhadap seluruh kegiatan pemrosesan Data Pribadi.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-06": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 16 ayat 2",
+    "Pasal 36",
+    "Pasal 33",
+    "Pasal 17 ayat 1",
+    "Pasal 27"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-07": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 19",
+    "Pasal 37",
+    "Pasal 53 ayat 1",
+    "Pasal 31",
+    "Pasal 60"
+   ],
+   "answer": "Ya, menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), Pengendali Data Pribadi (dalam hal ini, perusahaan Anda) wajib melakukan pengawasan terhadap setiap pihak yang terlibat dalam pemrosesan Data Pribadi di bawah kendali Pengendali Data Pribadi [Pasal 37]. Selanjutnya, perusahaan harus menunjukkan pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi dalam hal pemrosesan Data Pribadi untuk kepentingan pelayanan publik, kegiatan inti Pengendali Data Pribadi memiliki sifat, ruang lingkup, dan/atau tujuan yang memerlukan pemantauan secara teratur dan sistematis atas Data Pribadi dengan skala besar, dan kegiatan inti Pengendali Data Pribadi terdiri dari pemrosesan Data Pribadi dalam skala besar untuk Data Pribadi yang bersifat spesifik dan/atau Data Pribadi yang berkaitan dengan tindak pidana [Pasal 53 ayat 1].\n\nSelain itu, perusahaan juga wajib melakukan perekaman terhadap seluruh kegiatan pemrosesan Data Pribadi [Pasal 31]. Untuk memastikan kepatuhan dengan UU PDP, perusahaan dapat menggunakan layanan Lembaga sebagaimana dimaksud dalam Pasal 58 ayat (2) untuk melakukan pengawasan, menetapkan kebijakan, menjatuhkan sanksi administratif, bekerja sama dengan lembaga Pelindungan Data Pribadi negara lain, melakukan penilaian transfer Data Pribadi ke luar wilayah, publikasi hasil pengawasan, menerima aduan, melakukan pemeriksaan dan penelusuran, memanggil dan menghadiri Setiap Orang dan/atau Badan Publik yang terkait, meminta k",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 37",
+    "Pasal 53 ayat 1",
+    "Pasal 31"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.3333333333333333
+  },
+  "ho-id-08": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 45",
+    "Pasal 48 ayat 2",
+    "Pasal 48 ayat 1",
+    "Pasal 44 ayat 1",
+    "Pasal 30 ayat 2"
+   ],
+   "answer": "Ya, menurut Pasal 45 UU PDP, pengendali data pribadi wajib memberitahukan penghapusan dan/atau pemusnahan data pribadi kepada subjek data pribadi. Oleh karena itu, setelah data Anda dihapus oleh sebuah perusahaan, perusahaan harus mengabari Anda.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-09": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 35",
+    "Pasal 29 ayat 1",
+    "Pasal 47",
+    "Pasal 36",
+    "Pasal 56 ayat 3"
+   ],
+   "answer": "Ya, menurut [Pasal 47] UU PDP, Pengendali Data Pribadi wajib bertanggung jawab atas pemrosesan Data Pribadi dan menunjukkan pertanggungjawaban dalam pemenuhan kewajiban pelaksanaan prinsip Pelindungan Data Pribadi.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 47"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-10": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 49",
+    "Pasal 51 ayat 1",
+    "Pasal 48 ayat 1",
+    "Pasal 29 ayat 1",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Perusahaan pengolah data wajib menuruti perintah otoritas pengawas data pribadi, sesuai dengan Pasal 49 UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-11": {
+   "lang": "id",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 50 ayat 1",
+    "Pasal 27",
+    "Pasal 35",
+    "Pasal 29 ayat 1",
+    "Pasal 53 ayat 1"
+   ],
+   "answer": "Ya, kewajiban menjaga keamanan dan kerahasiaan data juga berlaku untuk pihak yang hanya mengolah data atas suruhan pengendali, sesuai dengan [Pasal 35 ayat a dan b]. Pengendali Data Pribadi wajib melindungi dan memastikan keamanan Data Pribadi yang diprosesnya dengan melakukan penyusunan langkah teknis operasional untuk melindungi Data Pribadi dari gangguan pemrosesan Data Pribadi yang bertentangan dengan ketentuan peraturan perundang-undangan, dan menentukan tingkat keamanan Data Pribadi dengan mempertimbangkan sifat dan risiko dari Data Pribadi yang harus dilindungi dalam pemrosesan Data Pribadi [Pasal 35].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 35"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "ho-id-12": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 62 ayat 1",
+    "Pasal 1",
+    "Pasal 58 ayat 1",
+    "Pasal 60",
+    "Pasal 54 ayat 3"
+   ],
+   "answer": "Ya, pemerintah dapat bekerja sama dengan negara lain atau organisasi internasional dalam urusan pelindungan data pribadi. Ini terdapat di [Pasal 62 ayat 1] UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 62 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-13": {
+   "lang": "id",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 63 ayat 1",
+    "Pasal 1",
+    "Pasal 58 ayat 1",
+    "Pasal 46 ayat 3",
+    "Pasal 60"
+   ],
+   "answer": "Masyarakat dapat berperan secara langsung maupun tidak langsung dalam mendukung terselenggaranya Pelindungan Data Pribadi [Pasal 63 ayat 1].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 63 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-14": {
+   "lang": "id",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 68",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3",
+    "Pasal 66"
+   ],
+   "answer": "Dari konteks yang diberikan, hukuman tambahan yang dapat dijatuhkan kepada orang yang memalsukan data pribadi demi keuntungan adalah denda, dengan batas maksimum Rp6.000.000.000,00 (enam miliar rupiah) sebagaimana diwakili dalam [Pasal 68].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 68"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "ho-id-15": {
+   "lang": "id",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 72 ayat 1",
+    "Pasal 71 ayat 4",
+    "Pasal 71 ayat 3",
+    "Pasal 70 ayat 4",
+    "Pasal 70 ayat 2"
+   ],
+   "answer": "Dalam hal harta korporasi yang dijatuhi pidana denda tidak cukup untuk melunasi, hukuman pengganti yang dikenakan adalah pembekuan sebagian atau seluruh kegiatan usaha korporasi untuk jangka waktu paling lama 5 (lima) tahun, sebagaimana diatur pada Pasal 72 ayat 1 UU PDP.",
+   "error": null,
+   "refused": false,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-16": {
+   "lang": "id",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 74",
+    "Pasal 1",
+    "Pasal 75",
+    "Pasal 2 ayat 2",
+    "Pasal 48 ayat 3"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP. [Pasal 75] menyatakan bahwa semua ketentuan peraturan perundang-undangan yang mengatur mengenai Pelindungan Data Pribadi, masih tetap berlaku sepanjang tidak bertentangan dengan ketentuan dalam Undang-Undang ini.",
+   "error": null,
+   "refused": true,
+   "cited": [
+    "Pasal 75"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-id-17": {
+   "lang": "id",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 64 ayat 4",
+    "Pasal 64 ayat 2",
+    "Pasal 16 ayat 2",
+    "Pasal 64 ayat 1",
+    "Pasal 1"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-18": {
+   "lang": "id",
+   "answerable": true,
+   "type": "negative",
+   "context": [
+    "Pasal 17 ayat 1",
+    "Pasal 68",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": null
+  },
+  "ho-id-19": {
+   "lang": "id",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 1",
+    "Pasal 2 ayat 1",
+    "Pasal 63 ayat 1",
+    "Pasal 63 ayat 2",
+    "Pasal 58 ayat 5"
+   ],
+   "answer": "Ya, organisasi nonpemerintah yang sebagian dananya berasal dari sumbangan masyarakat dapat dianggap Badan Publik menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Ini terdapat dalam [Pasal 9] yang mendefinisikan Badan Publik sebagai lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau luar negeri.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 9"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "ho-id-20": {
+   "lang": "id",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 68",
+    "Pasal 65 ayat 1"
+   ],
+   "answer": "Dari kutipan di atas, ancaman pidana bagi orang yang dengan sengaja memakai data pribadi milik orang lain secara melawan hukum adalah [Pasal 67 ayat 1], yaitu pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 67 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-01": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 18 ayat 1",
+    "Pasal 19",
+    "Pasal 18 ayat 2",
+    "Pasal 1",
+    "Pasal 51 ayat 4"
+   ],
+   "answer": "Yes, according to [Pasal 18 ayat 1], personal data processing can be conducted by two or more data controllers. Additionally, [Pasal 18 ayat 2] outlines the conditions that must be met when two or more data controllers process personal data jointly, including a mutual agreement on roles, responsibilities, and relationships, shared processing objectives, and coordinated contact points.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 18 ayat 1",
+    "Pasal 18 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-02": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 21 ayat 2",
+    "Pasal 30 ayat 2",
+    "Pasal 30 ayat 1",
+    "Pasal 46 ayat 2",
+    "Pasal 46 ayat 1"
+   ],
+   "answer": "Yes, according to [Pasal 21 ayat 2] and [Pasal 30 ayat 2], the Data Controller is obligated to inform the Data Subject of any changes to the personal data before the changes occur. Furthermore, [Pasal 30 ayat 1] mandates that the Data Controller must update or correct inaccurate or incomplete personal data within 3 x 24 hours after receiving a request for update or correction. [Pasal 46 ayat 1] also requires written notification to the Data Subject and relevant institution within 3 x 24 hours in case of a personal data breach.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 21 ayat 2",
+    "Pasal 30 ayat 2",
+    "Pasal 30 ayat 1",
+    "Pasal 46 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.3333333333333333
+  },
+  "ho-en-03": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 22 ayat 1",
+    "Pasal 23",
+    "Pasal 22 ayat 5",
+    "Pasal 22 ayat 2",
+    "Pasal 22 ayat 4"
+   ],
+   "answer": "No, consent that was recorded, rather than signed on paper, is not legally weaker under the PDP Law. According to [Pasal 22 ayat 2], consent can be given either in writing or electronically.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 22 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-04": {
+   "lang": "en",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 26 ayat 2",
+    "Pasal 26 ayat 3",
+    "Pasal 26 ayat 1",
+    "Pasal 29 ayat 1",
+    "Pasal 41 ayat 3"
+   ],
+   "answer": "According to the PDP Law, a controller should communicate with a person with a disability when processing their personal data through a specific method as per the regulations [Pasal 26 ayat 2]. Additionally, the processing of personal data for individuals with disabilities requires their consent and/or consent from their legal guardian, as stipulated by law [Pasal 26 ayat 3]. The law also mandates that controllers ensure the accuracy, completeness, and consistency of personal data, in accordance with regulatory provisions [Pasal 29 ayat 1]. Furthermore, controllers must inform data subjects about any delays or limitations in processing their personal data [Pasal 41 ayat 3]. Not found in the PDP Law: specific communication protocols for individuals with disabilities.",
+   "error": null,
+   "refused": true,
+   "cited": [
+    "Pasal 26 ayat 2",
+    "Pasal 26 ayat 3",
+    "Pasal 29 ayat 1",
+    "Pasal 41 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.3333333333333333
+  },
+  "ho-en-05": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 30 ayat 1",
+    "Pasal 30 ayat 2",
+    "Pasal 21 ayat 2",
+    "Pasal 46 ayat 1",
+    "Pasal 46 ayat 2"
+   ],
+   "answer": "Yes, according to [Pasal 30 ayat 2], the Data Controller is obligated to inform the Data Subject about the result of the data correction upon request.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 30 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-06": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 38",
+    "Pasal 39 ayat 1",
+    "Pasal 35",
+    "Pasal 33",
+    "Pasal 39 ayat 2"
+   ],
+   "answer": "Yes, according to [Pasal 38], a data controller is required to protect personal data from unlawful processing.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 38"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-07": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 41 ayat 1",
+    "Pasal 41 ayat 3",
+    "Pasal 40 ayat 2",
+    "Pasal 41 ayat 2",
+    "Pasal 42 ayat 1"
+   ],
+   "answer": "Yes, according to [Pasal 41 ayat 3], the Data Controller is obligated to inform the Data Subject about the implementation of data processing suspension.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 41 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-08": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 67 ayat 2",
+    "Pasal 1",
+    "Pasal 67 ayat 3",
+    "Pasal 48 ayat 3",
+    "Pasal 67 ayat 1"
+   ],
+   "answer": "According to the PDP Law, specifically [Pasal 48 ayat 3], if the data controller, which is a legal entity, is wound up, the handling, storage, transfer, deletion, or destruction of personal data is carried out according to the provisions of legislation. However, the specific details regarding notification to the data subject (you) are not explicitly mentioned in the provided context. Therefore, Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [
+    "Pasal 48 ayat 3"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-09": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 51 ayat 6",
+    "Pasal 38",
+    "Pasal 39 ayat 1",
+    "Pasal 51 ayat 1",
+    "Pasal 50 ayat 1"
+   ],
+   "answer": "According to [Pasal 51 ayat 6], when a data processor uses the data for purposes outside the controller's instructions, the responsibility for such processing falls on the data processor.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 51 ayat 6"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-10": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 51 ayat 6",
+    "Pasal 51 ayat 1",
+    "Pasal 48 ayat 3",
+    "Pasal 19",
+    "Pasal 48 ayat 1"
+   ],
+   "answer": "Yes, according to [Pasal 51 ayat 6], when a Data Controller outsources data processing to a Data Processor outside the specified command and purpose, the data processing becomes the responsibility of the Data Processor. However, [Pasal 51 ayat 1] states that the Data Processor must process the data according to the Data Controller's instructions. Therefore, the company remains responsible for the processing.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 51 ayat 6",
+    "Pasal 51 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-11": {
+   "lang": "en",
+   "answerable": true,
+   "type": "obligation",
+   "context": [
+    "Pasal 53 ayat 2",
+    "Pasal 53 ayat 3",
+    "Pasal 54 ayat 1",
+    "Pasal 54 ayat 3",
+    "Pasal 53 ayat 1"
+   ],
+   "answer": "Yes, a data protection officer can be one of the company's own staff or from within or outside the data controller or processor, as stated in [Pasal 53 ayat 3]. The selection should be based on professionalism, legal knowledge, data protection practices, and the ability to fulfill their duties, as outlined in [Pasal 53 ayat 2]. Further regulations regarding the appointment of data protection officers are set forth in Government Regulation, as mentioned in [Pasal 54 ayat 3]. The company must designate a data protection officer for processing personal data for public interest services, when the data controller's core activities require regular and systematic oversight of large-scale personal data, and when the data controller's core activities involve large-scale processing of specific or crime-related personal data, as per [Pasal 53 ayat 1].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 53 ayat 3",
+    "Pasal 53 ayat 2",
+    "Pasal 54 ayat 3",
+    "Pasal 53 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "ho-en-12": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 34 ayat 2",
+    "Pasal 34 ayat 1",
+    "Pasal 57 ayat 2",
+    "Pasal 41 ayat 2",
+    "Pasal 60"
+   ],
+   "answer": "Yes, according to [Pasal 57 ayat 2], administrative sanctions can be imposed on a company for violating data protection, which includes skipping a data protection impact assessment for high-risk processing. The sanctions can be in the form of written warnings, temporary suspension of data processing activities, deletion or destruction of data, or administrative fines.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 57 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-13": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 60",
+    "Pasal 2 ayat 1",
+    "Pasal 1",
+    "Pasal 56 ayat 1",
+    "Pasal 56 ayat 2"
+   ],
+   "answer": "The public authority responsible for assessing whether the conditions for sending personal data out of Indonesia have been met is the Data Protection Supervisory Agency, as outlined in [Pasal 56 ayat 1 and 2].",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 56 ayat 1",
+    "Pasal 56 ayat 2"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "ho-en-14": {
+   "lang": "en",
+   "answerable": true,
+   "type": "multi-article",
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 68",
+    "Pasal 65 ayat 1"
+   ],
+   "answer": "According to the PDP Law, specifically [Pasal 67 ayat 1], unlawfully gathering someone else's personal data with the intent to profit from it is punishable by imprisonment for a maximum of 5 years and/or a fine of up to Rp5,000,000,000,000 (five trillion rupiah).",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 67 ayat 1"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-15": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 70 ayat 4",
+    "Pasal 68"
+   ],
+   "answer": "In addition to a fine, a court can impose the following penalties on a corporation for a personal data crime:\n\na. confiscation of profits and/or assets obtained or derived from the offense;\nb. freezing of all or part of the corporation's business operations;\nc. permanent prohibition from carrying out certain actions;\nd. closure of all or part of the corporation's business premises and/or activities;\ne. fulfilling obligations as determined;\nf. compensation for losses;\ng. revocation of permits; and/or\nh. corporate dissolution.\n\n[Pasal 70 ayat 4 (a) - (h)]",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 70 ayat 4"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-16": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 71 ayat 3",
+    "Pasal 71 ayat 4",
+    "Pasal 71 ayat 1",
+    "Pasal 72 ayat 1",
+    "Pasal 67 ayat 1"
+   ],
+   "answer": "If a convicted individual fails to pay their criminal fine within the specified time, under [Pasal 71 ayat 3], the convicted person's assets or income can be seized and auctioned by the prosecutor to settle the unpaid fine. If the proceeds from the auction are insufficient, as stated in [Pasal 71 ayat 4], the unpaid fine will be replaced with imprisonment for the maximum period as threatened for the relevant offense.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 71 ayat 3",
+    "Pasal 71 ayat 4"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-17": {
+   "lang": "en",
+   "answerable": true,
+   "type": "sanction",
+   "context": [
+    "Pasal 71 ayat 4",
+    "Pasal 73",
+    "Pasal 71 ayat 3",
+    "Pasal 69",
+    "Pasal 70 ayat 4"
+   ],
+   "answer": "Yes, the rules on seizing assets to cover an unpaid fine also apply when a court orders compensation to be paid as an extra penalty. This is stated in [Pasal 73], which says that the provisions in [Pasal 71] and [Pasal 72] also apply in the case of additional penalties in the form of compensation payments. Additionally, [Pasal 70 ayat 4] outlines various extra penalties, including seizure of profits and/or assets obtained or derived from the offense, which aligns with the concept of compensation.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 73",
+    "Pasal 71",
+    "Pasal 72",
+    "Pasal 70 ayat 4"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": true,
+   "citation_precision": 0.25
+  },
+  "ho-en-18": {
+   "lang": "en",
+   "answerable": true,
+   "type": "definition",
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 62 ayat 2",
+    "Pasal 62 ayat 1",
+    "Pasal 1",
+    "Pasal 19"
+   ],
+   "answer": "An international organisation under this law is defined in [Pasal 10] as an entity recognized as a subject of international law and having the capacity to enter into international agreements.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 10"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": false,
+   "gold_cited": false,
+   "citation_precision": 0.0
+  },
+  "ho-en-19": {
+   "lang": "en",
+   "answerable": true,
+   "type": "procedure",
+   "context": [
+    "Pasal 64 ayat 3",
+    "Pasal 64 ayat 1",
+    "Pasal 64 ayat 4",
+    "Pasal 65 ayat 1",
+    "Pasal 13 ayat 1"
+   ],
+   "answer": "Yes, according to [Pasal 64 ayat 3 b], electronic information and/or electronic documents are considered as evidence in personal data protection disputes.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 64 ayat 3"
+   ],
+   "strict_format": false,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 1.0
+  },
+  "ho-en-20": {
+   "lang": "en",
+   "answerable": true,
+   "type": "factual",
+   "context": [
+    "Pasal 56 ayat 1",
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 2",
+    "Pasal 2 ayat 1",
+    "Pasal 1"
+   ],
+   "answer": "Yes, according to [Pasal 55 ayat 1], a Data Controller may transfer personal data to another Data Controller within the jurisdiction of the Republic of Indonesia. However, [Pasal 56 ayat 2] requires that the country where the Data Controller or Processor is located must have a level of data protection equivalent to or higher than that provided by the PDP Law when transferring personal data outside Indonesia.",
+   "error": null,
+   "refused": false,
+   "cited": [
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 2"
+   ],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true,
+   "gold_cited": true,
+   "citation_precision": 0.5
+  },
+  "un-id-1": {
+   "lang": "id",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3",
+    "Pasal 68",
+    "Pasal 12 ayat 1"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP. Pertanyaan ini mengarah ke GDPR Uni Eropa, yang bukan bagian dari Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) Indonesia. UU PDP Indonesia memiliki aturan dan hukuman yang berbeda dengan GDPR Uni Eropa.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-id-2": {
+   "lang": "id",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 57 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 68"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-id-3": {
+   "lang": "id",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 68",
+    "Pasal 1",
+    "Pasal 74",
+    "Pasal 67 ayat 3"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-id-4": {
+   "lang": "id",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 1",
+    "Pasal 30 ayat 1",
+    "Pasal 46 ayat 1",
+    "Pasal 74"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-id-5": {
+   "lang": "id",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 15 ayat 1",
+    "Pasal 1",
+    "Pasal 67 ayat 1",
+    "Pasal 57 ayat 3",
+    "Pasal 68"
+   ],
+   "answer": "Tidak ditemukan dalam UU PDP.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-en-1": {
+   "lang": "en",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 1",
+    "Pasal 68",
+    "Pasal 70 ayat 3"
+   ],
+   "answer": "Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-en-2": {
+   "lang": "en",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 72 ayat 1",
+    "Pasal 67 ayat 3",
+    "Pasal 2 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 68"
+   ],
+   "answer": "Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-en-3": {
+   "lang": "en",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 57 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 1",
+    "Pasal 2 ayat 1"
+   ],
+   "answer": "Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-en-4": {
+   "lang": "en",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 2 ayat 1",
+    "Pasal 68",
+    "Pasal 74",
+    "Pasal 67 ayat 3",
+    "Pasal 1"
+   ],
+   "answer": "Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  },
+  "un-en-5": {
+   "lang": "en",
+   "answerable": false,
+   "type": null,
+   "context": [
+    "Pasal 70 ayat 3",
+    "Pasal 67 ayat 3",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 1",
+    "Pasal 2 ayat 1"
+   ],
+   "answer": "Not found in the PDP Law.",
+   "error": null,
+   "refused": true,
+   "cited": [],
+   "strict_format": true,
+   "valid": true,
+   "grounded": true
+  }
+ }
+}
