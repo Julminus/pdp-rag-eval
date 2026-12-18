@@ -239,8 +239,8 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-17, after S24s): 260 collected locally, 231 of them run without Postgres
-(the rest skip without pgvector, the ui extra or Ollama); at `ee4d6bb` (S24s's results, before
+The tests (2026-12-19, after the S24t audit): 262 collected locally, 233 of them run without
+Postgres (the rest skip without pgvector, the ui extra or Ollama); at `ee4d6bb` (S24s's results, before
 its summary tests were added), 249 ran in CI with 94% branch coverage (for a few hours after
 S24r, CI's test jobs failed before any test ran, on Docker Hub's rate limit: see How this was
 built). The pgvector tests run
@@ -2422,6 +2422,15 @@ start line, its answers and the watchdog line (`8e7828c`, `39f93cc`, `66195e7`; 
 `6d90463`, `fe7ee61`) and the two summaries followed (`e157845`, `ee4d6bb`), and this README's
 section was written afterwards. No reviewer read the registration before it was pushed. CI
 was green again (the pgvector image now comes through `mirror.gcr.io`, pinned by digest).
+
+S24t (2026-12-19) audited S24o to S24s as one diff (`63dd660..bc6c505`): every pre-registration
+commit is an ancestor of its run's start line and was only appended to before the run; every
+number in these five sections recomputed from `answers.json` by separate code, the paired
+p-values with an exact binomial; every summary rebuilt byte for byte (S24o's at `9e0ad5f`);
+a fresh clone passed the lint, type and non-Postgres tests. A fresh review found guards no test
+could fail: `summary`'s refusals on an uncommitted or unpushed run or changed check code, S24s's
+own code check, and the S24o and S24p summaries unpinned. Tests now cover each (shown by
+mutation); no code, result or verdict changed.
 
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
