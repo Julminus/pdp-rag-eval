@@ -62,6 +62,14 @@ def test_s24p_plan_gives_the_registered_counts_and_prompt_hash(s24p: None) -> No
     }
 
 
+def test_the_published_s24p_summary_is_what_the_code_makes_of_its_answers(s24p: None) -> None:
+    # `summary`'s git guard covers two files; this pins the published file to all the code
+    data = json.loads((cs.OUT / "answers.json").read_text(encoding="utf-8"))
+    made = cs.summarize(data["answers"], data["largest prompt of one request (tokens)"])
+    text = json.dumps(made, ensure_ascii=False, indent=1) + "\n"  # as cs.write writes it
+    assert text == (cs.OUT / "summary.json").read_text(encoding="utf-8")
+
+
 def test_the_prompts_are_s24ls_default_arm_rebuilt_from_its_recorded_contexts() -> None:
     # all 110 hit the reply cache of S24l's default arm (docs/prereg-s24p-new-answers.md),
     # so this is that run's prompts byte for byte; the hash pins them

@@ -220,9 +220,9 @@ def test_the_shown_summary_needs_the_original_arms_first(
     changed = {"code": 0}
 
     def fake_git(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(
-            args, changed["code"] if args[0] == "diff" else 0, "", ""
-        )
+        # only the study's own code check sees a change; `committed` (also a diff) never does
+        study_diff = args[:4] == ("diff", "--quiet", head, "--")
+        return subprocess.CompletedProcess(args, changed["code"] if study_diff else 0, "", "")
 
     monkeypatch.setattr(cs, "main", fake_main)
     monkeypatch.setattr(cs, "git", fake_git)
@@ -234,6 +234,7 @@ def test_the_shown_summary_needs_the_original_arms_first(
     pairs = summary["s24s"]["against S24o's check, the same answers"]
     assert pairs["catch set, caught"]["both"] == 1
     changed["code"] = 1
+    assert (s.not_summarizable("shown") or "").startswith("this study's code changed")
     assert s.main(["summary"]) == 1  # this study's code changed since the run
 
 

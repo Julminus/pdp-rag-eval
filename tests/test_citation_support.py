@@ -368,6 +368,36 @@ def test_main_runs_publishes_then_summarises_only_after_the_watchdog_line(
     summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
     assert summary["run"]["largest prompt of one request (tokens)"] == 1200
 
+    # with a final log, each remaining guard still refuses on its own
+    (tmp_path / "summary.json").unlink()
+    for name, fake in (
+        ("committed", lambda path: path.name != "attempts.txt"),
+        ("committed", lambda path: path.name != "answers.json"),
+        ("on_origin", lambda: False),
+    ):
+        monkeypatch.setattr(cs, name, fake)
+        assert cs.main(["summary"]) == 1
+        assert "A void run gets no summary" in capsys.readouterr().err
+        monkeypatch.setattr(cs, name, lambda *a: True)
+    monkeypatch.setattr(
+        cs, "git", lambda *a: subprocess.CompletedProcess(a, int(a[0] == "diff"), "", "")
+    )
+    assert cs.main(["summary"]) == 1
+    assert "the check's code changed since the run" in capsys.readouterr().err
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_the_published_s24o_summary_is_what_the_code_makes_of_its_answers() -> None:
+    # S24o's `summary` refuses after 9e0ad5f by design; this pins its file to today's code
+    out = cs.RESULTS / "citation-support"
+    data = json.loads((out / "answers.json").read_text(encoding="utf-8"))
+    made = cs.summarize(data["answers"], data["largest prompt of one request (tokens)"])
+    # S24p's code (29ab8b1) added two keys after S24o's run (README, S24o's section)
+    for key in ("catch set, distinct questions caught", "by file (first seen)"):
+        del made["secondary"][key]
+    text = json.dumps(made, ensure_ascii=False, indent=1) + "\n"  # as cs.write writes it
+    assert text == (out / "summary.json").read_text(encoding="utf-8")
+
 
 def test_a_commit_read_from_a_file_reaches_git_only_as_a_hash(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
