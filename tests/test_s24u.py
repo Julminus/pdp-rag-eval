@@ -726,3 +726,28 @@ def test_interval_end_compared_unrounded(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_frozen_code_includes_the_page_template() -> None:
     assert "scripts/flag_labels.html" in fl.CODE
     assert fl.PREREG == "docs/prereg-s24u-flag-labels.md"
+
+
+REGISTRATION = "35a0451"  # the prereg's first commit (docs/preregistrations.md, S24u row)
+
+
+def test_analysis_code_frozen_until_the_sheet_is_committed() -> None:
+    """`analyse` refuses for good if any CODE path changed between the registration and the
+    sheet's commit, so a session that edits them before the owner's sheet lands would block
+    S24u silently. This fails first. Skipped where the registration commit isn't in the
+    history (CI's shallow checkout): it guards local sessions, which run the full suite."""
+    have = subprocess.run(
+        ["git", "cat-file", "-e", f"{REGISTRATION}^{{commit}}"], cwd=ROOT, capture_output=True
+    )
+    if have.returncode:
+        pytest.skip("registration commit not in this checkout (shallow clone)")
+    if (ROOT / fl.SHEET_COPY).exists():
+        pytest.skip("the sheet is committed: the freeze is checked by `analyse` itself")
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", REGISTRATION, "--", *fl.CODE],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    assert diff.stdout == "", (
+        "S24u's analysis code changed after its registration, before the owner's sheet: "
+        f"revert these or S24u can never run:\n{diff.stdout}"
+    )
