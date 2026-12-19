@@ -317,6 +317,7 @@ def read_sheet(path: Path, key: Mapping[str, Any]) -> dict[str, dict[str, str]]:
         raise SheetError(f"{path}: the first line must be {','.join(HEADER)}")
     known = [i for d in key["answers"].values() for i in d["items"]]
     problems: list[str] = []
+    unmarked: list[str] = []
     sheet: dict[str, dict[str, str]] = {}
     for n, row in enumerate(rows[1:], start=2):
         if not row:
@@ -329,11 +330,15 @@ def read_sheet(path: Path, key: Mapping[str, Any]) -> dict[str, dict[str, str]]:
             problems.append(f"line {n}: {item!r} appears again")
         elif item not in known:
             problems.append(f"line {n}: {item!r} is not an item of this page")
-        if verdict not in VERDICTS:
+        if verdict == "":
+            unmarked.append(item)
+        elif verdict not in VERDICTS:
             problems.append(f"line {n}: verdict {verdict!r} is not one of {', '.join(VERDICTS)}")
         if page != key["page_sha256"]:
             problems.append(f"line {n}: page_sha256 {page!r} is not this page's")
         sheet.setdefault(item, {"verdict": verdict, "note": note})
+    if unmarked:  # a partial sheet: one problem, not one per line
+        problems.insert(0, f"{len(unmarked)} item(s) not marked, e.g. {', '.join(unmarked[:3])}")
     if missing := [i for i in known if i not in sheet]:
         problems.append(f"{len(missing)} item(s) missing, e.g. {', '.join(missing[:3])}")
     if problems:

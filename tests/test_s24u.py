@@ -213,7 +213,7 @@ def test_valid_sheet_read(tmp_path: Path) -> None:
         (lambda r: r[:-1], "1 item\\(s\\) missing"),
         (lambda r: [*r, r[1]], "appears again"),
         (lambda r: [*r, ["a99-1", "supported", "", KEY["page_sha256"]]], "not an item"),
-        (lambda r: [r[0], [r[1][0], "", "", r[1][3]], *r[2:]], "verdict ''"),
+        (lambda r: [r[0], [r[1][0], "", "", r[1][3]], *r[2:]], "1 item\\(s\\) not marked"),
         (lambda r: [r[0], [r[1][0], "Supported", "", r[1][3]], *r[2:]], "verdict 'Supported'"),
         (lambda r: [r[0], [r[1][0], "supported ", "", r[1][3]], *r[2:]], "verdict 'supported '"),
         (lambda r: [r[0], [*r[1][:3], "0" * 64], *r[2:]], "is not this page's"),
