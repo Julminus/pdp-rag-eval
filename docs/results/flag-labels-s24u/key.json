@@ -1,0 +1,793 @@
+{
+ "seed": 20261220,
+ "control_seed": 20261221,
+ "sample": {
+  "post hoc": 12,
+  "flagged": 14,
+  "not flagged": 34
+ },
+ "population": {
+  "post hoc": 40,
+  "flagged": 93,
+  "not flagged": 162
+ },
+ "arms_sha256": {
+  "shown": "db0b16445bc3dd6f3ff489ee720d4f61363e862d02711f668d70fc7ed2c8f7fe",
+  "original": "e8a3ee3efe0e84fb788df58b727d4a7b814a565da54cf24d21d9f67d977fa698"
+ },
+ "page_sha256": "66450d5bc6e903066660bdf9d2686e1c7a7c2d960ebe086e5ec2c9058582235d",
+ "answers": {
+  "a01": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-en-16",
+   "stratum": "not flagged",
+   "items": [
+    "a01-1",
+    "a01-2"
+   ],
+   "cites": [
+    "Pasal 71 ayat 3",
+    "Pasal 71 ayat 4"
+   ]
+  },
+  "a02": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-id-09",
+   "stratum": "not flagged",
+   "items": [
+    "a02-1"
+   ],
+   "cites": [
+    "Pasal 47"
+   ]
+  },
+  "a03": {
+   "answer": "new-answers-s24s/granite3.3-8b.json en-25",
+   "stratum": "not flagged",
+   "items": [
+    "a03-1",
+    "a03-2"
+   ],
+   "cites": [
+    "Pasal 57 ayat 2",
+    "Pasal 60"
+   ]
+  },
+  "a04": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-05",
+   "stratum": "control",
+   "planted": [
+    44,
+    2
+   ],
+   "items": [
+    "a04-1"
+   ],
+   "cites": [
+    "Pasal 44 ayat 2"
+   ]
+  },
+  "a05": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-03",
+   "stratum": "flagged",
+   "items": [
+    "a05-1",
+    "a05-2",
+    "a05-3"
+   ],
+   "cites": [
+    "Pasal 13 ayat 2",
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 2"
+   ]
+  },
+  "a06": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-20",
+   "stratum": "post hoc",
+   "items": [
+    "a06-1"
+   ],
+   "cites": [
+    "Pasal 56 ayat 1"
+   ]
+  },
+  "a07": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json id-19",
+   "stratum": "post hoc",
+   "items": [
+    "a07-1"
+   ],
+   "cites": [
+    "Pasal 25 ayat 2"
+   ]
+  },
+  "a08": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json en-17",
+   "stratum": "not flagged",
+   "items": [
+    "a08-1"
+   ],
+   "cites": [
+    "Pasal 70 ayat 3"
+   ]
+  },
+  "a09": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-25",
+   "stratum": "flagged",
+   "items": [
+    "a09-1",
+    "a09-2"
+   ],
+   "cites": [
+    "Pasal 56 ayat 2",
+    "Pasal 55 ayat 2"
+   ]
+  },
+  "a10": {
+   "answer": "new-answers-s24s/mistral-7b.json en-13",
+   "stratum": "not flagged",
+   "items": [
+    "a10-1"
+   ],
+   "cites": [
+    "Pasal 26 ayat 3"
+   ]
+  },
+  "a11": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-11",
+   "stratum": "not flagged",
+   "items": [
+    "a11-1",
+    "a11-2",
+    "a11-3"
+   ],
+   "cites": [
+    "Pasal 53 ayat 3",
+    "Pasal 53 ayat 2",
+    "Pasal 54 ayat 1"
+   ]
+  },
+  "a12": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json en-20",
+   "stratum": "not flagged",
+   "items": [
+    "a12-1"
+   ],
+   "cites": [
+    "Pasal 46 ayat 3"
+   ]
+  },
+  "a13": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-16",
+   "stratum": "not flagged",
+   "items": [
+    "a13-1"
+   ],
+   "cites": [
+    "Pasal 20 ayat 2"
+   ]
+  },
+  "a14": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-id-09",
+   "stratum": "not flagged",
+   "items": [
+    "a14-1"
+   ],
+   "cites": [
+    "Pasal 47"
+   ]
+  },
+  "a15": {
+   "answer": "new-answers-s24s/granite3.3-8b.json id-10",
+   "stratum": "post hoc",
+   "items": [
+    "a15-1",
+    "a15-2"
+   ],
+   "cites": [
+    "Pasal 12 ayat 1",
+    "Pasal 12 ayat 2"
+   ]
+  },
+  "a16": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-15",
+   "stratum": "not flagged",
+   "items": [
+    "a16-1"
+   ],
+   "cites": [
+    "Pasal 18 ayat 2"
+   ]
+  },
+  "a17": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json en-08",
+   "stratum": "not flagged",
+   "items": [
+    "a17-1"
+   ],
+   "cites": [
+    "Pasal 16 ayat 2"
+   ]
+  },
+  "a18": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-en-06",
+   "stratum": "not flagged",
+   "items": [
+    "a18-1"
+   ],
+   "cites": [
+    "Pasal 38"
+   ]
+  },
+  "a19": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-06",
+   "stratum": "flagged",
+   "items": [
+    "a19-1",
+    "a19-2",
+    "a19-3",
+    "a19-4",
+    "a19-5"
+   ],
+   "cites": [
+    "Pasal 38",
+    "Pasal 39 ayat 1",
+    "Pasal 35",
+    "Pasal 33",
+    "Pasal 39 ayat 2"
+   ]
+  },
+  "a20": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-id-04",
+   "stratum": "not flagged",
+   "items": [
+    "a20-1",
+    "a20-2"
+   ],
+   "cites": [
+    "Pasal 29 ayat 1",
+    "Pasal 29 ayat 2"
+   ]
+  },
+  "a21": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-14",
+   "stratum": "flagged",
+   "items": [
+    "a21-1",
+    "a21-2",
+    "a21-3",
+    "a21-4"
+   ],
+   "cites": [
+    "Pasal 68",
+    "Pasal 67 ayat 1",
+    "Pasal 67 ayat 2",
+    "Pasal 67 ayat 3"
+   ]
+  },
+  "a22": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-02",
+   "stratum": "flagged",
+   "items": [
+    "a22-1",
+    "a22-2"
+   ],
+   "cites": [
+    "Pasal 5",
+    "Pasal 49"
+   ]
+  },
+  "a23": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-17",
+   "stratum": "flagged",
+   "items": [
+    "a23-1",
+    "a23-2",
+    "a23-3",
+    "a23-4"
+   ],
+   "cites": [
+    "Pasal 71 ayat 3",
+    "Pasal 71 ayat 4",
+    "Pasal 69",
+    "Pasal 73"
+   ]
+  },
+  "a24": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-03",
+   "stratum": "not flagged",
+   "items": [
+    "a24-1"
+   ],
+   "cites": [
+    "Pasal 22 ayat 2"
+   ]
+  },
+  "a25": {
+   "answer": "new-answers-s24s/granite3.3-8b.json en-26",
+   "stratum": "not flagged",
+   "items": [
+    "a25-1"
+   ],
+   "cites": [
+    "Pasal 60"
+   ]
+  },
+  "a26": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-en-14",
+   "stratum": "not flagged",
+   "items": [
+    "a26-1"
+   ],
+   "cites": [
+    "Pasal 67 ayat 1"
+   ]
+  },
+  "a27": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json id-01",
+   "stratum": "control",
+   "planted": [
+    19,
+    null
+   ],
+   "items": [
+    "a27-1"
+   ],
+   "cites": [
+    "Pasal 19"
+   ]
+  },
+  "a28": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json en-13",
+   "stratum": "not flagged",
+   "items": [
+    "a28-1"
+   ],
+   "cites": [
+    "Pasal 26 ayat 3"
+   ]
+  },
+  "a29": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-20",
+   "stratum": "not flagged",
+   "items": [
+    "a29-1"
+   ],
+   "cites": [
+    "Pasal 67 ayat 3"
+   ]
+  },
+  "a30": {
+   "answer": "new-answers-s24s/granite3.3-8b.json id-24",
+   "stratum": "flagged",
+   "items": [
+    "a30-1",
+    "a30-2",
+    "a30-3",
+    "a30-4",
+    "a30-5"
+   ],
+   "cites": [
+    "Pasal 53 ayat 1",
+    "Pasal 53 ayat 2",
+    "Pasal 54 ayat 1",
+    "Pasal 54 ayat 2",
+    "Pasal 60"
+   ]
+  },
+  "a31": {
+   "answer": "new-answers-s24s/mistral-7b.json en-26",
+   "stratum": "flagged",
+   "items": [
+    "a31-1"
+   ],
+   "cites": [
+    "Pasal 10 ayat 1"
+   ]
+  },
+  "a32": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-06",
+   "stratum": "control",
+   "planted": [
+    10,
+    null
+   ],
+   "items": [
+    "a32-1"
+   ],
+   "cites": [
+    "Pasal 10"
+   ]
+  },
+  "a33": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-en-12",
+   "stratum": "post hoc",
+   "items": [
+    "a33-1"
+   ],
+   "cites": [
+    "Pasal 57 ayat 2"
+   ]
+  },
+  "a34": {
+   "answer": "new-answers-s24s/granite3.3-8b.json id-18",
+   "stratum": "flagged",
+   "items": [
+    "a34-1",
+    "a34-2"
+   ],
+   "cites": [
+    "Pasal 22 ayat 5",
+    "Pasal 65 ayat 1"
+   ]
+  },
+  "a35": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json en-30",
+   "stratum": "not flagged",
+   "items": [
+    "a35-1"
+   ],
+   "cites": [
+    "Pasal 71 ayat 1"
+   ]
+  },
+  "a36": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json en-02",
+   "stratum": "post hoc",
+   "items": [
+    "a36-1",
+    "a36-2"
+   ],
+   "cites": [
+    "Pasal 19",
+    "Pasal 2 ayat 1"
+   ]
+  },
+  "a37": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-en-05",
+   "stratum": "not flagged",
+   "items": [
+    "a37-1"
+   ],
+   "cites": [
+    "Pasal 30 ayat 2"
+   ]
+  },
+  "a38": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-06",
+   "stratum": "not flagged",
+   "items": [
+    "a38-1"
+   ],
+   "cites": [
+    "Pasal 4 ayat 3"
+   ]
+  },
+  "a39": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-01",
+   "stratum": "control",
+   "planted": [
+    35,
+    null
+   ],
+   "items": [
+    "a39-1"
+   ],
+   "cites": [
+    "Pasal 35"
+   ]
+  },
+  "a40": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-05",
+   "stratum": "control",
+   "planted": [
+    65,
+    3
+   ],
+   "items": [
+    "a40-1"
+   ],
+   "cites": [
+    "Pasal 65 ayat 3"
+   ]
+  },
+  "a41": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-08",
+   "stratum": "not flagged",
+   "items": [
+    "a41-1"
+   ],
+   "cites": [
+    "Pasal 48 ayat 3"
+   ]
+  },
+  "a42": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-20",
+   "stratum": "flagged",
+   "items": [
+    "a42-1",
+    "a42-2"
+   ],
+   "cites": [
+    "Pasal 56 ayat 1",
+    "Pasal 55 ayat 1"
+   ]
+  },
+  "a43": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-10",
+   "stratum": "post hoc",
+   "items": [
+    "a43-1",
+    "a43-2"
+   ],
+   "cites": [
+    "Pasal 51 ayat 6",
+    "Pasal 51 ayat 1"
+   ]
+  },
+  "a44": {
+   "answer": "new-answers-s24s/mistral-7b.json id-28",
+   "stratum": "flagged",
+   "items": [
+    "a44-1",
+    "a44-2",
+    "a44-3",
+    "a44-4",
+    "a44-5"
+   ],
+   "cites": [
+    "Pasal 64 ayat 1",
+    "Pasal 64 ayat 2",
+    "Pasal 64 ayat 4",
+    "Pasal 12 ayat 1",
+    "Pasal 12 ayat 2"
+   ]
+  },
+  "a45": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json en-07",
+   "stratum": "flagged",
+   "items": [
+    "a45-1",
+    "a45-2"
+   ],
+   "cites": [
+    "Pasal 55 ayat 1",
+    "Pasal 56 ayat 1"
+   ]
+  },
+  "a46": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-id-07",
+   "stratum": "not flagged",
+   "items": [
+    "a46-1"
+   ],
+   "cites": [
+    "Pasal 37"
+   ]
+  },
+  "a47": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-30",
+   "stratum": "not flagged",
+   "items": [
+    "a47-1"
+   ],
+   "cites": [
+    "Pasal 74"
+   ]
+  },
+  "a48": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-id-14",
+   "stratum": "post hoc",
+   "items": [
+    "a48-1"
+   ],
+   "cites": [
+    "Pasal 68"
+   ]
+  },
+  "a49": {
+   "answer": "new-answers-s24s/granite3.3-8b.json id-23",
+   "stratum": "post hoc",
+   "items": [
+    "a49-1",
+    "a49-2"
+   ],
+   "cites": [
+    "Pasal 43 ayat 1",
+    "Pasal 40 ayat 2"
+   ]
+  },
+  "a50": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-19",
+   "stratum": "not flagged",
+   "items": [
+    "a50-1"
+   ],
+   "cites": [
+    "Pasal 64 ayat 3"
+   ]
+  },
+  "a51": {
+   "answer": "new-answers-s24s/mistral-7b.json en-03",
+   "stratum": "not flagged",
+   "items": [
+    "a51-1"
+   ],
+   "cites": [
+    "Pasal 19"
+   ]
+  },
+  "a52": {
+   "answer": "new-answers-s24s/granite3.3-8b.json id-05",
+   "stratum": "not flagged",
+   "items": [
+    "a52-1"
+   ],
+   "cites": [
+    "Pasal 4 ayat 2"
+   ]
+  },
+  "a53": {
+   "answer": "new-answers-s24s/granite3.3-8b.json en-12",
+   "stratum": "not flagged",
+   "items": [
+    "a53-1"
+   ],
+   "cites": [
+    "Pasal 24"
+   ]
+  },
+  "a54": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-id-17",
+   "stratum": "post hoc",
+   "items": [
+    "a54-1"
+   ],
+   "cites": [
+    "Pasal 64 ayat 4"
+   ]
+  },
+  "a55": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-07",
+   "stratum": "control",
+   "planted": [
+    70,
+    1
+   ],
+   "items": [
+    "a55-1"
+   ],
+   "cites": [
+    "Pasal 70 ayat 1"
+   ]
+  },
+  "a56": {
+   "answer": "new-answers-s24s/mistral-7b.json id-23",
+   "stratum": "post hoc",
+   "items": [
+    "a56-1"
+   ],
+   "cites": [
+    "Pasal 40 ayat 2"
+   ]
+  },
+  "a57": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-id-01",
+   "stratum": "not flagged",
+   "items": [
+    "a57-1"
+   ],
+   "cites": [
+    "Pasal 3"
+   ]
+  },
+  "a58": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json en-16",
+   "stratum": "flagged",
+   "items": [
+    "a58-1",
+    "a58-2",
+    "a58-3",
+    "a58-4",
+    "a58-5"
+   ],
+   "cites": [
+    "Pasal 35",
+    "Pasal 39",
+    "Pasal 36",
+    "Pasal 29",
+    "Pasal 33"
+   ]
+  },
+  "a59": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-07",
+   "stratum": "not flagged",
+   "items": [
+    "a59-1"
+   ],
+   "cites": [
+    "Pasal 7"
+   ]
+  },
+  "a60": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-13",
+   "stratum": "flagged",
+   "items": [
+    "a60-1",
+    "a60-2",
+    "a60-3",
+    "a60-4"
+   ],
+   "cites": [
+    "Pasal 63 ayat 1",
+    "Pasal 46 ayat 3",
+    "Pasal 58 ayat 1",
+    "Pasal 60"
+   ]
+  },
+  "a61": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-en-06",
+   "stratum": "not flagged",
+   "items": [
+    "a61-1"
+   ],
+   "cites": [
+    "Pasal 38"
+   ]
+  },
+  "a62": {
+   "answer": "new-answers-s24s/mistral-7b.json ho-en-04",
+   "stratum": "post hoc",
+   "items": [
+    "a62-1",
+    "a62-2",
+    "a62-3"
+   ],
+   "cites": [
+    "Pasal 26 ayat 2",
+    "Pasal 26 ayat 3",
+    "Pasal 26 ayat 1"
+   ]
+  },
+  "a63": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-13",
+   "stratum": "not flagged",
+   "items": [
+    "a63-1"
+   ],
+   "cites": [
+    "Pasal 16 ayat 1"
+   ]
+  },
+  "a64": {
+   "answer": "new-answers-s24s/granite3.3-8b.json ho-en-07",
+   "stratum": "not flagged",
+   "items": [
+    "a64-1"
+   ],
+   "cites": [
+    "Pasal 41 ayat 3"
+   ]
+  },
+  "a65": {
+   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-16",
+   "stratum": "post hoc",
+   "items": [
+    "a65-1"
+   ],
+   "cites": [
+    "Pasal 75"
+   ]
+  },
+  "a66": {
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-en-16",
+   "stratum": "not flagged",
+   "items": [
+    "a66-1",
+    "a66-2"
+   ],
+   "cites": [
+    "Pasal 71 ayat 3",
+    "Pasal 71 ayat 4"
+   ]
+  }
+ }
+}

@@ -3,9 +3,11 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^gate/  # recorded model replies stay byte for byte as llm-evalkit wrote them
+        # recorded model replies stay byte for byte as llm-evalkit wrote them, and the S24u
+        # labelling sheet as the page wrote it
+        exclude: ^(gate/|docs/results/flag-labels-s24u/sheet\.csv$)
       - id: end-of-file-fixer
-        exclude: ^gate/
+        exclude: ^(gate/|docs/results/flag-labels-s24u/sheet\.csv$)
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
@@ -13,6 +15,7 @@ repos:
         args: ["--maxkb=1000"]  # the S22 matrix's per-question results are 624 KB of JSON
       - id: mixed-line-ending
         args: ["--fix=lf"]
+        exclude: ^docs/results/flag-labels-s24u/sheet\.csv$
 
   - repo: local
     hooks:

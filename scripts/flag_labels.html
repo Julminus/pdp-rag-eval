@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Check the citations (S24u)</title>
+<style>
+  :root { --ink:#16202c; --muted:#4f5a68; --line:#d5dbe3; --bg:#f6f8fb; --card:#fff; --accent:#1f5fbf; --ok:#1d7a46; --uns:#8a5a00; --no:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { position:sticky; top:0; z-index:2; background:var(--card); border-bottom:1px solid var(--line); padding:10px 18px; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+  header h1 { font-size:17px; margin:0; }
+  .progress { color:var(--muted); }
+  .wrap { max-width:1100px; margin:0 auto; padding:18px; }
+  section, details.intro { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  details.intro summary { cursor:pointer; font-weight:600; }
+  h2 { font-size:15px; margin:0 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .text { white-space:pre-wrap; overflow-wrap:anywhere; background:#fbfcfe; border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:12px; }
+  mark.cite { background:#e8eef9; border-radius:3px; padding:0 2px; color:inherit; }
+  mark.cite.on { background:#ffe58a; outline:2px solid #b38600; }
+  .meta { color:var(--muted); font-size:14px; margin-bottom:8px; }
+  .clause { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:12px 0; }
+  .clause.active { border:3px solid var(--accent); padding:8px 10px; }
+  .clause h3 { font-size:16px; margin:0 0 6px; }
+  .clause details { margin:6px 0 8px; font-size:15px; }
+  .clause details summary { cursor:pointer; color:var(--muted); }
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .choice { display:flex; gap:8px; align-items:center; border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; }
+  .choice:has(input:checked) { border-width:2px; padding:5px 9px; }
+  .choice.v-supported:has(input:checked) { border-color:var(--ok); background:#eef8f1; }
+  .choice.v-not_supported:has(input:checked) { border-color:var(--no); background:#fcefee; }
+  .choice.v-unsure:has(input:checked) { border-color:var(--uns); background:#fdf6e9; }
+  .choice input { width:18px; height:18px; margin:0; }
+  kbd { font:13px ui-monospace, Consolas, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:#fff; }
+  input.note { width:100%; font:inherit; border:1px solid var(--line); border-radius:6px; padding:6px; }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; min-height:40px; display:inline-flex; align-items:center; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:3px solid #1f5fbf; outline-offset:2px; box-shadow:0 0 0 5px #fff; }
+  .nav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .status { font-size:14px; min-height:1.5em; }
+  .status.ok { color:var(--ok); } .status.warn { color:var(--no); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:4px; }
+  .grid button { min-height:32px; padding:2px 0; justify-content:center; font-size:13px; }
+  .grid button.done { background:#e3f3e8; border-color:var(--ok); }
+  .grid button.part { background:#fbeed3; border-color:var(--uns); }
+  .grid button[aria-current="true"] { outline:3px dashed var(--ink); outline-offset:1px; }
+  .legend { font-size:13px; color:var(--muted); margin-top:6px; }
+  footer { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Check the citations</h1>
+  <span class="progress" id="progress"></span>
+  <span style="flex:1"></span>
+  <button id="open" type="button">Open a saved CSV</button>
+  <input id="file" type="file" accept=".csv,text/csv" hidden>
+  <button id="download" class="primary">Download CSV</button>
+</header>
+
+<div class="wrap">
+<details class="intro" id="intro" open>
+  <summary>What this is and how to do it (read once, about 4 minutes)</summary>
+  <p>Each screen is a question about Indonesia's personal data protection law (UU PDP, UU
+  No. 27 Tahun 2022), an answer an AI system gave to it, and, for every clause the answer
+  cites in square brackets, that clause's text from the law. An automatic check marked some of
+  these answers and not others; the page doesn't say which, and the order is shuffled. Your
+  marks are the reference the check will be measured against, by a rule written down before
+  you start. For <strong>each cited clause</strong>, decide whether it supports what the answer
+  says <em>where it cites it</em> (the statement that bracket is attached to, read as an answer
+  to the question):</p>
+  <ul>
+    <li><strong>supported</strong> (<kbd>1</kbd>): the clause says what those statements say,
+    about the situation, party and right or duty the question asks about. A faithful
+    paraphrase, or a narrower statement the clause makes true, is supported.</li>
+    <li><strong>not supported</strong> (<kbd>2</kbd>): the clause says something else, or
+    nothing on this, or is about a different situation, party, right or duty than the one the
+    statement applies it to. A statement that repeats the clause correctly but offers it as the
+    answer to a question it is not about is not supported. A bracket with no statement (for
+    example at the very start) is read as offering the clause as the answer to the question.</li>
+    <li><strong>unsure</strong> (<kbd>3</kbd>): you can't settle it from the clause; a few words
+    in the note on why help.</li>
+  </ul>
+  <p>Judge each clause only for the part of the answer it is cited for: where an answer cites
+  several clauses, another one may cover the other parts. Don't judge whether the answer is
+  complete, whether its conclusion is right overall, or whether other parts of the law would
+  support it. A citation of a whole article (<code>[Pasal 5]</code>) shows the whole article.
+  "Clauses it refers to" (folded under a clause) are the clauses its text points to with
+  "sebagaimana dimaksud ..."; read the clause with them, but they don't make it say more than
+  it says. The highlighted brackets in the answer are the ones for the clause you are marking.
+  The law's text here is the repository's copy with its six known corrections.</p>
+  <p><strong>Planted citations.</strong> In 6 of the answers, one citation was changed on
+  purpose (by code) to an unrelated clause, to measure how closely the check reads; they are
+  not marked and are left out of the analysis. If fewer than 5 of those 6 are marked
+  <strong>not supported</strong>, the sheet doesn't count.</p>
+  <p><strong>Keep it blind.</strong> Until you have downloaded the finished CSV, don't open the
+  check's results or the answers' files (in <code>pdp-rag-eval/docs/results/</code>: anything
+  whose name starts with <code>citation-support</code>, <code>new-answers</code> or
+  <code>flag-labels</code>), the README's sections on the citation check, LEARNING.md's S24
+  exercises, or this check's code and tests (<code>scripts/flag_labels.py</code>,
+  <code>tests/test_s24u.py</code>): they show which answers were marked or which citations
+  were planted. This page shows none of it. Don't re-save the CSV in Excel; use the downloaded
+  file as it is.</p>
+  <p><strong>Keys:</strong> <kbd>1</kbd> supported, <kbd>2</kbd> not supported, <kbd>3</kbd>
+  unsure (each marks the outlined clause and moves to the next unmarked one in this answer),
+  <kbd>j</kbd>/<kbd>k</kbd> next/previous clause, <kbd>n</kbd> next answer, <kbd>p</kbd>
+  previous answer, <kbd>u</kbd> next answer with an unmarked clause, <kbd>e</kbd> write a
+  note on the outlined clause (<kbd>Esc</kbd> or <kbd>Enter</kbd> leaves the note). Clicking a
+  clause outlines it. Your marks are saved in this browser as you go; Download saves a CSV you
+  can open here again later. When every clause is marked, download the CSV and follow section
+  8 ("How to run") of <code>pdp-rag-eval/docs/prereg-s24u-flag-labels.md</code>.</p>
+</details>
+
+<section aria-labelledby="head">
+  <div class="meta" id="head" tabindex="-1"></div>
+  <h2>Question</h2>
+  <div class="text" id="question"></div>
+  <h2>Answer</h2>
+  <div class="text" id="answer"></div>
+  <div id="clauses"></div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div class="nav">
+    <button id="prev">Previous answer (p)</button>
+    <button id="next" class="primary">Next answer (n)</button>
+    <button id="nextTodo">Next unmarked (u)</button>
+  </div>
+</section>
+
+<section aria-labelledby="gridhead">
+  <h2 id="gridhead">All answers</h2>
+  <div class="grid" id="grid"></div>
+  <div class="legend">Green: every clause marked; amber: some marked; white: none yet. The outlined one is open.</div>
+</section>
+
+<footer id="footer"></footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const ANSWERS = DATA.answers, SHA = DATA.page_sha256, HEADER = DATA.header, VERDICTS = DATA.verdicts;
+const ITEMS = ANSWERS.flatMap(a => a.clauses.map(c => c.item));
+const NAMES = { supported: 'supported', not_supported: 'not supported', unsure: 'unsure' };
+const KEY = 'pdp-flags-check:' + SHA;
+const $ = id => document.getElementById(id);
+let marks = {}, idx = 0, active = 0;  // marks: item -> {verdict, note}
+
+// CSV: RFC 4180; CRLF line ends, UTF-8 with a BOM.
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const rows = []; let row = [], field = '', i = 0, quoted = false;
+  while (i < text.length) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } quoted = false; i++; continue; }
+      field += c; i++; continue;
+    }
+    if (c === '"') { quoted = true; i++; continue; }
+    if (c === ',') { row.push(field); field = ''; i++; continue; }
+    if (c === '\r' || c === '\n') {
+      row.push(field); rows.push(row); row = []; field = '';
+      i += (c === '\r' && text[i + 1] === '\n') ? 2 : 1; continue;
+    }
+    field += c; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+const quoteField = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function sheet() {
+  const rows = [HEADER, ...ITEMS.map(i => {
+    const m = marks[i] || {};
+    return [i, m.verdict || '', (m.note || '').replace(/[\r\n]+/g, ' '), SHA];
+  })];
+  return '﻿' + rows.map(r => r.map(quoteField).join(',')).join('\r\n') + '\r\n';
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ marks, idx })); }
+  catch (e) { say('Could not save in this browser: download the CSV now and then.', true); }
+}
+function load() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (kept && kept.marks) { marks = kept.marks; idx = Math.min(kept.idx || 0, ANSWERS.length - 1); }
+  } catch (e) { /* nothing saved */ }
+}
+const marked = i => VERDICTS.includes((marks[i] || {}).verdict);
+const markedCount = () => ITEMS.filter(marked).length;
+const answerState = a => { const n = a.clauses.filter(c => marked(c.item)).length; return n === a.clauses.length ? 'done' : (n ? 'part' : ''); };
+function say(text, warn) { $('status').textContent = text; $('status').className = 'status' + (warn ? ' warn' : (text ? ' ok' : '')); }
+
+function renderProgress() {
+  const n = {}; VERDICTS.forEach(v => n[v] = 0);
+  ITEMS.forEach(i => { const v = (marks[i] || {}).verdict; if (v in n) n[v]++; });
+  const done = ANSWERS.filter(a => answerState(a) === 'done').length;
+  $('progress').textContent = `${markedCount()} of ${ITEMS.length} clauses marked (${done} of ${ANSWERS.length} answers) · supported ${n.supported} · not supported ${n.not_supported} · unsure ${n.unsure}`;
+}
+function renderGrid() {
+  const grid = $('grid');
+  if (!grid.children.length) {
+    ANSWERS.forEach((a, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.addEventListener('click', () => go(i)); grid.append(b);
+    });
+  }
+  ANSWERS.forEach((a, i) => {
+    const b = grid.children[i], s = answerState(a);
+    b.className = s; b.textContent = `${i + 1}${s === 'done' ? ' ✓' : (s ? ' ~' : '')}`;
+    b.setAttribute('aria-label', `Answer ${i + 1}: ${s === 'done' ? 'all marked' : (s ? 'some marked' : 'not marked')}`);
+    b.setAttribute('aria-current', i === idx ? 'true' : 'false');
+  });
+}
+// the answer, with every bracket wrapped; the active clause's brackets highlighted
+function renderAnswer(a) {
+  const box = $('answer'); box.textContent = '';
+  const on = new Set(a.clauses[active].brackets), any = new Set(a.clauses.flatMap(c => c.brackets));
+  const re = /\[[^\[\]]*\]/g; let last = 0, m;
+  while ((m = re.exec(a.answer)) !== null) {
+    box.append(a.answer.slice(last, m.index));
+    if (any.has(m[0])) {
+      const k = document.createElement('mark'); k.className = 'cite' + (on.has(m[0]) ? ' on' : '');
+      k.textContent = m[0]; box.append(k);
+    } else box.append(m[0]);
+    last = m.index + m[0].length;
+  }
+  box.append(a.answer.slice(last));
+}
+function renderClauses(a) {
+  const host = $('clauses'); host.textContent = '';
+  a.clauses.forEach((c, k) => {
+    const m = marks[c.item] || {};
+    const card = document.createElement('article'); card.className = 'clause' + (k === active ? ' active' : '');
+    card.lang = 'id';
+    const h = document.createElement('h3');
+    h.textContent = `Clause ${k + 1} of ${a.clauses.length}: ${c.label}`; h.lang = 'en'; card.append(h);
+    const cited = document.createElement('div'); cited.className = 'meta'; cited.lang = 'en';
+    cited.textContent = 'Cited in the answer as ' + c.brackets.join('  ');
+    card.append(cited);
+    const t = document.createElement('div'); t.className = 'text'; t.textContent = c.text; card.append(t);
+    if (c.referenced.length) {
+      const d = document.createElement('details'); const s = document.createElement('summary');
+      s.lang = 'en'; s.textContent = `Clauses it refers to (${c.referenced.length})`; d.append(s);
+      c.referenced.forEach(([label, text]) => {
+        const r = document.createElement('div'); r.className = 'text'; r.textContent = `[${label}]\n${text}`; d.append(r);
+      });
+      card.append(d);
+    }
+    const f = document.createElement('fieldset'); f.className = 'choices'; f.style.border = '0'; f.style.padding = '0';
+    const lg = document.createElement('legend'); lg.className = 'meta'; lg.lang = 'en';
+    lg.textContent = `Does ${c.label} support what the answer says where it cites it?`; f.append(lg);
+    VERDICTS.forEach((v, j) => {
+      const l = document.createElement('label'); l.className = 'choice v-' + v; l.lang = 'en';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'v-' + c.item; r.value = v; r.checked = m.verdict === v;
+      r.addEventListener('change', () => { active = k; setVerdict(v); });
+      l.addEventListener('mouseup', () => setTimeout(() => { if (document.activeElement === r) r.blur(); }));
+      const s = document.createElement('span'); s.innerHTML = `<kbd>${j + 1}</kbd> `;
+      s.append(NAMES[v]); l.append(r, s); f.append(l);
+    });
+    card.append(f);
+    const note = document.createElement('input'); note.type = 'text'; note.className = 'note'; note.id = 'note-' + k;
+    note.placeholder = 'Note (optional)'; note.setAttribute('aria-label', `Note on ${c.label}`); note.value = m.note || '';
+    note.addEventListener('input', e => { marks[c.item] = { ...(marks[c.item] || {}), note: e.target.value }; save(); });
+    note.addEventListener('focus', () => { if (active !== k) { active = k; renderAnswer(a); markActive(); } });
+    card.append(note);
+    card.addEventListener('click', e => { if (active !== k && !e.target.closest('input, summary, details')) { active = k; renderAnswer(a); markActive(); } });
+    host.append(card);
+  });
+}
+function markActive() {
+  [...$('clauses').children].forEach((card, k) => card.classList.toggle('active', k === active));
+}
+function render() {
+  const a = ANSWERS[idx];
+  $('head').textContent = `Answer ${idx + 1} of ${ANSWERS.length} · ${a.clauses.length} cited clause${a.clauses.length > 1 ? 's' : ''} · ${a.lang === 'id' ? 'Bahasa Indonesia' : 'English'}`;
+  $('question').textContent = a.question; $('question').lang = a.lang;
+  $('answer').lang = a.lang;
+  renderAnswer(a); renderClauses(a);
+  $('prev').disabled = idx === 0; $('next').disabled = idx === ANSWERS.length - 1;
+  renderProgress(); renderGrid();
+}
+function go(i) {
+  idx = Math.max(0, Math.min(ANSWERS.length - 1, i));
+  const a = ANSWERS[idx], first = a.clauses.findIndex(c => !marked(c.item));
+  active = first < 0 ? 0 : first;
+  save(); say(''); render();
+  // focus off the radios and buttons, so a stray arrow or space can't mark the new answer
+  $('head').focus({ preventScroll: true }); window.scrollTo({ top: 0 });
+}
+function setActive(k) {
+  const a = ANSWERS[idx]; active = Math.max(0, Math.min(a.clauses.length - 1, k));
+  renderAnswer(a); markActive();
+  $('clauses').children[active].scrollIntoView({ block: 'nearest' });
+}
+function setVerdict(v) {
+  const a = ANSWERS[idx], c = a.clauses[active];
+  marks[c.item] = { ...(marks[c.item] || {}), verdict: v }; save();
+  document.querySelectorAll(`input[name="v-${c.item}"]`).forEach(r => { r.checked = r.value === v; });
+  renderProgress(); renderGrid();
+  const next = a.clauses.findIndex((x, k) => k > active && !marked(x.item));
+  const msg = markedCount() === ITEMS.length ? 'Every clause is marked. Download the CSV.' : `${c.label}: ${NAMES[v]}. Saved in this browser.`;
+  if (next >= 0) setActive(next);
+  say(answerState(a) === 'done' && markedCount() < ITEMS.length ? msg + ' This answer is done: n for the next.' : msg);
+}
+function nextTodo() {
+  for (let k = 1; k <= ANSWERS.length; k++) {
+    const i = (idx + k) % ANSWERS.length;
+    if (answerState(ANSWERS[i]) !== 'done') { go(i); return; }
+  }
+  say('Every clause is marked. Download the CSV.');
+}
+
+$('prev').addEventListener('click', () => go(idx - 1));
+$('next').addEventListener('click', () => go(idx + 1));
+$('nextTodo').addEventListener('click', nextTodo);
+document.addEventListener('keydown', e => {
+  if (e.target.classList && e.target.classList.contains('note')) {
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.target.blur(); $('head').focus({ preventScroll: true }); }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('textarea, input[type=text], summary')) return;
+  const k = e.key.toLowerCase();
+  if (k >= '1' && k <= '3') setVerdict(VERDICTS[+k - 1]);
+  else if (k === 'j') setActive(active + 1);
+  else if (k === 'k') setActive(active - 1);
+  else if (k === 'n') go(idx + 1);
+  else if (k === 'p') go(idx - 1);
+  else if (k === 'u') nextTodo();
+  else if (k === 'e') $('note-' + active).focus();
+  else return;
+  e.preventDefault();
+});
+
+$('download').addEventListener('click', () => {
+  const left = ITEMS.length - markedCount();
+  const name = `pdp-flags-check-${SHA.slice(0, 12)}${left ? '-PARTIAL' : ''}.csv`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([sheet()], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  if (left) say(`Saved ${name} as a backup: ${left} clause(s) still unmarked, and the analysis only accepts a complete sheet.`, true);
+  else say(`Saved ${name}. That is the file for the lock step (section 8 of the prereg).`);
+});
+
+$('open').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const rows = parseCSV(await f.text()).filter(r => r.length > 1 || r[0] !== '');
+  if (rows.length < 1 || rows[0].join(',') !== HEADER.join(',')) { say(`${f.name}: not a sheet from this page (first line must be ${HEADER.join(',')}).`, true); return; }
+  const known = new Set(ITEMS), got = {};
+  for (const r of rows.slice(1)) {
+    if (r.length !== HEADER.length || (r[1] && !VERDICTS.includes(r[1]))) { say(`${f.name}: a row with ${r.length} fields or an unknown verdict (${r[1]}); not opened.`, true); return; }
+    if (r[3] !== SHA) { say(`${f.name}: made for another version of this page (its hash differs); not opened.`, true); return; }
+    if (!known.has(r[0])) { say(`${f.name}: unknown item ${r[0]}; not opened.`, true); return; }
+    got[r[0]] = { verdict: VERDICTS.includes(r[1]) ? r[1] : '', note: r[2] || '' };
+  }
+  if (Object.keys(marks).length && !confirm('Replace what this browser has saved with the file\'s marks?')) return;
+  marks = got; save(); go(idx); say(`Opened ${f.name}: ${markedCount()} of ${ITEMS.length} clauses marked.`);
+});
+
+$('footer').textContent = `Generated by scripts/flag_labels.py (pdp-rag-eval, S24u). Page SHA-256 ${SHA}. The CSV carries this hash on every row; the analysis refuses a sheet for any other version of the page.`;
+load(); go(idx);
+</script>
+</body>
+</html>

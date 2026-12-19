@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# the S24u labelling sheet stays byte for byte as the page wrote it (CRLF, a BOM)
+docs/results/flag-labels-s24u/sheet.csv -text
