@@ -51,7 +51,7 @@ besides those:
   chosen the same way: on the 40, each found a gold article in the top 3 for exactly as
   many questions as dense, though dense left too few misses for a gain to reach the
   registered level ([details](#bm25-weights-below-025-and-on-512-word-windows)).
-- All 17 pre-registered tests on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
+- All 18 pre-registered tests (S24u waiting for its labels) on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
 
@@ -239,9 +239,9 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-19, after the S24t audit): 262 collected locally, 233 of them run without
-Postgres (the rest skip without pgvector, the ui extra or Ollama); at `ee4d6bb` (S24s's results, before
-its summary tests were added), 249 ran in CI with 94% branch coverage (for a few hours after
+The tests (2026-12-20, after S24u): 310 collected locally, 281 of them run without
+Postgres (the rest skip without pgvector, the ui extra or Ollama); at `35a0451` (S24u's
+registration), 301 ran in CI with 94% branch coverage (for a few hours after
 S24r, CI's test jobs failed before any test ran, on Docker Hub's rate limit: see How this was
 built). The pgvector tests run
 in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
@@ -2268,7 +2268,8 @@ the corrections then tell you if the transcription changed under them.
   answer's other cited clauses and the clauses a cited one refers to
   ([S24s](#more-shown-to-the-judge-tested-on-fresh-answers)) caught 41 of 45 on fresh answers
   but flagged 32 of 190, which S24o's check on the same answers can't be told apart from (41,
-  27).
+  27). No person has labelled the flags yet: that test (S24u) is registered and waits for the
+  owner.
 - **A small, machine-written golden set.** 60 questions, written by a Claude subagent and
   corrected by two more; no lawyer or native speaker has read them. With 60 questions, a
   difference of a few is noise (the matrix section shows the paired tests). The 10
@@ -2432,6 +2433,16 @@ could fail: `summary`'s refusals on an uncommitted or unpushed run or changed ch
 own code check, and the S24o and S24p summaries unpinned. Tests now cover each (shown by
 mutation); no code, result or verdict changed.
 
+S24u (2026-12-20) built the labelling the citation check's verdicts point to, and
+pre-registered its analysis before the page was published: `scripts/flag_labels.py` draws the
+sample and the planted controls by seed, writes the offline page and a key kept out of it,
+`lock`s only a complete sheet, and `analyse`s only a sheet committed alone and pushed, with
+the code unchanged since the registration. Two fresh Claude reviews before the push found one
+high (the draft prereg named the planted clauses' topics, in a file the labeller is sent to)
+and several medium problems (controls that shared a question with a sampled answer, a code
+freeze that started only at the sheet, the intervals' handling of unsure answers, a page key
+trap); all were fixed before registration, and the fixes were reviewed again.
+
 **What still needs a person:** a native speaker's and a lawyer's read of the corrections
 and of the golden questions, which a Claude subagent wrote (each gold clause and quote is
 checked against the law by code, and two more subagents read all 60 and added gold
@@ -2527,7 +2538,15 @@ checked).
    errors) would turn the flag half into a measured false-alarm rate, and item 1's in-topic
    unanswerable questions would add a tier this catch set lacks (no answer here cited a clause
    for an unanswerable question); a larger judge than this PC
-   can hold is the other untried change. A
+   can hold is the other untried change. The first of those is now built and
+   [pre-registered](docs/prereg-s24u-flag-labels.md) (S24u): an offline page shows the owner,
+   a native Indonesian speaker, a seeded, stratified, blinded sample of 60 of S24s's judged
+   answers (104 cited clauses, plus 6 answers with a citation swapped by code to an unrelated
+   clause as controls) with each cited clause's text from the law, and asks of each citation
+   whether the clause supports what the answer says where it cites it; the registered
+   analysis then measures both checks' recall and false-alarm rate against those labels,
+   weighted back to the 295 judged answers, with S24o's bars. **Registered, waiting for the
+   owner**; nothing has been labelled. A
    hybrid that weighs BM25 by the
    question's language has a
    first reading: its simplest form, dense for English questions and hybrid for Indonesian

@@ -5,7 +5,7 @@ repository README quotes these files; every measured result there can be recompu
 (not the run notes it quotes from the session logs: memory peaks, timings measured by hand, test
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
-are in `../prereg-s24*.md` (S24i to S24s) and, for S22, S24b, S24d, S24f and S24h, in the
+are in `../prereg-s24*.md` (S24i to S24s, and S24u, registered and waiting for its labels) and, for S22, S24b, S24d, S24f and S24h, in the
 docstring of the script that scores them. S24b's, S24d's, S24f's and S24h's to S24m's, S24o's, S24p's, S24q's, S24r's and S24s's rules were committed before their runs
 (for S24b the README notes that this rests on the commit order); S22's was committed (`2e204c1`,
 02:02) while the matrix was already running, before any cell's scores were printed. S24c
@@ -79,3 +79,4 @@ to make again, and none was re-run for this page.
 | `citation-support-s24s-original/summary.json` † | `scripts/citation_support_s24s.py summary --arm original` | S24o's check on the fresh answers, by the same rule: 41 of 45 caught, 27 of 190 flagged, "catches, but flags too many correct answers" (`e157845`). |
 | `citation-support-s24s/summary.json` † | `scripts/citation_support_s24s.py summary` (refuses until the original arm's summary is committed, and if this study's code changed since the run) | The registered rule applied: 41 of 45 caught, 32 of 190 flagged, the verdict ("catches, but flags too many correct answers"), S24p's reported counts, and an `s24s` section: the paired table against S24o's check (`ee4d6bb`). |
 | `citation-support-s24s/run-log.txt` | no script: excerpts copied from the PC's local logs (not published) after the runs | The development run, the pulls and the generators' loads, both judge runs' loads (n_ctx 8,192, prompt cache off), the memory gates, both watchdogs' lines, memory peaks, the clock offset and the commits in order. |
+| `flag-labels-s24u/key.json` | `scripts/flag_labels.py page` (seeded; the script refuses a key or page that differs from the pinned hashes) | S24u, 2026-12-20: which S24s answer each item of the labelling page is, its stratum, the six planted controls and the page template's hash. Kept out of the page; the labeller doesn't open it until the sheet is downloaded. `sheet.csv` and `result.json` will join it after the labelling (`lock`, then `analyse`); pre-registered in `../prereg-s24u-flag-labels.md`. |
