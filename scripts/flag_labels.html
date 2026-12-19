@@ -101,9 +101,9 @@
   whose name starts with <code>citation-support</code>, <code>new-answers</code> or
   <code>flag-labels</code>), the README's sections on the citation check, LEARNING.md's S24
   exercises, this check's code and tests (<code>scripts/flag_labels.py</code>,
-  <code>tests/test_s24u.py</code>), the repository's commit history (<code>git log -p</code>,
-  GitHub's commit pages) or any part of <code>docs/prereg-s24u-flag-labels.md</code> but its
-  section 8: they show which answers were marked or which citations were planted, or what is
+  <code>tests/test_s24u.py</code>), <code>docs/preregistrations.md</code>, the README's What's
+  next, the repository's commit history (<code>git log -p</code>, GitHub's commit pages) or any
+  part of <code>docs/prereg-s24u-flag-labels.md</code> but its section 0 at the top: they show which answers were marked or which citations were planted, or what is
   expected. This page shows none of it. Don't re-save the CSV in Excel; use the downloaded
   file as it is.</p>
   <p><strong>Keys:</strong> <kbd>1</kbd> supported, <kbd>2</kbd> not supported, <kbd>3</kbd>
@@ -113,7 +113,7 @@
   note on the outlined clause (<kbd>Esc</kbd> leaves the note). Clicking a
   clause outlines it. Your marks are saved in this browser as you go; Download saves a CSV you
   can open here again later. When every clause is marked, download the CSV and follow section
-  8 ("How to run") of <code>pdp-rag-eval/docs/prereg-s24u-flag-labels.md</code>.</p>
+  0 ("How to run", at the top) of <code>pdp-rag-eval/docs/prereg-s24u-flag-labels.md</code>.</p>
 </details>
 
 <section aria-labelledby="head">
@@ -248,7 +248,7 @@ function renderClauses(a) {
       const d = document.createElement('details'); const s = document.createElement('summary');
       s.lang = 'en'; s.textContent = `Clauses it refers to (${c.referenced.length})`; d.append(s);
       // after a click the summary would keep focus, and the keys would stop working
-      s.addEventListener('click', () => setTimeout(() => s.blur()));
+      s.addEventListener('click', e => { if (e.detail) setTimeout(() => s.blur()); });  // mouse only
       c.referenced.forEach(([label, text]) => {
         const r = document.createElement('div'); r.className = 'text'; r.textContent = `[${label}]\n${text}`; d.append(r);
       });
@@ -348,7 +348,7 @@ $('download').addEventListener('click', () => {
   a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   if (left) say(`Saved ${name} as a backup: ${left} clause(s) still unmarked, and the analysis only accepts a complete sheet.`, true);
-  else say(`Saved ${name}. That is the file for the lock step (section 8 of the prereg).`);
+  else say(`Saved ${name}. That is the file for the lock step (section 0 of the prereg).`);
 });
 
 $('open').addEventListener('click', () => $('file').click());

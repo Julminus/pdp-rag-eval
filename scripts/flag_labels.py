@@ -74,7 +74,7 @@ DRAWS = 20_000  # posterior draws for the intervals
 HEADER = ["item_id", "verdict", "note", "page_sha256"]
 VERDICTS = ("supported", "not_supported", "unsure")
 PAGE_SHA256 = "15d29f9a311066666a12297be52cdb862c11da82f4a2f49fe4ebe290aad9201e"
-KEY_SHA256 = "4ed3473dd4bca54a93c5397bab68dc249ecbd60f8575aa05104c07622c40b434"
+KEY_SHA256 = "540a94f06b772584cdb7804d12152c8383401775935c984ff043680737505129"
 # Claude's post hoc reading of S24s's answers (README, "More shown to the judge", post hoc
 # paragraph; not blind): the flags on fully correct answers, the misses, and the flags only
 # S24o's check raised. "real error" and "miss" mean the citation doesn't support the
@@ -212,6 +212,8 @@ def draw(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     for k in eligible:
         if len(chosen) < CONTROLS and by_key[k]["id"] not in {by_key[c]["id"] for c in chosen}:
             chosen.append(k)
+    if len(chosen) != CONTROLS:
+        raise SystemExit(f"only {len(chosen)} answers can carry a control, not {CONTROLS}")
     controls = []
     for k in chosen:
         a = by_key[k]
@@ -737,6 +739,8 @@ def code_unchanged(since: str) -> None:
     if not added:
         raise SystemExit(f"{PREREG} is not committed: nothing is registered")
     registered = added[-1]  # the first commit that added it
+    if git("merge-base", "--is-ancestor", registered, since).returncode:
+        raise SystemExit("the prereg was first committed after the sheet: not registered")
     if git("diff", "--quiet", registered, since, "--", *CODE).returncode:
         raise SystemExit(
             f"the analysis code changed between the registration ({registered[:12]}) and the "

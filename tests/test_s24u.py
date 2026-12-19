@@ -663,3 +663,66 @@ def test_reading_false_alarms_just_over_the_bar_not_settled() -> None:
         "catches, but flags too many supported answers (not settled at this size: the 95% "
         "interval for recall and for the false-alarm rate"
     )
+
+
+def test_registration_must_come_before_the_sheet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = repo_with_origin(tmp_path)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(fl, "CODE", ["code.py"])
+    monkeypatch.setattr(fl, "PREREG", "prereg.md")
+    Path("code.py").write_text("x = 1\n", "utf-8")
+    Path("sheet.csv").write_text("a\n", "utf-8")
+    run(repo, "git", "add", ".")
+    run(repo, "git", "commit", "-q", "-m", "code and sheet")
+    sheet = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+    Path("prereg.md").write_text("rule\n", "utf-8")
+    run(repo, "git", "add", "prereg.md")
+    run(repo, "git", "commit", "-q", "-m", "prereg written after the labels")
+    with pytest.raises(SystemExit, match="first committed after the sheet"):
+        fl.code_unchanged(sheet.strip())
+
+
+def test_anchor_is_the_first_commit_that_adds_the_prereg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deleted and added again later, with the code changed in between: still the first."""
+    repo = repo_with_origin(tmp_path)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(fl, "CODE", ["code.py"])
+    monkeypatch.setattr(fl, "PREREG", "prereg.md")
+    Path("code.py").write_text("x = 1\n", "utf-8")
+    Path("prereg.md").write_text("rule\n", "utf-8")
+    run(repo, "git", "add", ".")
+    run(repo, "git", "commit", "-q", "-m", "registered")
+    run(repo, "git", "rm", "-q", "prereg.md")
+    run(repo, "git", "commit", "-q", "-m", "gone")
+    Path("code.py").write_text("x = 2\n", "utf-8")
+    Path("prereg.md").write_text("rule again\n", "utf-8")
+    run(repo, "git", "add", ".")
+    run(repo, "git", "commit", "-q", "-m", "added again, with other code")
+    with pytest.raises(SystemExit, match="between the registration"):
+        fl.code_unchanged("HEAD")
+
+
+def test_interval_end_compared_unrounded(monkeypatch: pytest.MonkeyPatch) -> None:
+    sample = [r("A", "not_supported", True)] * 20 + [r("B", "supported", False)] * 30
+    # a lower end of recall a hair above 11/15 (0.73333...) rounds to 0.733, below it
+    monkeypatch.setattr(
+        fl,
+        "intervals",
+        lambda *a, **k: {
+            "recall": [0.73340, 1.0],
+            "false_alarm": [0.0, 0.09996],
+            "precision": None,
+        },
+    )
+    res = fl.reading(sample, {"A": 20, "B": 30}, POSSIBLE)
+    assert res["reading"] == "fit as a screen"  # settled: neither end crosses its bar
+    assert res["ci95"]["recall"] == [0.733, 1.0]  # rounded only for the record
+
+
+def test_frozen_code_includes_the_page_template() -> None:
+    assert "scripts/flag_labels.html" in fl.CODE
+    assert fl.PREREG == "docs/prereg-s24u-flag-labels.md"
