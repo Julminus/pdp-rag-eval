@@ -1,6 +1,7 @@
 {
  "seed": 20261220,
  "control_seed": 20261221,
+ "template_sha256": "7f2c2768d81ded2394c7f5cff340418feb6d4c3d5006e78fd352e8d61316adb7",
  "sample": {
   "post hoc": 12,
   "flagged": 14,
@@ -15,7 +16,7 @@
   "shown": "db0b16445bc3dd6f3ff489ee720d4f61363e862d02711f668d70fc7ed2c8f7fe",
   "original": "e8a3ee3efe0e84fb788df58b727d4a7b814a565da54cf24d21d9f67d977fa698"
  },
- "page_sha256": "66450d5bc6e903066660bdf9d2686e1c7a7c2d960ebe086e5ec2c9058582235d",
+ "page_sha256": "15d29f9a311066666a12297be52cdb862c11da82f4a2f49fe4ebe290aad9201e",
  "answers": {
   "a01": {
    "answer": "new-answers-s24s/granite3.3-8b.json ho-en-16",
@@ -52,17 +53,17 @@
    ]
   },
   "a04": {
-   "answer": "new-answers-s24s/mistral-7b.json ho-en-05",
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-20",
    "stratum": "control",
    "planted": [
-    44,
-    2
+    63,
+    1
    ],
    "items": [
     "a04-1"
    ],
    "cites": [
-    "Pasal 44 ayat 2"
+    "Pasal 63 ayat 1"
    ]
   },
   "a05": {
@@ -325,14 +326,14 @@
    "answer": "new-answers-s24s/phi4-mini-3.8b.json id-01",
    "stratum": "control",
    "planted": [
-    19,
+    52,
     null
    ],
    "items": [
     "a27-1"
    ],
    "cites": [
-    "Pasal 19"
+    "Pasal 52"
    ]
   },
   "a28": {
@@ -384,17 +385,17 @@
    ]
   },
   "a32": {
-   "answer": "new-answers-s24s/aya-expanse-8b.json ho-id-06",
+   "answer": "new-answers-s24s/granite3.3-8b.json id-26",
    "stratum": "control",
    "planted": [
-    10,
-    null
+    42,
+    2
    ],
    "items": [
     "a32-1"
    ],
    "cites": [
-    "Pasal 10"
+    "Pasal 42 ayat 2"
    ]
   },
   "a33": {
@@ -462,31 +463,31 @@
    ]
   },
   "a39": {
-   "answer": "new-answers-s24s/aya-expanse-8b.json id-01",
+   "answer": "new-answers-s24s/aya-expanse-8b.json id-29",
    "stratum": "control",
    "planted": [
-    35,
-    null
+    48,
+    1
    ],
    "items": [
     "a39-1"
    ],
    "cites": [
-    "Pasal 35"
+    "Pasal 48 ayat 1"
    ]
   },
   "a40": {
-   "answer": "new-answers-s24s/aya-expanse-8b.json id-05",
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json ho-en-09",
    "stratum": "control",
    "planted": [
-    65,
-    3
+    70,
+    4
    ],
    "items": [
     "a40-1"
    ],
    "cites": [
-    "Pasal 65 ayat 3"
+    "Pasal 70 ayat 4"
    ]
   },
   "a41": {
@@ -646,17 +647,17 @@
    ]
   },
   "a55": {
-   "answer": "new-answers-s24s/mistral-7b.json ho-en-07",
+   "answer": "new-answers-s24s/phi4-mini-3.8b.json id-17",
    "stratum": "control",
    "planted": [
-    70,
-    1
+    72,
+    2
    ],
    "items": [
     "a55-1"
    ],
    "cites": [
-    "Pasal 70 ayat 1"
+    "Pasal 72 ayat 2"
    ]
   },
   "a56": {

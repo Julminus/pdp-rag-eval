@@ -42,6 +42,7 @@ OUT = Path("docs/results/flag-labels-s24u")
 KEY = OUT / "key.json"
 SHEET_COPY = OUT / "sheet.csv"
 RESULT = OUT / "result.json"
+PREREG = "docs/prereg-s24u-flag-labels.md"
 TEMPLATE = Path(__file__).with_name("flag_labels.html")
 SLOT = "__DATA__"
 # S24s's two arms, the same 426 answers: the primary check ("more shown") and S24o's check
@@ -72,8 +73,8 @@ MIN_SIDE = 8  # answers marked each way, or no reading
 DRAWS = 20_000  # posterior draws for the intervals
 HEADER = ["item_id", "verdict", "note", "page_sha256"]
 VERDICTS = ("supported", "not_supported", "unsure")
-PAGE_SHA256 = "66450d5bc6e903066660bdf9d2686e1c7a7c2d960ebe086e5ec2c9058582235d"
-KEY_SHA256 = "a564e8bbdb808a136096f7a9feea4b05308c0bb844478a7a88924c6564088b5b"
+PAGE_SHA256 = "15d29f9a311066666a12297be52cdb862c11da82f4a2f49fe4ebe290aad9201e"
+KEY_SHA256 = "4ed3473dd4bca54a93c5397bab68dc249ecbd60f8575aa05104c07622c40b434"
 # Claude's post hoc reading of S24s's answers (README, "More shown to the judge", post hoc
 # paragraph; not blind): the flags on fully correct answers, the misses, and the flags only
 # S24o's check raised. "real error" and "miss" mean the citation doesn't support the
@@ -156,17 +157,20 @@ def pretty(label: str) -> str:
 
 def control_ok(a: Mapping[str, Any], gold: Mapping[str, Any]) -> bool:
     """Can carry a planted citation: an answerable question, one citation, every bracket
-    holding it plain ("[Pasal 5]", "[Pasal 5 ayat (2)]"), the article named nowhere else."""
+    holding it plain ("[Pasal 5]", "[Pasal 5 ayat (2)]") and not a link's text ("[...](url)"),
+    the article named nowhere else ("Pasal 5", "Article 5")."""
     if a["id"] not in gold or len(a["citations"]) != 1:
         return False
     brackets = a["citations"][0]["cited_as"]
-    if not all(SIMPLE.fullmatch(b) for b in brackets):
+    if not all(SIMPLE.fullmatch(b) for b in brackets) or any(
+        f"{b}(" in a["answer"] for b in brackets
+    ):
         return False
     rest = a["answer"]
     for b in brackets:
         rest = rest.replace(b, "")
     pasal = SIMPLE.fullmatch(brackets[0]).group(1)  # type: ignore[union-attr]
-    return re.search(rf"Pasal\s+{pasal}\b", rest) is None
+    return re.search(rf"(?:Pasal|Article)\s+{pasal}\b", rest) is None
 
 
 def plant(answer: str, brackets: Sequence[str], new: tuple[int, int | None]) -> str:
@@ -193,11 +197,23 @@ def draw(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     law = cs.load_law()
     picked = {s: rng.sample(pop[s], n) for s, n in SAMPLE.items()}
     taken = {k for ks in picked.values() for k in ks}
-    eligible = [
-        k for ks in pop.values() for k in ks if k not in taken and control_ok(by_key[k], gold)
-    ]
-    controls, crng = [], random.Random(CONTROL_SEED)
-    for k in crng.sample(sorted(eligible), CONTROLS):
+    # controls answer questions no sampled answer answers, one control a question: an answer
+    # beside another to the same question, citing another clause, would give it away
+    asked = {by_key[k]["id"] for k in taken}
+    eligible = sorted(
+        k
+        for ks in pop.values()
+        for k in ks
+        if by_key[k]["id"] not in asked and control_ok(by_key[k], gold)
+    )
+    crng = random.Random(CONTROL_SEED)
+    crng.shuffle(eligible)
+    chosen: list[str] = []
+    for k in eligible:
+        if len(chosen) < CONTROLS and by_key[k]["id"] not in {by_key[c]["id"] for c in chosen}:
+            chosen.append(k)
+    controls = []
+    for k in chosen:
         a = by_key[k]
         (pasal, ayat), _ = support.citing(a["answer"])[0]
         far = {pasal, *(g.pasal for g in gold[a["id"]])}
@@ -274,6 +290,9 @@ def page_data(
     return page, {
         "seed": SEED,
         "control_seed": CONTROL_SEED,
+        "template_sha256": hashlib.sha256(
+            TEMPLATE.read_text(encoding="utf-8").encode()
+        ).hexdigest(),
         "sample": SAMPLE,
         "population": {s: len(v) for s, v in population(rows).items()},
         "arms_sha256": ARMS_SHA256,
@@ -397,8 +416,15 @@ def intervals(
     counts = {
         s: Counter((r["label"], r["flag"]) for r in rows if r["stratum"] == s) for s in population
     }
+    # an unsure cell only where unsure answers were drawn: they keep their share of the
+    # stratum, as in the point estimate, and drop out of the ratios
     cells_of = {
-        s: [(lab, f) for lab in ("not_supported", "supported") for f in sorted(possible[s])]
+        s: [
+            (lab, f)
+            for lab in ("not_supported", "supported", "unsure")
+            if lab != "unsure" or any(c[0] == "unsure" for c in counts[s])
+            for f in sorted(possible[s])
+        ]
         for s in population
     }
     out: dict[str, list[float]] = {"recall": [], "false_alarm": [], "precision": []}
@@ -413,9 +439,7 @@ def intervals(
             if value is not None:
                 out[name].append(value)
     return {
-        name: [round(v[int(0.025 * len(v))], 3), round(v[int(0.975 * len(v)) - 1], 3)]
-        if (v := sorted(vals))
-        else None
+        name: [v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]] if (v := sorted(vals)) else None
         for name, vals in out.items()
     }
 
@@ -475,7 +499,9 @@ def reading(
         res["unsure counted as not supported / as supported"] = other
         if any(o != name for o in other):
             text += f"; depends on the {unsure} unsure answer(s)"
-    return res | {"ci95": ci, "reading": text}
+    # compared above unrounded; rounded only for the record
+    shown = {k: None if v is None else [round(x, 3) for x in v] for k, v in ci.items()}
+    return res | {"ci95": shown, "reading": text}
 
 
 def kappa(pairs: Sequence[tuple[str, str]]) -> float | None:
@@ -692,6 +718,7 @@ def locked_commit(path: Path = SHEET_COPY) -> str:
 
 CODE = [
     "scripts/flag_labels.py",
+    "scripts/flag_labels.html",
     "scripts/citation_support.py",
     "src/pdp_rag_eval",
     "data/uu-27-2022.txt",
@@ -704,8 +731,17 @@ CODE = [
 
 
 def code_unchanged(since: str) -> None:
-    """The analysis code and its inputs are as they were at the sheet's commit, in HEAD and
-    on disk."""
+    """The analysis code and its inputs are as they were when the prereg was first committed
+    (the registration), at the sheet's commit, in HEAD and on disk."""
+    added = git("log", "--diff-filter=A", "--format=%H", "--", PREREG).stdout.split()
+    if not added:
+        raise SystemExit(f"{PREREG} is not committed: nothing is registered")
+    registered = added[-1]  # the first commit that added it
+    if git("diff", "--quiet", registered, since, "--", *CODE).returncode:
+        raise SystemExit(
+            f"the analysis code changed between the registration ({registered[:12]}) and the "
+            "sheet's commit: not run"
+        )
     for args in (("diff", "--quiet", since, "HEAD", "--"), ("diff", "--quiet", "HEAD", "--")):
         if git(*args, *CODE).returncode:
             raise SystemExit(

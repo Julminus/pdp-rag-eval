@@ -391,7 +391,8 @@ def test_lock_then_analyse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(SystemExit, match="first complete sheet"):
         fl.cmd_lock(sheet)
     monkeypatch.setattr(fl, "locked_commit", lambda: "c0ffee")
-    with pytest.raises(SystemExit, match="code changed"):  # no such commit to compare with
+    monkeypatch.setattr(fl, "PREREG", "no-such-prereg.md")
+    with pytest.raises(SystemExit, match="nothing is registered"):
         fl.cmd_analyse(out)
     monkeypatch.setattr(fl, "code_unchanged", lambda since: None)
     fl.cmd_analyse(out)
@@ -486,8 +487,17 @@ def test_analysis_code_frozen_at_the_sheets_commit(
     repo = repo_with_origin(tmp_path)
     monkeypatch.chdir(repo)
     monkeypatch.setattr(fl, "CODE", ["code.py"])
+    monkeypatch.setattr(fl, "PREREG", "prereg.md")
     Path("code.py").write_text("x = 1\n", "utf-8")
     run(repo, "git", "add", "code.py")
+    run(repo, "git", "commit", "-q", "-m", "code")
+    with pytest.raises(SystemExit, match="nothing is registered"):
+        fl.code_unchanged("HEAD")
+    Path("prereg.md").write_text("rule\n", "utf-8")
+    run(repo, "git", "add", "prereg.md")
+    run(repo, "git", "commit", "-q", "-m", "prereg")
+    Path("sheet.csv").write_text("a\n", "utf-8")
+    run(repo, "git", "add", "sheet.csv")
     run(repo, "git", "commit", "-q", "-m", "sheet")
     since = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     fl.code_unchanged(since.strip())
@@ -522,3 +532,134 @@ def test_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fl, "KEY", ROOT / "docs/results/flag-labels-s24u/key.json")
     with pytest.raises(SystemExit, match="refused: "):
         fl.main(["lock", str(bad)])
+
+
+def test_code_frozen_from_the_registration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A change between the prereg's first commit and the sheet's commit is refused, even when
+    the code is unchanged from the sheet on; a later edit of the prereg doesn't move the anchor."""
+    repo = repo_with_origin(tmp_path)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(fl, "CODE", ["code.py"])
+    monkeypatch.setattr(fl, "PREREG", "prereg.md")
+    Path("code.py").write_text("x = 1\n", "utf-8")
+    Path("prereg.md").write_text("rule\n", "utf-8")
+    run(repo, "git", "add", ".")
+    run(repo, "git", "commit", "-q", "-m", "registered")
+    Path("code.py").write_text("x = 2\n", "utf-8")
+    Path("prereg.md").write_text("rule, edited\n", "utf-8")
+    run(repo, "git", "commit", "-q", "-am", "the rule moved after registration")
+    Path("sheet.csv").write_text("a\n", "utf-8")
+    run(repo, "git", "add", "sheet.csv")
+    run(repo, "git", "commit", "-q", "-m", "sheet")
+    since = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+    with pytest.raises(SystemExit, match="between the registration"):
+        fl.code_unchanged(since.strip())
+
+
+def test_controls_answer_their_own_questions() -> None:
+    by_q = [SHOWN[d["answer"]]["id"] for d in ENTRIES.values()]
+    controls = [SHOWN[d["answer"]]["id"] for d in CONTROLS.values()]
+    assert len(set(controls)) == len(controls)  # one control a question
+    for q in controls:
+        assert by_q.count(q) == 1  # and no sampled answer to the same question
+    assert (
+        KEY["template_sha256"]
+        == fl.hashlib.sha256(fl.TEMPLATE.read_text(encoding="utf-8").encode()).hexdigest()
+    )
+
+
+def test_control_ok_refuses_links_and_article_names() -> None:
+    gold = {"q": ()}
+    one = {"id": "q", "answer": "a [Pasal 5]", "citations": [{"cited_as": ["[Pasal 5]"]}]}
+    assert not fl.control_ok(one | {"answer": "a [Pasal 5](https://x)"}, gold)
+    assert not fl.control_ok(one | {"answer": "Article 5 says a [Pasal 5]"}, gold)
+    assert fl.control_ok(one | {"answer": "Article 50 says a [Pasal 5]"}, gold)
+
+
+def test_reading_fail_sides_settled_and_not() -> None:
+    pop = {"A": 40, "B": 160}
+    # many misses, no false alarm: "misses", recall far below the bar, settled on both
+    sample = (
+        [r("A", "not_supported", True)] * 20
+        + [r("B", "not_supported", False)] * 20
+        + [r("B", "supported", False)] * 20
+    )
+    res = fl.reading(sample, pop, POSSIBLE)
+    assert res["recall"] < 0.5
+    assert res["reading"] == "misses"
+    # recall just under the bar on few answers: "misses", not settled on recall
+    near = (
+        [r("A", "not_supported", True)] * 7
+        + [r("B", "not_supported", False)] * 3
+        + [r("B", "supported", False)] * 10
+    )
+    res = fl.reading(near, {"A": 7, "B": 13}, POSSIBLE)
+    assert res["recall"] == 0.7
+    assert res["reading"].startswith(
+        "misses (not settled at this size: the 95% interval for recall "
+    )
+    # every flag a false alarm: "catches, but flags too many", settled
+    noisy = (
+        [r("A", "supported", True)] * 20
+        + [r("A", "not_supported", True)] * 20
+        + [r("B", "supported", False)] * 20
+    )
+    res = fl.reading(noisy, {"A": 40, "B": 40}, POSSIBLE)
+    assert res["reading"] == "catches, but flags too many supported answers"
+
+
+def test_unsure_flip_when_counted_as_supported() -> None:
+    # unsure answers in A (all flagged): counted as supported they are false alarms
+    sample = (
+        [r("A", "not_supported", True)] * 10
+        + [r("B", "supported", False)] * 30
+        + [r("A", "unsure", True)] * 6
+    )
+    res = fl.reading(sample, {"A": 16, "B": 30}, POSSIBLE)
+    assert res["unsure counted as not supported / as supported"] == [
+        "fit as a screen",
+        "catches, but flags too many supported answers",
+    ]
+    assert res["reading"].endswith("; depends on the 6 unsure answer(s)")
+
+
+def test_interval_keeps_unsure_answers_in_their_stratum() -> None:
+    """Six unsure answers in one stratum: the interval is centred on the point estimate
+    (which keeps them in the stratum's weight), not on one that drops them."""
+    sample = (
+        [r("A", "not_supported", True)] * 8
+        + [r("A", "supported", True)] * 4
+        + [r("A", "unsure", True)] * 6
+        + [r("B", "supported", False)] * 18
+        + [r("B", "not_supported", False)] * 2
+    )
+    pop = {"A": 90, "B": 200}
+    point = fl.estimate(sample, pop)["false_alarm"]
+    lo, hi = fl.intervals(sample, pop, POSSIBLE, draws=4000)["false_alarm"]
+    dropped = fl.estimate([x for x in sample if x["label"] != "unsure"], pop)["false_alarm"]
+    centre = (lo + hi) / 2
+    assert abs(centre - float(point)) < abs(centre - float(dropped))
+
+
+def test_secondary_arm_reads_its_own_flags() -> None:
+    res = fl.summarise(sheet_of(rows()), KEY, arms())
+    primary = res["primary: more shown (S24s)"]
+    secondary = res["secondary: S24o's check on the same answers"]
+    # the person agrees with the primary, so S24o's check differs wherever its flags do
+    assert secondary["per citation (check, person)"] != primary["per citation (check, person)"]
+    assert (secondary["recall"], secondary["false_alarm"]) != (1.0, 0.0)
+
+
+def test_reading_false_alarms_just_over_the_bar_not_settled() -> None:
+    sample = (
+        [r("A", "supported", True)] * 2
+        + [r("A", "not_supported", True)] * 8
+        + [r("B", "supported", False)] * 15
+        + [r("B", "not_supported", False)] * 2
+    )
+    res = fl.reading(sample, {"A": 10, "B": 17}, POSSIBLE)
+    assert res["false_alarm"] == 0.118
+    assert res["reading"].startswith(
+        "catches, but flags too many supported answers (not settled at this size: the 95% "
+        "interval for recall and for the false-alarm rate"
+    )
