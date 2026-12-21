@@ -2286,9 +2286,27 @@ the corrections then tell you if the transcription changed under them.
   aya-expanse:8b, granite3.3:8b and phi4-mini:3.8b, for the citation check only, and S24q's judge was gemma3:12b). The judge flagged only 2 of the 4 invalid citations and scores
   refusals erratically, which is why the citation checks are code.
 - **Only the body of the law.** The elucidation (Penjelasan) is not in the index yet.
-- **The law as enacted.** The Constitutional Court has ruled on UU PDP
-  (Putusan MK No. 151/PUU-XXII/2024, listed on JDIH BPK); this project has not checked
-  whether the ruling changes the meaning of any article.
+- **The law as enacted in 2022, not as it stands now** (checked 2026-12-21 by Claude, not a
+  lawyer; [sources, quotes and affected questions](docs/law-status.md)). Two passages of the
+  text the assistant answers from are superseded:
+  - **When a data protection officer is required, Pasal 53 ayat (1).** On 2025-07-30 the
+    Constitutional Court (Putusan MK No. 151/PUU-XXII/2024) declared the word "dan" (and) at
+    the end of letter b to have no binding force "sepanjang tidak dimaknai 'dan/atau'" (own
+    translation: as long as it is not read as "and/or"). The corpus still says "dan", which can
+    be read as needing all three conditions; now meeting any one is enough. This touches id-24.
+  - **The maximum criminal fines, Pasal 67 and 68.** Since 2026-01-02, UU No. 1 Tahun 2026 sets
+    them at "kategori IV" (Pasal 67) and "kategori V" (Pasal 68) of the new Criminal Code,
+    Rp200 million and Rp500 million for a person. The corpus still says Rp4 to 6 billion. The
+    prison terms are unchanged. This touches id-29, and ho-en-14 and ho-id-20 of the held-out
+    40.
+
+  An answer that repeats the old wording is right about this corpus and wrong about today's
+  law; the scores here measure only the first. The clauses the golden set points to are still
+  the right ones. The new Criminal Code also has general rules that bear on the law's criminal
+  articles without changing their text, such as administrative sanctions first
+  ([section 3](docs/law-status.md#3-criminal-code-rules-that-bear-on-the-criminal-articles-since-2026-01-02)).
+  The implementing regulation (PP No. 33 Tahun 2026, reported to take effect on
+  2027-01-16) is not in the corpus either.
 - **Bilingual questions, monolingual text.** There is no official English text; English
   questions are answered from the Indonesian articles.
 - **A local service.** `/traces` holds every question asked and has no authentication;
