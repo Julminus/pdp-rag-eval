@@ -176,6 +176,10 @@ uv sync --extra ui && make ui             # the chat page on :8501
 make app                                  # or both in Docker (compose profile "app")
 ```
 
+Without `make` (Windows doesn't come with it), run the command listed under the same name in
+the [`Makefile`](Makefile). In Windows PowerShell 5.1, run the two halves of a `&&` line one
+after the other.
+
 `POST /ask {"question": "...", "lang": "id" | "en" | null}` retrieves the top 5 clauses
 (dense, the project's default), answers through llm-evalkit's Ollama provider with the
 evaluation's prompts, and returns the answer, each citation checked (does it exist in the
@@ -245,9 +249,9 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
 | Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
 
-The tests (2026-12-20, after S24u): 310 collected locally, 281 of them run without
-Postgres (the rest skip without pgvector, the ui extra or Ollama); at `35a0451` (S24u's
-registration), 301 ran in CI with 94% branch coverage (for a few hours after
+The tests (2026-12-21, a fresh clone on Windows with the ui extra): 282 pass without Postgres
+and 29 skip (they need pgvector or Ollama); in CI, with pgvector, 301 pass at `eec4309` with
+94% branch coverage (for a few hours after
 S24r, CI's test jobs failed before any test ran, on Docker Hub's rate limit: see How this was
 built). The pgvector tests run
 in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
@@ -2213,6 +2217,8 @@ The first block builds the index and asks it two questions; the second measures 
 [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com) with `ollama pull bge-m3`.
 
 ```bash
+git clone https://github.com/Julminus/pdp-rag-eval
+cd pdp-rag-eval
 uv sync
 docker compose up -d --wait postgres      # Postgres 17 + pgvector on 127.0.0.1:5434
 uv run pdp-rag ingest                     # the three chunkings, embedded and indexed
@@ -2222,10 +2228,10 @@ uv run pdp-rag search "Can I ask a company to delete my data?" --strategy fixed-
 
 ```bash
 uv run pdp-rag evaluate                   # retrieval over the golden set
-uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b qwen2.5:14b)
+uv run pdp-rag generate                   # answers + judge (ollama pull qwen2.5:7b, then ollama pull qwen2.5:14b)
 uv sync --extra rerank --extra ui        # torch + bge-reranker-v2-m3, for --rerank (uv sync keeps only the extras named)
 uv run pdp-rag evaluate --rerank BAAI/bge-reranker-v2-m3   # the retrieval matrix
-bash scripts/generation_matrix.sh         # answers for every cell (8k models from ollama/)
+bash scripts/generation_matrix.sh         # answers for every cell (first, for 7b and 14b: ollama create qwen2.5:7b-8k -f ollama/qwen2.5-7b-8k.Modelfile)
 ```
 
 `make test` runs the tests with a fake embedder (no Ollama needed; CI does the same) on the
