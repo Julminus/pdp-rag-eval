@@ -71,7 +71,7 @@ JDIH BPK. Both are scans, so the two pages were read by eye, not only from their
 ## 3. Criminal Code rules that bear on the criminal articles (since 2026-01-02)
 
 These leave the text of UU PDP as it is. How they fit together with it is a lawyer's question;
-this page only quotes them.
+this page only sets them side by side.
 
 - **Administrative sanctions first.** UU 1/2026 (Pasal VII, item 52, p. 38) added ayat (3) to
   Pasal 613 of the Criminal Code:
@@ -90,15 +90,37 @@ this page only quotes them.
   and item 137 doesn't list Pasal 70. The Criminal Code has its own maximum for corporations:
   category VI, Rp2,000,000,000, for crimes punishable by less than 7 years in prison (Pasal 121
   ayat (2) a). Ten times category IV is that same amount; ten times category V (Pasal 68) is
-  more. No source read here says which rule governs.
-- **Unpaid fines.** UU PDP gives one month to pay and allows substitute prison up to the maximum
-  for the crime (Pasal 71). The Criminal Code leaves the period to the judgment (Pasal 81 ayat
-  (1)) and limits substitute prison to 2 years (Pasal 82 ayat (2), as amended by UU 1/2026).
+  more. The Code also sets a minimum for corporations, category IV (Rp200,000,000), unless a law
+  determines otherwise (Pasal 121 ayat (1)); UU PDP states no minimum. No source read here says
+  which maximum governs. Several texts bear on it:
+  - the Elucidation of Pasal 187 (last bullet);
+  - Pasal 125 ayat (2) of the Code (p. 45): an act under both a general and a special criminal
+    rule is punished only under the special one, unless a law determines otherwise;
+  - Pasal 613 ayat (1): other laws' criminal provisions must be adjusted to the Code's Book One;
+  - Pasal VIII of UU 1/2026 (p. 50), which applies its general adjustment rules (Pasal I to III)
+    to criminal provisions that Lampiran I doesn't cover. The fine categories in those rules
+    don't apply to fines set as a multiple of the loss or profit (Pasal II ayat (7), p. 5); they
+    don't mention a multiple of the maximum fine, like Pasal 70 ayat (3).
+- **Unpaid fines.** UU PDP gives one month to pay, extendable for strong reasons by up to one
+  more, and, if seizing and auctioning assets doesn't cover the fine or can't be done, allows
+  substitute prison up to the maximum for the crime (Pasal 71). The Criminal Code leaves the
+  period to the judgment (Pasal 81 ayat (1)) and limits substitute prison to 2 years, on a scale
+  the judge must follow: 80 days for an unpaid Rp200,000,000 and 140 days for Rp500,000,000, the new maximums of Pasal 67 and 68
+  (Pasal 82 ayat (2) and (3), as amended by UU 1/2026, and its Lampiran III, PDF pp. 234, 237
+  and 239). For a corporation both laws freeze some or all of its business instead: for up to 5
+  years in UU PDP (Pasal 72), with no limit stated in the Code (Pasal 122 ayat (4)).
 - By its Pasal 187 the Code's general part (Chapters I to V) also covers crimes under other laws
   "kecuali ditentukan lain menurut Undang-Undang" (*own translation:* unless determined otherwise
-  under a law).
+  under a law). The Elucidation (PDF pp. 276-277) limits that exception to laws on crimes with
+  a list of seven traits joined by "dan" (and), among them a large impact on victims and special
+  procedure; the crimes it names are gross human rights violations, terrorism,
+  corruption, money laundering and narcotics. It adds that the exception also covers the size of fines in laws on crimes "yang
+  berpotensi menimbulkan kerugian yang besar bagi negara/masyarakat" (*own translation:* that may
+  cause great loss to the state or society). It doesn't name UU PDP, so whether UU PDP's own
+  rules on fines (Pasal 70 to 72) count as an exception is open.
 
-Sources: the same two laws as in section 2.
+Sources: the same two laws as in section 2. A second Claude agent checked this section against
+page images of both laws and of UU PDP on 2026-12-21; no lawyer has.
 
 ## What this means for the questions and the index
 
