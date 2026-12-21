@@ -2,7 +2,7 @@
 
 A bilingual (Indonesian and English) assistant that answers questions about Indonesia's
 Personal Data Protection Law, **UU No. 27 Tahun 2022 (UU PDP)**, and is asked to cite the
-articles it relies on, with retrieval and generation measured, not assumed: a 60-question
+articles it relies on. Retrieval and answers are measured, not assumed: a 60-question
 golden set, 18 retrieval setups, each scored on retrieval and on answers, citations checked
 in code, answers scored by [llm-evalkit](https://github.com/Julminus/llm-evalkit), and an
 evaluation gate in CI. Claude Code wrote the code, the tests and this README, and Claude
@@ -21,16 +21,12 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 
 | At a glance | | Source |
 |---|---|---|
-| Default setup (clause chunks, dense retrieval, qwen2.5:7b) | answers **0.72** of the 60 golden questions with citations that all exist in the law and include an expected ("gold") article (4,096-token context; 0.73 at the matrix's 8,192); refuses **10 of 10** off-topic questions | [Answers](#answers-with-citations-measured) |
+| Default setup (clause chunks, dense retrieval, qwen2.5:7b) | answers **43 of the 60** golden questions (0.72) with citations that all exist in the law and include an expected ("gold") article (4,096-token context; 0.73 at the matrix's 8,192); refuses **10 of 10** off-topic questions | [Answers](#answers-with-citations-measured) |
 | Retrieval | a gold article in the top 3 for **0.83** of the 60 (clause chunks, dense) | [Retrieval](#retrieval-measured-on-60-questions) |
 | 18 setups (chunking × retriever × reranker) | none significantly better than the default on 60 questions; all six 512-word-window setups answer significantly worse (0.40 to 0.55) | [Matrix](#the-experiment-matrix) |
 | What faithfulness scores miss | **4 of the 5** worst answers scored 4 or 5 of 5 on faithfulness: faithful to their context, which was the wrong part of the law or the wrong chunk; code checks catch citations to clauses that don't exist, but not a real clause cited for the wrong point | [Five worst answers](#where-it-goes-wrong-the-five-worst-answers) |
 | Whole-article context and a cited-sentences prompt, each against the matrix's pick on 40 new questions written and committed first | "no detectable difference" for both (40 questions can't show a small gain) | [Details](#both-on-40-new-questions-measured) |
-| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
-| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
-| The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge to gemma3:12b doesn't close the gap (one other judge, 23 answers) | [Details](#the-same-check-with-another-judge-measured) |
-| A revised question for the judge (is the clause about the question asked?), developed on those 312 answers and tested on 297 fresh answers from three other generators (pre-registered) | "catches, but flags too many correct answers": caught **17 of 22** (17 needed) but flagged **13 of 113** fully correct answers (at most 11); S24o's question on the same answers: 16 of 22, 12 of 113 ("partial"); no measurable difference between the two; neither recommended as a screen | [Details](#a-revised-question-for-the-check-tested-on-fresh-answers) |
-| More shown to the judge (the other clauses the answer cites, and the clauses a cited one refers to), S24o's question unchanged, tested on 426 fresh answers from four other generators (pre-registered) | "catches, but flags too many correct answers": caught **41 of 45** (34 needed) but flagged **32 of 190** fully correct answers (at most 19); S24o's check on the same answers: 41 of 45, 27 of 190, the same verdict; the two can't be told apart (catches 1 against 1, flags 8 against 3, p = 0.23); no check recommended as a screen | [Details](#more-shown-to-the-judge-tested-on-fresh-answers) |
+| An LLM judge checking each cited clause against what the answer says (the wrong-point citations code can't catch), five pre-registered tests | **No version is recommended as a screen yet.** In sample it was "fit as a screen", on the threshold (caught **11 of 15** wrong-point citations); on 312 new answers it **did not replicate** (caught 14 of 23, at least 17 needed). Another judge, a revised question and more context didn't fix it: the last, on 426 fresh answers, caught **41 of 45** but flagged **32 of 190** fully correct answers (at most 19 allowed), and the original check did the same on those answers (41 of 45, 27 of 190) | [Each test](#the-citation-check-test-by-test) |
 
 ## In brief
 
@@ -54,6 +50,16 @@ besides those:
 - All 18 pre-registered tests (S24u waiting for its labels) on one page, nulls included, with the commits that show which rules provably came first: [`docs/preregistrations.md`](docs/preregistrations.md).
 - Every push re-scores a regression subset in CI from recorded model calls; the
   [diagram](#how-it-works) shows the pieces.
+
+### The citation check, test by test
+
+| Test | Result | Source |
+|---|---|---|
+| A judge checking each cited clause, from the law's text, against what the answer says (pre-registered, in sample) | "fit as a screen", on the threshold: caught **11 of 15** known wrong-point citations (at least 11 needed), flagged **15 of 172** answers the code checks call fully correct (limit 10%); by Claude's post hoc, non-blind reading, 10 of those 15 have real errors (7 wrong or incomplete answers, 3 right answers citing the wrong clause) | [Details](#a-check-of-what-an-answer-says-measured) |
+| The same check on 312 new answers nobody had read (three other generators), catch set made by code (pre-registered) | **did not replicate**: "partial", caught **14 of 23** answers citing no gold article (at least 17 needed), flagged **12 of 178** fully correct answers (6.7%, limit 10%); no longer recommended as a screen. By Claude's post hoc, non-blind reading all 23 cite a clause for the wrong point (one borderline), and 6 of the 12 flags are real errors | [Details](#the-same-check-on-answers-nobody-had-read-measured) |
+| The same check with another judge, gemma3:12b, on the same 312 answers (pre-registered; the answers already read) | "misses": caught **6 of 23** (at least 17 needed; qwen2.5:14b-8k caught 14), flagged **2 of 178**; it caught none of the answers qwen missed, so changing the judge to gemma3:12b doesn't close the gap (one other judge, 23 answers) | [Details](#the-same-check-with-another-judge-measured) |
+| A revised question for the judge (is the clause about the question asked?), developed on those 312 answers and tested on 297 fresh answers from three other generators (pre-registered) | "catches, but flags too many correct answers": caught **17 of 22** (17 needed) but flagged **13 of 113** fully correct answers (at most 11); the first test's question on the same answers: 16 of 22, 12 of 113 ("partial"); no measurable difference between the two; neither recommended as a screen | [Details](#a-revised-question-for-the-check-tested-on-fresh-answers) |
+| More shown to the judge (the other clauses the answer cites, and the clauses a cited one refers to), the first test's question unchanged, tested on 426 fresh answers from four other generators (pre-registered) | "catches, but flags too many correct answers": caught **41 of 45** (34 needed) but flagged **32 of 190** fully correct answers (at most 19); the first test's check on the same answers: 41 of 45, 27 of 190, the same verdict; the two can't be told apart (catches 1 against 1, flags 8 against 3, p = 0.23); no check recommended as a screen | [Details](#more-shown-to-the-judge-tested-on-fresh-answers) |
 
 ## The experiment matrix
 
