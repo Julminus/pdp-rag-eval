@@ -43,3 +43,19 @@ It can't catch a model that got worse; that needs a re-record, which is also how
 deliberate change gets its new baseline, in a commit a reviewer sees. The gate's database
 is the tests' scratch one (`pdp_test`), which it overwrites; don't run it at the same time
 as the tests.
+
+## What it doesn't see (added 2026-12-26)
+
+The gate compares the six measures in the table and nothing else, so "a change in the parser, the
+checks or the scoring shows as a changed number" holds only for a change that moves one of them.
+Tried on a scratch copy, with an exact in-memory search in place of pgvector, it still passes when:
+
+- the check that a citation was in the retrieved context always says yes, or always no;
+- the exact-format check always says no;
+- MRR, nDCG@10, hit@1, hit@5, hit@10 or the clause-level hit@3 are all zero;
+- the unanswerable set is cut from 10 questions to 1 (the refusal rate stays 1.00);
+- a measure is missing from `recorded.json`, or the file is `{}`: only the measures it names are
+  compared, which leaves the floors.
+
+Unit tests cover the first two, and MRR, nDCG, hit@1 and the clause-level hit@3. A diff that touches
+`gate/recorded.json` or `data/golden/` needs a reader.

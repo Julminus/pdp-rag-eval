@@ -34,8 +34,8 @@ read yet ([How this was built](#how-this-was-built), [Limits](#limits)).
 flowchart LR
     W[Wikisource<br/>proofread HTML] -->|fetch: numbering<br/>rebuilt from lists| T[data/uu-27-2022.txt]
     C[corrections.json] --> P
-    T --> P[law.parse<br/>76 Pasal, 156 ayat]
-    P --> S[structural<br/>one chunk per ayat]
+    T --> P[law.parse<br/>76 Pasal, 156 clauses]
+    P --> S[structural<br/>one chunk per clause]
     P --> F[fixed-256 / fixed-512<br/>word windows]
     S & F --> E[bge-m3 via Ollama<br/>1,024-d, cached]
     E --> V[(Postgres + pgvector<br/>HNSW, cosine)]
@@ -120,7 +120,8 @@ retrieve and 0.25 to 0.41 s to answer; the first request after a model load took
 
 The chat page shows the answer with each citation marked ✅ (in the law and retrieved),
 ⚠️ (in the law, not retrieved) or ❌ (not in the law), the retrieved clauses, and the
-timings. A link with `?q=...` asks on load.
+timings. Only citations in square brackets are read: an article named any other way, like
+"(Pasal 99)", is not checked and gets no mark. A link with `?q=...` asks on load.
 
 ## The experiment matrix
 
@@ -216,8 +217,9 @@ Every push re-scores a regression subset in CI: 20 golden and the 10 unanswerabl
 through the default setup, replayed from recorded model calls in [`gate/`](gate/), so it needs no
 GPU and no Ollama. It fails when any measure differs from
 [`gate/recorded.json`](gate/recorded.json), up or down, or when a change makes a prompt that
-wasn't recorded. It catches what code changes; it can't catch a model that got worse, which needs
-a re-record. [How it records, its floors and its numbers](docs/evaluation-gate.md).
+wasn't recorded. It catches a code change that moves one of its six measures; it doesn't measure
+whether citations were retrieved, and it can't catch a model that got worse, which needs a
+re-record. [How it records, its floors and its numbers](docs/evaluation-gate.md).
 
 The tests run in CI too: 301 pass with pgvector at `eec4309`, with 94% branch coverage.
 
