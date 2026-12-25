@@ -138,7 +138,7 @@ with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in
 
 | What | Number |
 |---|---|
-| The law, parsed | **76 articles (Pasal), 156 clauses (ayat)**, 16 chapters (BAB); every load checks the articles run 1 to 76 and each article's clauses 1 to n |
+| The law, parsed | **76 articles (Pasal), 156 clauses** (122 numbered ayat, and 34 articles without any, one clause each), 16 chapters (BAB); every load checks the articles run 1 to 76 and each article's clauses 1 to n |
 | Errors found in the transcription and corrected | **6**: 2 that change the numbering a citation relies on, 4 in the wording (below) |
 | Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
 | Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |

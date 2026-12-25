@@ -59,6 +59,9 @@ def test_check_validity_grounding_and_gold() -> None:
     assert row["gold_cited"]
     assert row["citation_precision"] == 0.5
     assert not row["refused"]
+    # another clause of a retrieved article wasn't retrieved itself
+    other = generate.check("[Pasal 20 ayat 1]", hits, LAW, gold={20})
+    assert (other["valid"], other["grounded"]) == (True, False)
     # ayat 1 exists but wasn't retrieved; Pasal 99 doesn't exist
     row = generate.check("[Pasal 20 ayat 1] [Pasal 99]", hits, LAW, gold={46})
     assert not row["valid"]

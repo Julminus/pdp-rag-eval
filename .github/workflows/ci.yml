@@ -57,7 +57,7 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked
+      - run: uv sync --locked --extra ui  # without it tests/test_ui.py skips
       - name: pytest (pgvector; a fake embedder, no Ollama)
         run: uv run pytest --cov --cov-report=term-missing
       - name: CLI smoke test, and the committed text parses into 76 articles
