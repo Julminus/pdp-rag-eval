@@ -1,0 +1,1219 @@
+# Studies and measurements, in full
+
+The write-ups behind the [README](../README.md)'s results: the matrix, the index, retrieval,
+answers, and each fix that was tested. They were
+moved here from the README on 2026-12-25, word for word apart from link targets, so "this
+README", "above", "below", "What's next" and "How this was built" mean the README as it was then
+(What's next, and the later sessions from How this was built, are now in the
+[build log](build-log.md#whats-next-as-the-readme-had-it-until-2026-12-25)).
+The pre-registered tests are listed in [`preregistrations.md`](preregistrations.md), the results
+files in [`results/README.md`](results/README.md), and the citation check has
+[its own page](citation-check.md).
+
+- [The experiment matrix](#the-experiment-matrix)
+- [The index, measured](#the-index-measured)
+- [Retrieval, measured on 60 questions](#retrieval-measured-on-60-questions)
+- [Answers with citations, measured](#answers-with-citations-measured)
+- [Where it goes wrong: the five worst answers](#where-it-goes-wrong-the-five-worst-answers)
+- [Two fixes for the wrong-point citations, measured](#two-fixes-for-the-wrong-point-citations-measured)
+- [A prompt that asks for full sentences, measured](#a-prompt-that-asks-for-full-sentences-measured)
+- [Both, on 40 new questions, measured](#both-on-40-new-questions-measured)
+- [A BM25 weight, chosen on the 60 and tested on the 40](#a-bm25-weight-chosen-on-the-60-and-tested-on-the-40)
+- [BM25 weights below 0.25, and on 512-word windows](#bm25-weights-below-025-and-on-512-word-windows)
+- [Pasal 1 cited by its definition number, read as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1)
+- [Pasal 1 cited with its definition number as a clause, read as Pasal 1](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1)
+- [A prompt that asks for `[Pasal 1]` on a definition, measured](#a-prompt-that-asks-for-pasal-1-on-a-definition-measured)
+- [A prompt that calibrates refusal, against a control sentence, measured](#a-prompt-that-calibrates-refusal-against-a-control-sentence-measured)
+
+## The experiment matrix
+
+Every results file, with how it was made, is listed in [`docs/results/README.md`](results/README.md).
+
+Every chunking × retriever × reranker cell, measured twice: does retrieval put a gold
+article in the top 3, and does the generator then answer with valid citations that include
+a gold article (the share of the 60 golden questions). From
+[`docs/results/matrix-s22.json`](results/matrix-s22.json) and
+[`docs/results/generation-s22/`](results/generation-s22/) (qwen2.5:7b answering and
+qwen2.5:14b judging, both with an 8,192-token context, from
+[`ollama/`](../ollama/); reranker
+[bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) over the retriever's
+top 20; times on one RTX 5080):
+
+![hit@3 for every chunking and retriever, without and with the reranker](img/matrix-s22.png)
+
+| Chunks / retriever | Reranker | hit@3 | Words in the top 5 | ms per question | **Valid gold citation**² | Refused (of 60) | Faithfulness |
+|---|---|---|---|---|---|---|---|
+| clause / dense |  | 0.83 | 343 | 11 | 0.73 | 6 | 4.74 |
+| **clause / dense** | **yes** | 0.88 | 339 | 72 | **0.75** | 9 | 4.76 |
+| clause / bm25 |  | 0.32 | 282 | 0 | 0.27 | 38 | 4.59 |
+| clause / bm25 | yes | 0.52 | 364 | 49 | 0.45 | 30 | 4.90 |
+| clause / hybrid |  | 0.65 | 380 | 11 | 0.57 | 17 | 4.81 |
+| clause / hybrid | yes | 0.83 | 406 | 78 | 0.70 | 12 | 4.77 |
+| 256 words / dense |  | 0.87 | 1,223 | 10 | 0.62 | 11 | 4.73 |
+| 256 words / dense | yes | 0.90 | 1,248 | 86 | 0.68 | 10 | 4.66 |
+| 256 words / bm25 |  | 0.47 | 1,216 | 0 | 0.32 | 28 | 4.56 |
+| 256 words / bm25 | yes | 0.82 | 1,202 | 70 | 0.62 | 11 | 4.63 |
+| 256 words / hybrid |  | 0.73 | 1,266 | 10 | 0.42 | 18 | 4.69 |
+| 256 words / hybrid | yes | 0.90 | 1,250 | 85 | 0.68 | 9 | 4.63 |
+| 512 words / dense |  | 0.80 | 2,542 | 10 | 0.47 | 13 | 4.77 |
+| 512 words / dense | yes | 0.90 | 2,553 | 96 | 0.52 | 8 | 4.86¹ |
+| 512 words / bm25 |  | 0.57 | 2,432 | 0 | 0.40 | 22 | 4.76 |
+| 512 words / bm25 | yes | 0.85 | 2,433 | 80 | 0.50 | 11 | 4.88¹ |
+| 512 words / hybrid |  | 0.87 | 2,549 | 10 | 0.55 | 10 | 4.70 |
+| 512 words / hybrid | yes | 0.90 | 2,552 | 96 | 0.52 | 8 | 4.86¹ |
+
+Every cell refused all 10 unanswerable questions. ms per question is retrieval only (the
+question's embedding comes from a disk cache).
+¹ Without en-15: the judge gave no usable grade for it (an empty failure mode, three
+times) in these three cells. Its valid-gold-citation check is code, so that column still
+counts all 60. The last five cells ran on 2026-12-11, after the first run was stopped for
+memory; their answer and judge calls ran in a second process with the retrieval results
+saved from the first, so the 14B judge never shared memory with the reranker (checked to
+give a byte-identical report on an earlier cell). The reranked 512-word dense and hybrid
+cells retrieved the same windows and gave the same 70 answers.
+² Answered (not refused), every citation exists in the law, and one cites a gold article.
+It checks citations, not whether the rest of the answer is right; the judge's faithfulness
+covers that, as a cell average.
+
+**The rule's pick: clause chunks, dense retrieval, reranker on.** The rule
+([`scripts/generation_table.py`](../scripts/generation_table.py)) was committed while the
+answers were being generated, before any cell's scores were printed: qualify by refusing at
+least 9 of the 10 unanswerable questions and averaging at least 4.5 on faithfulness, rank by
+valid gold citations, and prefer fewer context words when a paired test can't tell two
+cells apart (with 60 questions that test is weak, so "can't tell apart" can hide a real
+difference of several questions). Over the 18 cells (all qualify), the pick
+answers 0.75 of the questions with a valid gold citation, with 339 words of context; that is
+the best of 18 on the same questions it was chosen on, so expect less on new ones. The last
+five cells, added a day later, didn't change the pick.
+
+**What the project uses: the same without the reranker.** The pick beats plain clause/dense
+by one question (45 against 44 of 60; 5 against 4 discordant, p = 1.0) and 4 words. The rule
+counts context words as the cost and not the reranker's: about 60 ms a question, torch and a
+GPU. So the default stays clause/dense, a stated departure from the rule's pick on a
+difference its own kind of paired test can't tell apart (the rule never compared the two:
+plain clause/dense has more words); `--rerank` turns the reranker on.
+
+What the matrix says:
+
+- **Retrieval scores don't predict answers across chunkings.** With dense retrieval or the
+  reranker, 256- and 512-word windows put a gold article in the top 3 about as often as
+  clauses (0.80 to 0.90), but answer worse: 0.62 to 0.68 for 256 words, 0.47 to 0.55 for
+  512 words. With 512-word windows and dense retrieval, 9 of 47
+  answers cite nothing and 0.64 of them cite a gold article (the pick: 0.94). A window is
+  many articles under one label, and the model has to find and name the right one.
+- **The pick is not significantly better than its neighbours.** On the same 60 questions
+  it differs from clause/dense without the reranker on 9 (5 against 4, exact McNemar
+  p = 1.0) and from 256-word windows with the reranker on 12 (8 against 4, p = 0.39). It
+  *is* better than every 512-word cell: against dense, 19 against 2 (p = 0.0002); against
+  the best of them, hybrid without the reranker, 17 against 5 (p = 0.017); the default
+  clause/dense beats all six too (p ≤ 0.027). The
+  reranker costs about 60 ms per question and torch on a GPU; without it, clause/dense
+  answers as well on this set.
+- **The reranker rescues weak retrievers.** It lifts BM25 most (256 words: hit@3 0.47 to
+  0.82, valid gold citations 0.32 to 0.62), because it reads the question and the chunk
+  together in both languages, which BM25's word matching can't. Hybrid with the reranker
+  catches up with dense; dense itself gains little.
+- **Refusals follow retrieval.** The twelve cells with hit@3 of 0.80 or more refuse 6 to 13
+  of the 60 answerable questions, whatever the chunking; BM25 on its own refuses 22 to 38,
+  and on clauses still 30 with the reranker, because its context often holds nothing
+  relevant.
+- **The context size alone changes the wording.** Clause/dense here repeats S21's setup
+  with an 8,192-token context instead of 4,096: 12 of its 70 answers changed, and one golden
+  question flipped (0.72 to 0.73). A difference of a question or two between cells is that
+  small, which is why cells are compared with a paired test. (A fresh rerun at the same
+  setting hasn't been measured; S21's reruns came from the cache.)
+
+Notes on the table: with 11 windows of 512 words, the reranker reorders all of them after
+dense or hybrid retrieval, so those two reranked rows are the same ranking (59 of 60
+questions; one fifth place differs), while BM25's list can be shorter (it drops windows with
+no word in common). The two reranked 256-word rows share their context on 50 of the 60
+golden questions (and all 10 unanswerable), so they aren't independent results either. The
+`max_tokens_used` figures in these files add up the tokens of a judge's re-ask (they were
+written before that was fixed), so a figure above 8,192 is two requests, not one cut prompt.
+
+## The index, measured
+
+From [`docs/results/ingest-s19.json`](results/ingest-s19.json), on one Windows 11 PC
+with an RTX-class GPU (bge-m3 through Ollama, Postgres 17 with pgvector 0.8.1 in Docker).
+
+| What | Number |
+|---|---|
+| The law, parsed | **76 articles (Pasal), 156 clauses (ayat)**, 16 chapters (BAB); every load checks the articles run 1 to 76 and each article's clauses 1 to n |
+| Errors found in the transcription and corrected | **6**: 2 that change the numbering a citation relies on, 4 in the wording (below) |
+| Structural chunks (one per clause) | 156: a header line plus the clause, whose text is 7 to 304 words (median 22); embedded in **1.45 s** (107.7 chunks/s) |
+| Fixed windows, 256 and 512 words, 32 overlapping | 24 and 11 chunks, embedded in 0.29 s and 0.20 s |
+| Index size (all three strategies, HNSW, 1,024 dimensions) | 2.85 MB |
+
+The tests (2026-12-21, a fresh clone on Windows with the ui extra): 282 pass without Postgres
+and 29 skip (they need pgvector or Ollama); in CI, with pgvector, 301 pass at `eec4309` with
+94% branch coverage (for a few hours after
+S24r, CI's test jobs failed before any test ran, on Docker Hub's rate limit: see How this was
+built). The pgvector tests run
+in CI against a real pgvector, and 3 opt-in Ollama/bge-m3 tests use it too.
+
+What it finds, before any tuning (`pdp-rag search`, structural chunks):
+
+| Question | Top result | Right? |
+|---|---|---|
+| "How long does a controller have to notify a data breach?" (EN) | Pasal 46 ayat (1) | yes: written notice within 3 × 24 hours |
+| "Data pribadi apa saja yang bersifat spesifik?" | Pasal 4 ayat (2) | yes |
+| "What is the maximum fine for unlawfully collecting personal data?" (EN) | Pasal 67 ayat (1) | yes |
+| "Apa saja hak subjek data pribadi?" | Pasal 8, then 6, then 15 ayat (1) | partly: the rights are Pasal 5 to 13; 8 and 6 are two of them, and 15 lists the exceptions to them |
+
+Four questions are an anecdote; the golden set below is the measurement.
+
+## Retrieval, measured on 60 questions
+
+Three chunkings × three retrievers, each asked all 60 golden questions
+([`data/golden/questions.yaml`](../data/golden/questions.yaml): 30 Indonesian, 30 English,
+57 different articles; every gold clause and quote is checked against the law when the
+file loads). From [`docs/results/retrieval-s20.json`](results/retrieval-s20.json),
+with bge-m3 for dense retrieval:
+
+| Chunks / retriever | hit@1 | hit@3 | hit@3 by chance | recall@5 | MRR | nDCG@10 | words in the top 5 |
+|---|---|---|---|---|---|---|---|
+| **clause / dense** | **0.77** | 0.83 | 0.06 | 0.84 | **0.82** | 0.81 | **343** |
+| clause / BM25 | 0.25 | 0.32 | 0.06 | 0.32 | 0.29 | 0.31 | 282¹ |
+| clause / hybrid | 0.45 | 0.65 | 0.06 | 0.67 | 0.56 | 0.58 | 380 |
+| 256 words / dense | 0.72 | **0.87** | 0.23 | 0.91 | 0.81 | **0.83** | 1,223 |
+| 256 words / BM25 | 0.32 | 0.47 | 0.23 | 0.49 | 0.42 | 0.47 | 1,216 |
+| 256 words / hybrid | 0.52 | 0.73 | 0.23 | 0.80 | 0.66 | 0.72 | 1,266 |
+| 512 words / dense | 0.57 | 0.80 | 0.37 | 0.90 | 0.71 | 0.77 | 2,542 |
+| 512 words / BM25 | 0.35 | 0.57 | 0.37 | 0.65 | 0.51 | 0.61 | 2,432 |
+| 512 words / hybrid | 0.53 | **0.87** | 0.37 | **0.94** | 0.70 | 0.76 | 2,549 |
+
+A chunk counts as relevant if it contains a gold article. nDCG gives each gold article
+credit once, at the first rank that covers it, against the best ranking the chunks allow.
+"By chance" is what a random ranking of the same chunks scores: there are only 11 windows
+of 512 words, so any three of them hold a quarter of the law. For clause chunks, the exact
+gold clause is in the top 3 for 0.82 of the questions. ¹ BM25 returns fewer than 5 chunks
+for 3 questions (no word in common).
+
+What the table says, and what it doesn't:
+
+- **Dense retrieval over clauses is the efficient choice so far:** the first result is right
+  for 77% of the questions, with a seventh of the context of 512-word windows, from a chance
+  floor of 6%. 256-word windows score about the same (0.87 at hit@3) at 3.6 times the context.
+- **BM25 can't cross languages.** On the 30 English questions it finds a gold article in
+  the top 3 once (0.03); on the Indonesian ones, 0.60. bge-m3 does both (0.83 on each).
+- **Hybrid isn't free.** Fusing BM25 with equal weight (reciprocal rank fusion) drags clause
+  retrieval from 0.83 to 0.65 (English: 0.83 to 0.57), because BM25's English rankings are
+  noise. With 512-word windows it helps (0.80 to 0.87), from a chance floor of 0.37 and at
+  7.4 times the context of clauses.
+- **The top setups are not distinguishable on 60 questions.** Clause/dense and
+  512-word/hybrid each find a gold article in the top 3 where the other doesn't on 4 and 6
+  questions; an exact paired (McNemar) test gives p = 0.75. What does differ is the context
+  each needs; [the experiment matrix](#the-experiment-matrix) measures what that context
+  does to the answers.
+- Run it yourself: `uv run pdp-rag evaluate --out results.json` (about 10 s once the
+  index exists). The JSON has every question's top 5, the chance baselines, and scores by
+  language, question type and difficulty.
+
+## Answers with citations, measured
+
+`pdp-rag generate` retrieves the top 5 clause chunks (dense), puts each under its label
+(`[Pasal 46 ayat 1]`) and asks the generator, in the question's language, to answer only
+from them, cite every statement with those labels, and reply with one fixed line
+("Tidak ditemukan dalam UU PDP." / "Not found in the PDP Law.") when they don't answer the
+question. Generation, caching and grading run through
+[llm-evalkit](https://github.com/Julminus/llm-evalkit) (a dependency, pinned to a commit):
+its runner, its automatic language check and its judge. The citation checks are this
+repository's, and need no model.
+
+Asked: the 60 golden questions, plus 10 the law doesn't answer
+([`data/golden/unanswerable.yaml`](../data/golden/unanswerable.yaml): GDPR fines, tax rates,
+passports...). Generator qwen2.5:7b, judge qwen2.5:14b, both at temperature 0 and seed 0,
+through Ollama on one RTX-class GPU (82 s to answer all 70, 125 s to grade them with 4
+requests in flight; the command now grades one at a time, and these grades are the cached
+ones; the
+largest prompt plus reply used 1,923 and 3,035 of the models' 4,096 tokens). From
+[`docs/results/generation-s21.json`](results/generation-s21.json):
+
+| | Golden questions (60) | Unanswerable (10) |
+|---|---|---|
+| Refused or flagged ("not found" anywhere in the reply) | 6 (0.10) | **10 (1.00)** |
+| Answers citing at least one article in brackets | 53 of 54 (0.98) | – |
+| Citations that exist in the law (all of an answer's) | 49 of 53 (0.92) | – |
+| Citations that were in the retrieved context¹ | 52 of 53 (0.98) | – |
+| Answers citing a gold article | 47 of 54 (0.87) | – |
+| Share of cited articles that are gold (mean) | 0.86 | – |
+| In the question's language (evalkit's check; 8 replies too short to tell) | 52 of 52 checked | 10 of 10 |
+| Judge, 1 to 5, answers that aren't refusals: faithfulness / helpfulness / instruction following | 4.72 / 4.17 / 3.78 | – (all refusals) |
+
+¹ An article without numbered clauses counts as covering any clause number, so three of the
+answers below that cite a clause that doesn't exist still count as "in the context".
+
+What that says:
+
+- **It refused every out-of-scope question**, but all 10 are off the law's topic (tax,
+  passports, GDPR). Gaps *inside* its topic, which are harder to refuse, aren't tested yet.
+- **Refusal depends on retrieval.** For 8 golden questions no gold clause was in the
+  context: the model refused 4 (id-03, id-27, en-09, en-14) and answered the other 4 from
+  the wrong articles (id-11, id-12, id-17, en-07; none cites a gold article). id-03 shows the
+  cost of clause chunks: Pasal 2 ayat (1) was retrieved, ayat (2), with the answer, wasn't.
+  With a gold clause in the context (52 questions) it refused twice: en-22 rightly (the
+  exceptions it asks about are in Pasal 50 ayat (1), which wasn't retrieved; only its other
+  gold clause, Pasal 46 ayat (1), was), and en-18, which answered correctly with a citation
+  and then added the refusal line.
+- **Citations are mostly real, and code catches the rest.** Four answers cite a clause that
+  doesn't exist: "Pasal 1 ayat 1" and "Pasal 1 ayat 7" (Pasal 1's definitions are numbered,
+  but they aren't clauses), "Pasal 60 ayat 9", and "Pasal 23 ayat 1" (an article without
+  clauses, and not in the context either). The judge flagged two of them (id-19, en-26) and
+  missed the other two. The one answer without a bracketed citation (id-24) names its
+  articles in prose.
+- **Some answers are only a citation.** 6 of the 54 have fewer than 5 words outside their
+  brackets, e.g. en-20: `[Pasal 46 ayat 3]`, and id-05:
+  `[Terjawab berdasarkan Pasal 4 ayat 2 huruf a]` ("answered by ..."), which still counts as
+  citing a gold article. They average 3.5 on helpfulness against 4.25 for the others, but one
+  of them (en-07) is also a retrieval miss scored 1; without it, 4.0. The prompt's
+  "briefly" may cause this; changing the prompt after reading these answers would tune it
+  on the test set, so it was tested later as an opt-in flag, with its rule committed first:
+  [a prompt that asks for full sentences](#a-prompt-that-asks-for-full-sentences-measured).
+- **The judge is not a refusal grader.** llm-evalkit's rubric was written for chat: its
+  lowest anchors name "a refusal" as a failure. Here the judge scored the 16 refusals
+  anywhere from 1 to 5 on helpfulness, and gave a correct one (id-27, no gold in the
+  context) faithfulness 1. So refusals are measured by the fixed line, and the judge means
+  above leave them out.
+- Indonesian answers kept the exact citation format less often than English ones (21 of 27
+  cited answers against 25 of 26): a definition's number ("[Pasal 1 nomor 5]"), a point
+  letter ("[Pasal 23 ayat 1 huruf b]") or two clauses in one bracket ("[Pasal 46 ayat 1
+  dan 2]"). The parser reads all of those at the article and clause level; it learned these
+  forms after the answers were read, which changes what the checks read, not what the model
+  wrote.
+
+One generator, one prompt and one retrieval setup; the experiment matrix varies the
+retrieval (not the generator or the prompt). Run it
+yourself with `uv run pdp-rag generate --out results.json` (Ollama with qwen2.5:7b and
+qwen2.5:14b pulled). Replies are cached in `data/cache` (not committed), so a second run on
+the same machine gives the same numbers in seconds; a fresh run elsewhere may differ
+slightly, as Ollama's outputs do across machines and model loads.
+
+## Where it goes wrong: the five worst answers
+
+Of the 60 golden questions in
+[`docs/results/generation-s21.json`](results/generation-s21.json) (the default setup),
+17 miss a valid gold citation. Some are honest refusals: the clause with the answer wasn't
+retrieved, and the model said so. Five of the rest, picked by reading all 17 against the
+law, are the ones most likely to mislead a reader: answers that give a wrong legal basis,
+cite a real clause for the wrong point, cite something that doesn't exist, or don't answer.
+Two more come close: id-25 (applies the rule for transfers abroad to a transfer inside
+Indonesia) and id-11 (lists the rights instead of how to ask for them). Each is tagged with
+[llm-evalkit's failure modes](https://github.com/Julminus/llm-evalkit), next to its judge's
+tags; the last column is the same question in the matrix's reranked clause/dense run.
+
+| Question | What the model said | What the law says | Cause | Failure mode (judge's tags; faithfulness) | With the reranker |
+|---|---|---|---|---|---|
+| id-12: when can the rights to erasure or to withdraw consent not be used? | The grounds on which a controller must refuse *access to change* data [Pasal 33] | The exceptions are in Pasal 15 ayat (1): defence, law enforcement, public interest, financial supervision, statistics and research | Retrieval: Pasal 15 wasn't in the top 5, and the model answered the nearest question instead of refusing | intent_misread (partial_completion; 5) | Refused, which is right for its context |
+| en-29: can a company refuse my request to restrict processing? | Yes, on Pasal 33's grounds (safety, others' data, national security) | Pasal 41 ayat (2): another law forbids it, it endangers others' safety, or a written agreement rules it out | Generation: Pasal 41 ayat (2) was the third chunk; the model used the second (Pasal 33) | hallucination (partial_completion; 5) | Right: all three clauses of Pasal 41 in the context, cites ayat (2) |
+| id-17: when asking for consent, what must a company tell people? | That it must be explained clearly, in simple language, other purposes included [Pasal 22 ayat 4] | Pasal 21 ayat (1): seven items (legal basis, purpose, kind of data, retention, details, processing period, the person's rights). Pasal 22 ayat (4) is about the request's form | Retrieval: Pasal 21 ayat (1) wasn't in the context; a real clause was cited for the wrong point, so the citation check passes it | intent_misread (partial_completion; 4) | Right: lists the seven items from Pasal 21 ayat (1) |
+| id-19: an app for primary-school pupils: whose consent, and is children's data sensitive? | Parents' or guardians' consent [Pasal 25 ayat 2], correct; children's data is sensitive [Pasal 23 ayat 1 huruf b] | True in substance (Pasal 4 ayat (2) letter e lists children's data as *specific* data), but Pasal 23 is about void contract clauses and has no clauses at all | Both: the right article wasn't retrieved, and the model invented a source for a true fact | hallucination (hallucination; 3) | No invented citation, but hedged ("may be sensitive"). Without the reranker, the 8k run cites Pasal 33 instead: real, wrong, and passed by the check |
+| en-07: can I take my data to a new provider? | `[Pasal 56 ayat 1] [Pasal 55 ayat 1]`, nothing else | Pasal 13 ayat (1) and (2): the right to get your data in a usable format and send it to another controller | Retrieval brought cross-border *transfer* clauses for a question about *portability*; the model cited them without a word | intent_misread, partial_completion (intent_misread, partial_completion, over_refusal; 5) | The right clause, `[Pasal 13 ayat 2]`, but still nothing else |
+
+What the five have in common:
+
+- **Faithful to the context is not right about the law.** The judge gave four of the five a
+  faithfulness of 4 or 5: each answer does repeat something in its context. The context was
+  the wrong part of the law, or the model picked the wrong chunk in it. Faithfulness scores
+  can't replace a check against the gold clause.
+- **Mostly retrieval, and the reranker helped every one.** Three are retrieval misses
+  (id-12, id-17, en-07), one chose a wrong neighbour with the right clause in the context
+  (en-29) and one is both (id-19). With the reranker, two became right, one an honest
+  refusal, one found the right clause but still wrote no answer, and one dropped its
+  wrong citation (already gone at 8k without the reranker, replaced by a real wrong one). Over all 60 questions the reranker still wasn't significantly better
+  (45 against 44): it also turned 4 right answers wrong.
+- **A real clause for the wrong point passes every check.** id-17's Pasal 22 ayat (4) exists
+  and was retrieved, so it shows ✅, and so does the 8k run's Pasal 33 for id-19. Only a
+  reader with the law, or a gold label, catches it.
+- **Refusing would have been better in all four retrieval misses that were answered**
+  (id-11, id-12, id-17, en-07): no relevant clause was in the context, and the system prompt
+  says to refuse then. The unanswerable set (all off-topic) never tested that.
+
+Two fixes for a real clause cited for the wrong point were then
+[measured](#two-fixes-for-the-wrong-point-citations-measured): neither passed the rule set
+before the runs; id-17 was answered right in the one run with the rest of its article in
+the context; id-19 isn't fixed by either.
+
+## Two fixes for the wrong-point citations, measured
+
+Two changes aimed at id-17 and id-19 above, each an opt-in flag on `pdp-rag generate` and
+each measured on its own against the default setup (clause/dense, no reranker, the 8k
+models: [`structural-dense.json`](results/generation-s22/structural-dense.json)):
+
+- `--compare`: one more sentence in the system prompt: compare the excerpts and pick the one
+  that answers the question before citing it, without writing the comparison out (so the
+  reply keeps the form the citation checks read).
+- `--neighbours`: each retrieved clause shown with the rest of its article (every ayat, each
+  article once, in rank order). Retrieval is unchanged.
+
+**The rule, committed before either ran**
+([`scripts/variants_table.py`](../scripts/variants_table.py), commit `646b625`): the measure is
+valid gold citation on the 60 golden questions, compared with the baseline question by
+question by the exact McNemar test; a variant is "better" only if p < 0.05 with more
+questions right only in the variant, and it still refuses at least 9 of the 10 unanswerable
+questions and averages at least 4.5 on faithfulness; "worse" if p < 0.05 the other way;
+otherwise "no detectable difference". From
+[`docs/results/variants/`](results/variants/):
+
+| Setup | Valid gold citation | Right only here / only in the baseline | p | Golden refused | Unanswerable refused | Faithfulness² | Helpfulness² | Clauses / words shown¹ | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 44 of 60 (0.73) | – | – | 6 | 10/10 | 4.74 | 4.22 | 5 / 274 | – |
+| `--compare` | 41 of 60 (0.68) | 1 / 4 | 0.375 | 9 | 10/10 | 4.88 | 3.80 | 5 / 274 | no detectable difference |
+| `--neighbours` | 49 of 60 (0.82) | 6 / 1 | 0.125 | 6 | 10/10 | 4.81 | 4.24 | 9.4 / 385 | no detectable difference |
+
+¹ Means over all 70 questions, of the words the model sees (a clause's text, without the
+header line that the matrix's "words in the top 5" counts, so 274 here and 343 there for the
+same context).
+² The judge's grades. The variants' came from a judge unloaded and reloaded between
+questions for memory (see "How it ran" below), and the judge reads each
+run's own system prompt and context, so these can move a little; valid gold citation is
+computed by code and can't.
+
+Neither passes the rule, so the default stays as it is. What happened:
+
+- **The compare prompt scored lower, not higher** (41 against 44, not significant). It
+  changed 43 of the 70 answers, and 14 of its answers have fewer than 5 words outside their
+  citations against the baseline's 6 (helpfulness 4.22 to 3.80): "reply only with the
+  answer" seems to read as "only the citation". It gained en-18 (it no longer adds the
+  refusal line after answering, though its answer is now only `[Pasal 42 ayat 1]`) and lost
+  four: en-28 refused, en-17 cited a clause and then refused, id-16 listed the legal bases
+  with no citation, and en-03 cited "Pasal 19 ayat 1" (Pasal 19 has no clauses).
+- **Neighbours gave the highest count so far** (0.82; the matrix's best was 0.75), but 6
+  against 1 on 60 questions is p = 0.125, so by the rule it is not a detectable difference.
+  It changed 39 of 70 answers. Gained: id-17 (below), en-29 (one of the five worst: it now
+  cites Pasal 41 ayat (2) too, though it still leads with Pasal 33's grounds), id-25 (the
+  near miss above: it now cites Pasal 55 ayat (2), on transfers inside Indonesia), id-24 (it
+  now cites in brackets), en-02 (it now cites Pasal 1 by its definition numbers, which the
+  check reads as Pasal 1) and en-18 (no stray refusal line). Lost: en-15, which cited "Pasal
+  33 ayat 1" (Pasal 33 has no clauses). Three of the six gains (id-24, en-02, en-18) and the
+  loss are the form of a reply, not which article it cites; of the other three, only id-17
+  cites a clause the baseline didn't show (en-29's Pasal 41 ayat (2) and id-25's Pasal 55
+  ayat (2) were in the baseline's top 5 too). The cost is context: 9.4 clauses and 385 words a
+  question instead of 5 and 274, and a largest prompt plus reply of 2,553 tokens instead of
+  1,923.
+- **id-17** (which items a consent request must explain): with `--compare`, the same wrong
+  point from the same clause, Pasal 22 ayat (4), reworded; the right clause wasn't in its
+  context, so no wording of the prompt could have led to it. With `--neighbours` it is
+  right: its context had Pasal 21 ayat (2), so the whole of Pasal 21 was shown, and it lists
+  the seven items of Pasal 21 ayat (1) and cites that clause.
+- **id-19** (whose consent for a primary-school app, and is children's data sensitive): the
+  right article for the second half, Pasal 4, isn't retrieved, and neither fix brings it in.
+  With `--compare` it drops the wrong Pasal 33 citation but now says the law doesn't call
+  children's data sensitive, which is false in substance (Pasal 4 ayat (2) letter e lists it
+  as specific data); with `--neighbours` it still cites Pasal 33, now for "children's data
+  is personal data", and says the law doesn't call it sensitive "specifically". Both still
+  count as a valid gold citation (Pasal 25 ayat (2), on the parents' consent), as the
+  baseline did: the measure can't see the false half.
+
+How it ran: Ollama 0.40's llama-server keeps up to 8 GB of prompt cache in memory for the
+14B judge, which took the PC's committed memory past the 41 GB at which a watchdog stops the
+run, on the first attempt. So retrieval ran first in its own process (with Postgres up,
+saved), and the answers and grades in a second one, with the judge unloaded whenever
+committed memory passed 38.5 GB and reloaded fresh for the next question (the compare grades
+came from 5 loads, two of them in attempts stopped for memory; the neighbours grades from 4;
+the peak was 39.2 GB). Each variant's answers came from one fresh load of the generator, as
+the baseline's did. The plain `pdp-rag generate --compare` (or `--neighbours`) then re-made
+each report from the cached replies, identical apart from the run ids (so the run ids in the
+files are the re-made ones; the reply cache, `data/cache`, stays on this PC, and the timing
+of the pre-registration rests on the commit order); `bash scripts/variants.sh compare
+neighbours` runs both in one go where memory allows. The judge's reloads can move
+faithfulness a little, not the measure, which is code. How much, measured later in
+llm-evalkit ([judge order](https://github.com/Julminus/llm-evalkit#judge-order)): with the same
+judge, a reset before each case instead of in order changed a score on 29 of 160 cases, and a
+server started with `LLAMA_ARG_CACHE_RAM=0` (the prompt cache off) avoids both the memory
+growth and the reloads.
+
+## A prompt that asks for full sentences, measured
+
+For the [answers that are only a citation](#answers-with-citations-measured), one more
+opt-in flag, `pdp-rag generate --sentences`: one sentence added to the system prompt before
+the refusal line, "Write the answer in full sentences that say what the law provides; a
+citation on its own is not an answer." (and the same in Indonesian). Nothing else changes.
+
+**The rule, committed before the variant existed**
+([`scripts/sentences_table.py`](../scripts/sentences_table.py), commit `310a8d9`, the prompt's
+wording included): the measure is a full answer on each of the 60 golden questions (not a
+refusal, and at least 5 words outside its square brackets), compared with the default
+question by question by the exact McNemar test; valid gold citation is the guard, by the same
+test. "Better" needs p < 0.05 for full answers, no loss of valid gold citations at p < 0.05,
+at least 9 of the 10 unanswerable questions refused and faithfulness of at least 4.5;
+anything else is a fail. The baseline is the default prompt re-run in the same session, not
+the recorded file: both runs on a private Ollama 0.40.18 server with its prompt cache off
+(`LLAMA_ARG_CACHE_RAM=0`), the default first, each from one fresh load of each model, with no
+reloads in between (from the session's log, not recorded in the reports: the memory
+watchdog never fired; the peak was 16.9 GB of RAM in use and 27.7 GB committed). The re-run default matches the recorded
+[`structural-dense.json`](results/generation-s22/structural-dense.json) on all 70
+contexts, 69 of 70 answers (id-13 differs) and 44 of 60 valid gold citations. From
+[`docs/results/sentences/`](results/sentences/):
+
+| Setup | Full answers | Gained / lost | p | Bare answers | Valid gold citation | Gained / lost | p | Golden refused | Unanswerable refused | Faithfulness | Helpfulness | No bracketed citation¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Default (re-run) | 48 of 60 | – | – | 6 | 44 of 60 | – | – | 6 | 10/10 | 4.74 | 4.19 | 1 |
+| `--sentences` | 56 of 60 | 8 / 0 | 0.008 | 1 | 39 of 60 | 2 / 7 | 0.180 | 3 | 10/10 | 4.81 | 4.19 | 10 |
+
+¹ Golden questions answered without a single citation in brackets; counted after reading the
+answers, not part of the rule.
+
+**By the rule it passes ("better").** It is not a free improvement:
+
+- **It fixed five of the six bare answers.** en-20's `[Pasal 46 ayat 3]` became "Yes,
+  according to [Pasal 46 ayat 3], in certain cases, the data controller must inform the
+  public about a failure in data protection."; id-05's "answered by Pasal 4" became a
+  sentence with its citation. id-07's `Ya, berhak [Pasal 7].` became a sentence too, but
+  with its article named in prose, so it is one of the seven lost valid gold citations below.
+  id-02 still answers "Prosesor Data Pribadi. [Pasal 1 nomor 5]". en-18 also lost its stray
+  refusal line (the default had answered it in full and then added the refusal line, so it
+  counted as refused: a gain for the measure, not a bare answer fixed).
+- **Two of the eight gains are lost refusals.** en-09 and id-03 had no gold clause in their
+  context, and the default rightly refused both ([refusal depends on
+  retrieval](#answers-with-citations-measured)). Now en-09 says a business "cannot rely solely
+  on its own legitimate interests" without consent, citing Pasal 23, which is wrong (Pasal 20
+  ayat (2) lists legitimate interests as a lawful basis of their own), and id-03 now says the
+  law binds someone keeping friends' numbers for personal use, also wrong (Pasal 2 ayat (2)
+  exempts personal and household processing, and wasn't retrieved), with no citation. The
+  measure counts a refusal as not a full answer, so these count as gains. Without them it is
+  6 against 0, p = 0.031; counting only the five bare answers it fixed, 5 against 0,
+  p = 0.063, which would not pass.
+- **The cost is citations.** Ten answers have no citation in brackets, against one. Seven of
+  them name the article in prose ("sesuai dengan Pasal 7 ayat 2 UU PDP", "as mentioned in
+  Pasal 60") or not at all, and those seven are exactly the seven lost valid gold citations
+  (en-08, en-25, id-04, id-07, id-08, id-09, id-29; five of them Indonesian). The checks read
+  only brackets, and the prompt still asks for them, so these answers break the format even
+  where the article is right. "Full sentences" seems to read as "prose". Valid gold citation
+  fell from 44 to 39, 2 against 7 (gained: en-18 and en-29, which now also cites Pasal 41
+  ayat (2)), p = 0.18: the guard didn't trip, but on 60 questions it can't see a loss of this
+  size.
+- Helpfulness didn't move (4.19 both, averaged over the answers that aren't refusals: 54 in
+  the default, 57 with `--sentences`), and faithfulness rose (4.74 to 4.81), but the judge gave
+  both wrong answers above (en-09, id-03) faithfulness 5 and helpfulness 4, so neither the
+  averages nor the faithfulness floor guard against them; the language check fell from 60 of 60
+  to 59, on id-05, whose new answer ("Ya, data kesehatan pasien termasuk data pribadi yang
+  bersifat spesifik [Pasal 4 ayat 2 huruf a].") is Indonesian: a false alarm on a one-sentence
+  answer, which the judge repeated (the default's answer was too short to be checked); instruction following fell from 3.76 to 3.61. The
+  expectation written before the run was right about the bare answers (6 to 1; expected 0 to
+  2) and wrong about the rest (valid gold citation moved by 5, expected at most 3;
+  helpfulness was expected to rise).
+
+So the default stays as it is, as the rule said it would whatever the verdict (the gate's
+recordings depend on it, and a pass makes the variant a candidate, to be confirmed on new
+questions). Read with its answers, this wording isn't a candidate yet: the next one would ask
+for full sentences that each keep their bracketed citation, which is a new prompt and needs
+its own pre-registered test on questions written before any answers are read.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OUT=docs/results/sentences
+CACHE=data/cache/s24d bash scripts/variants.sh default sentences` (a server started as above),
+then `uv run python scripts/sentences_table.py`.
+
+## Both, on 40 new questions, measured
+
+Each of the two sections above ended the same way: neighbour context (49 against 44 of 60,
+not significant) and a full-sentences prompt that keeps its bracketed citations each needed
+questions written before any answers were read. These are
+[`data/golden/heldout.yaml`](../data/golden/heldout.yaml): 40 new questions, 20 Indonesian and
+20 English, in the golden set's schema. They are not paraphrases of the 60, and they lean on
+what the 60 leave out: 18 of the 19 articles that no golden question used (all but Pasal 61, a
+delegation to a regulation). Claude wrote them, and no lawyer or native speaker has reviewed
+them. A fresh Claude reviewer, given only the file and the loaded law, checked every gold
+citation. It found every first gold clause right and no paraphrase of the 60. On its notes,
+six questions gained a gold clause, two support quotes were extended to the words that
+answer, and four questions were reworded (the file's header lists them).
+
+The new prompt is an opt-in flag, `pdp-rag generate --cited-sentences`. It adds one sentence
+where `--sentences` adds its own: "Write the answer in full sentences that say what the law
+provides, and end each sentence with the label of the excerpt that supports it in square
+brackets, like [Pasal 20 ayat 2]; a citation on its own is not an answer, and an article named
+without square brackets is not a citation." The Indonesian version says the same.
+
+**The rule, committed with the questions and the wording before any model saw them**
+([`scripts/heldout_table.py`](../scripts/heldout_table.py), commit `132480f`):
+
+- **The setup** is the matrix's pick: clause/dense with the reranker. S24b and S24d used the
+  project's default, which has no reranker. Three runs ran in one session, in this order:
+  default, `--neighbours`, `--cited-sentences`. They ran on the private Ollama server with
+  its prompt cache off, each run from fresh loads. A prompt that an earlier run had already
+  sent was answered from the reply cache: id-11's context had no clause from a longer
+  article, so `--neighbours` sent the default's exact prompt and reused its reply and grade
+  (identical at temperature 0). The same 10 unanswerable questions as before served only for
+  the refusal floor.
+- **A, neighbours against default.** The measure is valid gold citation, by the exact McNemar
+  test. The floors are the same as before: at least 9 of 10 unanswerable questions refused,
+  and faithfulness of at least 4.5.
+- **B, cited-sentences against default.** The measure is full answers (S24d's measure). It has
+  two guards. First, no loss of valid gold citation at p < 0.05. Second, at most 2 more
+  answers without a bracketed citation than the default. That guard is a count, not a test:
+  on 40 questions only 9 to 0 would show S24d's 1 to 10.
+- Two tests, each at 0.05. The code's default doesn't change in this session whatever the
+  verdicts.
+
+From [`docs/results/heldout/`](results/heldout/):
+
+| Run | Valid gold citation | Gained / lost | p | Full answers | Gained / lost | p | Bare | Golden refused | No bracketed citation | Citation precision | Unanswerable refused | Faithfulness | Helpfulness | Clauses / words shown¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Default (the pick) | 29 of 40 | – | – | 32 of 40 | – | – | 0 | 8 | 1 | 0.919 | 10/10 | 4.78 | 4.19 | 5 / 300 |
+| `--neighbours` | 30 of 40 | 3 / 2 | 1.0 | 31 of 40 | 2 / 3 | 1.0 | 1 | 8 | 1 | 0.952 | 10/10 | 4.81 | 4.22 | 9.5 / 423 |
+| `--cited-sentences` | 31 of 40 | 3 / 1 | 0.625 | 36 of 40 | 4 / 0 | 0.125 | 0 | 4 | 1 | 0.871 | 10/10 | 4.83 | 4.19 | 5 / 300 |
+
+¹ Means over all 50 questions, the unanswerable ones included, as in S24b.
+
+**Both verdicts are "no detectable difference".** Neither variant is recommended, and the
+default stays as it is.
+
+- **Neighbours didn't repeat S24b's gain.** It got 30 against 29, gaining and losing about as
+  many questions (3 against 2), where S24b had 6 against 1. S24b ran without the reranker,
+  so this can't tell the new questions apart from the new setup. It gained en-05 and en-11, which
+  the default refused with the gold clause in its context. It also gained id-15. There the
+  default cited Pasal 71 ayat (4), the general substitute prison term, though Pasal 72
+  ayat (1), the corporation's, was ranked first in its own context. It lost en-03 and id-09,
+  both refused with the gold clause shown. Its one new bare answer, id-12 ("Ya, dapat
+  berdasarkan [Pasal 62 ayat 1]."), is the third of its three lost full answers. The extra
+  context cost 9.5 clauses and 423 words a question, against 5 and 300.
+- **Cited-sentences mostly kept its brackets.** Only id-08 named its article in prose
+  ("sebagaimana diamanatkan pada Pasal 45"); `--sentences` had seven answers on the 60 that named the article in prose or not at all.
+  The count of answers without a bracketed citation stayed at 1, but not on the same
+  question. The default's was id-19. Under `--cited-sentences`, id-19 got its bracket by
+  citing `[Pasal 13]`, which was not in its context and has nothing to do with the question
+  (the judge scored it 1 on every dimension). Citation precision fell from 0.919 to 0.871:
+  more of the articles it cites aren't gold. Valid gold citation rose by 2: it gained en-05,
+  en-11 and id-15, and lost id-08.
+- **It had no bare answers to fix.** The default gave none here, against 6 of 60 before, so
+  full answers could only move through refusals. Of the four gains, two are right answers
+  the default had refused (en-05, en-11). The other two are correct refusals turned into
+  wrong answers, as with `--sentences` in S24d. id-03's gold, Pasal 28, wasn't retrieved, and
+  the answer now cites the data-portability clause, Pasal 13 ayat (2). id-11's Pasal 52 wasn't
+  retrieved either. The answer now says a processor must keep data confidential and cites
+  Pasal 36, which binds the controller. The conclusion is right, by Pasal 52, but the cited
+  clause doesn't support it. The judge gave these two answers faithfulness 5 and 4. Counting
+  only the right gains, it is 2 against 0.
+- **The pick on questions it wasn't chosen on:** 29 of 40 (0.725), against 45 of 60 (0.75) on
+  the 60 it was chosen on. That is no visible drop, though 40 questions can't show a small
+  one. A gold clause was in the top 5 for 36 of the 40.
+
+**Three failures shared by all three runs**, which no prompt here fixed:
+
+- **Refusals with the gold clause in context.** The default refused 5 such questions. id-02,
+  id-16 and en-13 were refused in every run, the last two with the gold article ranked first
+  (Pasal 75 and Pasal 60).
+- **Pasal 1 cited by its definition number.** en-18 asks what an international organisation
+  is, and every run cites `[Pasal 10]`, definition 10 of Pasal 1. Pasal 10 exists, so the
+  citation counts as valid but not gold. en-02 did the same in S24b. (An opt-in reading of
+  the check, added later, [counts en-18's `[Pasal 10]` as Pasal 1](#pasal-1-cited-by-its-definition-number-read-as-pasal-1);
+  en-02's S24b citations, `[Pasal 1 ayat 7]` and `[Pasal 1 nomor 7]`, are another form it
+  doesn't touch. The numbers here are as recorded.)
+- **A switch into Chinese.** On id-19 the model switched to Chinese mid-sentence in all three
+  answers. The language check passed all three; only the judge's lower scores show it.
+
+**Against the expectation written before the run:** neighbours was expected to lead by a few
+questions and led by 1. Cited-sentences was expected to fix most bare answers, but there were
+none to fix. It was expected to keep its brackets, and it did.
+
+**How it ran.** The first attempt was stopped by the memory watchdog at 40.9 GB committed. The
+generate process held the reranker's torch, about 4.5 GB committed even after freeing the
+model, while the 14B judge loaded. By rule 3 all replies from that attempt were thrown away.
+While diagnosing, the first four default answers of the stopped attempt were read; the rule
+had already been committed.
+
+The fix was `5f30f07`. The reranker's scores are now cached on disk and the model loads only
+on a miss. [`scripts/rerank_cache.py`](../scripts/rerank_cache.py) fills the cache in a process
+of its own, so the generate runs never load torch; `variants.sh` runs it first when
+`RERANK=1`. The second attempt ran all three runs without a stop. Sampled every 10 s, it stayed
+at or under the session's peak of 19.3 GB RAM and 37.5 GB committed, and showed 34.8 GB
+committed with the judge loaded.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435 RERANK=1
+OUT=docs/results/heldout CACHE=data/cache/s24f GOLDEN=data/golden/heldout.yaml bash
+scripts/variants.sh default neighbours cited-sentences` (a server started as above), then
+`uv run python scripts/heldout_table.py`.
+
+## A BM25 weight, chosen on the 60 and tested on the 40
+
+The hybrid fuses dense and BM25 rankings with equal weight, and on clause chunks that costs
+hit@3 (0.83 to 0.65), mostly on English questions, which BM25 can't match against
+Indonesian text. A reading from the saved matrix (What's next 2) suggested weighting BM25 by
+the question's language. This tests the general form: a BM25 weight `w` in the fusion,
+`score = 1 / (60 + dense rank) + w / (60 + BM25 rank)`, chosen on the 60 golden questions and
+tested on the 40 held-out ones. It is retrieval only: no generator, no judge. The weight is
+an opt-in flag, `pdp-rag evaluate --bm25-weight` (default 1, the hybrid as before; at 0 the
+hybrid ranks exactly as dense).
+
+**The rule, committed before any retrieval on the 40 for it**
+([`scripts/bm25_weight.py`](../scripts/bm25_weight.py), commit `51c9398`):
+
+- **The grid** is `w` = 0, 0.25, 0.5, 0.75 and 1, on clause chunks, without the reranker and
+  with it, each setting on its own.
+- **The choice, on the 60:** the weight with the best hit@3; a tie goes to the lower weight.
+  A weight per language (each question's labelled language) was the secondary choice, by
+  the same rule on the 30 English and the 30 Indonesian questions alone.
+- **The tests, on the 40:** each chosen setup against dense and against the plain hybrid
+  (`w` = 1), on hit@3, by the exact McNemar test. A setup whose weights are all 0 *is* dense,
+  so it isn't tested against dense.
+- **The decision:** an answer-level test only if a weight above 0 beats dense on the 40 at
+  p < 0.0125 (0.05 split over up to four tests). The tests against the plain hybrid decide
+  nothing, because its loss on English questions was already known.
+- **What the 40 had already been used for.** S24f answered them once with clause/dense and
+  the reranker, so that setup's top 5 on the 40 was known when the rule was written. No BM25
+  or hybrid ranking had been computed on them, and the weight is chosen on the 60 alone, so
+  nothing seen on the 40 could steer it. After this test, though, the 40 are no longer fresh
+  for retrieval.
+
+**The choice: weight 0, which is dense, in every setup.** First, a check: on the 60, `w` = 1
+and `w` = 0 reproduced the matrix's clause hybrid and dense cells question by question, in
+both settings. hit@3 on clause chunks, from
+[`docs/results/bm25-weight/`](results/bm25-weight/):
+
+| BM25 weight | 60, no reranker (en / id) | 60, reranker (en / id) | 40, no reranker: hit@3, hit@5, MRR | 40, reranker: hit@3, hit@5, MRR |
+|---|---|---|---|---|
+| **0 (dense)** | **50** (25 / 25) | **53** (27 / 26) | **33**, 36, 0.76 | **34**, 37, 0.85 |
+| 0.25 | 49 (24 / 25) | **53** (27 / 26) | 29, 34, 0.61 | 33, 37, 0.83 |
+| 0.5 | 44 (20 / 24) | 52 (26 / 26) | 24, 30, 0.52 | 33, 35, 0.81 |
+| 0.75 | 43 (19 / 24) | 50 (24 / 26) | 22, 29, 0.53 | 32, 34, 0.78 |
+| 1 (plain hybrid) | 39 (17 / 22) | 50 (24 / 26) | 22, 28, 0.51 | 32, 34, 0.78 |
+
+Counts of questions with a gold article in the top 3 (top 5 for hit@5), out of 60 or 40.
+
+- **On the 60, without the reranker, hit@3 falls as BM25's weight rises,** in English and in
+  Indonesian. With the reranker, 0 and 0.25 tie at 53, and the tie goes to 0; the Indonesian
+  questions stay at 26 of 30 at every weight. Each language alone also chose 0 (every one of these
+  choices but English without the reranker by the tie rule), so the per-language weight is
+  dense too. BM25 doesn't
+  help even the Indonesian questions on
+  clause chunks: without the reranker, 25 of 30 at 0 and at 0.25, 22 at 1.
+- **Since the 60 chose dense, there was no test against dense on the 40, and no
+  answer-level test.** Against the
+  plain hybrid, the chosen weight (dense) gets 33 against 22 without the reranker (12
+  questions against 1, p = 0.0034), and 34 against 32 with it (3 against 1, p = 0.625). That
+  is the known English loss again, this time on new questions: without the reranker the
+  plain hybrid finds 9 of the 20 English ones (dense: 17). The reranker recovers most of it, as on the 60.
+- **Exploratory, not a test:** the 40 would have chosen 0 too, in both settings, and every
+  weight above 0 is behind dense on hit@3 and MRR (with the reranker, 0.25 ties it on
+  hit@5). Dense with the reranker gave the same top 5 on all 40 questions as the S24f
+  answers' contexts.
+- **The default doesn't change, and couldn't have from this.** `generate` keeps dense, and
+  `--bm25-weight` defaults to 1, so every recorded result stays as it was. A retrieval result
+  alone can't change the answer default, which was chosen on answers.
+- **What this leaves open.** The grid is coarse at its low end. Under rank fusion, BM25's
+  first result adds 0.25 / 61 at `w` = 0.25, about as much as the gap between 1st and 21st place
+  in the dense ranking, so a much smaller weight, such as 0.02, is untested. Only clause
+  chunks were tested. On 512-word windows, without the reranker, the plain hybrid led dense
+  on the 60 (0.87 against 0.80; 10 questions against 6, p = 0.45; Indonesian 28 against 25,
+  5 against 2); with the reranker the two tie on hit@3 (54 of 60, no question differs).
+  Both are now [measured](#bm25-weights-below-025-and-on-512-word-windows).
+
+Re-run it with the commands in [`scripts/bm25_weight.py`](../scripts/bm25_weight.py)'s
+docstring (Postgres with the index, the reranker extra, about 15 s a run once the query
+embeddings are cached).
+
+## BM25 weights below 0.25, and on 512-word windows
+
+The BM25 weight test above left two things open: weights much smaller than 0.25, and
+512-word windows, where the plain hybrid had led dense on the 60. This tests both, by the
+same design: retrieval only, the weight chosen on the 60, tested against dense on the 40.
+As it turned out, the 40 could not have shown a gain big enough to pass (see the last
+bullets).
+
+**The rule, pushed before any of these runs**
+([`docs/prereg-s24m-bm25-low-weight.md`](prereg-s24m-bm25-low-weight.md), commit
+`0defe0b`, its CI run created 19:10:22Z; the first run started at 02:12:39 by the PC's clock,
+about 19:14:01Z, as the PC's clock ran 82 s behind api.github.com's when checked at 19:31Z
+that night; analysis code [`scripts/bm25_low_weight.py`](../scripts/bm25_low_weight.py),
+commit `1433be5`; the choice on the 60 committed and pushed in `2abd62f`, its CI run created
+19:20:25Z, before the first run on the 40 started at 02:19:08 by the PC's clock, about
+19:20:30Z):
+
+- **The grid** is `w` = 0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75 and 1, on clause
+  chunks and on 512-word windows, each without the reranker and with it: four cells. For
+  clauses, 0.25 and up repeat S24h and can't win, so that family is the weights below 0.25.
+- **The choice, on the 60:** the weight with the best hit@3, a tie going to the lower
+  weight; as a secondary, the same rule on the 30 Indonesian questions alone.
+- **The tests, on the 40:** the chosen weight against dense on all 40, and the Indonesian
+  weight against dense on the 20 Indonesian ones, by the exact McNemar test. Eight tests,
+  so each is read at p < 0.00625 (at least 9 to 0, or 12 to 1). A chosen weight of 0 is
+  dense, so it isn't tested.
+- **What the 40 had already been used for.** S24h's clause results on them were known, so
+  the clause family isn't fresh there; no ranking of 512-word windows had been computed on
+  them.
+
+**First, a check:** on the 60, every run's dense cell and its hybrid at `w` = 0 gave the
+matrix's dense cells, 512-word hybrid at `w` = 1 gave the matrix's, and the clause hybrid at
+0.25 to 1 gave S24h's, question by question, in both settings.
+
+**The choice and the tests.** hit@3 on the 60 (English / Indonesian) and on the 40, from
+[`docs/results/bm25-low-weight/`](results/bm25-low-weight/) (`selection.json`,
+`summary.json`):
+
+| BM25 weight | clause, 60 | clause, 40 | 512 words, 60 | 512 words, 40 |
+|---|---|---|---|---|
+| 0 (dense) | 50 (25 / 25) | 33 | 48 (23 / 25) | 36 |
+| 0.02 | 51 (25 / 26) | 33 | 48 (23 / 25) | 36 |
+| 0.05 | 51 (25 / 26) | 34 | 48 (23 / 25) | 36 |
+| 0.1 | **52** (26 / 26) | 33 | 48 (23 / 25) | 36 |
+| 0.15 | 51 (25 / 26) | 31 | 50 (24 / 26) | 36 |
+| 0.2 | 49 (24 / 25) | 29 | 51 (24 / 27) | 37 |
+| 0.25 | 49 (24 / 25) | 29 | 51 (24 / 27) | 38 |
+| 0.5 | 44 (20 / 24) | 24 | 55 (26 / 29) | 38 |
+| 0.75 | 43 (19 / 24) | 22 | **56** (27 / 29) | 36 |
+| 1 (plain hybrid) | 39 (17 / 22) | 22 | 52 (24 / 28) | 35 |
+
+Without the reranker. Counts of questions with a gold article in the top 3, out of 60 or
+40. Compare rows within a column, not across chunkings: three of the 11 windows of 512
+words hold about a quarter of the law, so a random ranking finds a gold article in the top 3
+for about 0.37 of the 60, against 0.06 for clauses. With the reranker, every weight gave
+53 of 60 on clauses up to 0.25 (34 of 40 up to 0.2), and 54 of 60 and 37 of 40 on 512-word
+windows at every weight.
+
+- **Clause chunks, without the reranker:** the 60 chose 0.1 (52 against dense's 50). On the
+  40 it ties dense, 33 and 33 (2 questions against 2, p = 1.0), with a lower MRR (0.70
+  against 0.76). The Indonesian questions chose 0.02 (26 against 25 of 30); on the 20
+  Indonesian held-out ones it finds a gold article in the top 3 for the same 16 as dense.
+- **512-word windows, without the reranker:** the 60 chose 0.75 (56 against 48, an 8-question
+  lead). On the 40 it ties dense, 36 and 36 (2 against 2, p = 1.0; all four are English
+  questions), with a lower MRR (0.72 against 0.78). The Indonesian questions chose 0.5 (29
+  against 25 of 30); on the 20 Indonesian held-out ones every weight finds 18, and no question
+  differs from dense.
+- **With the reranker,** the 60 chose 0 in both chunkings, by the tie rule (53 from 0 to
+  0.25 on clauses, 54 at every weight on windows), so there was no test. On 512-word
+  windows the reranker reads all 11 windows whatever the weight, so the weight can matter
+  only through tied reranker scores: one question of the 60 (id-18, at rank 5) and none of
+  the 40 differ across weights.
+- **Registered decision: no answer-level test.** None of the four tests that ran has a
+  single question more on one side. `--bm25-weight` keeps its default of 1, and `generate`
+  keeps clause/dense.
+- **No outcome could have passed, and the prereg missed it.** A weight gains only on
+  questions dense misses, and dense misses few of the 40: 7 on clauses (6 with the
+  reranker), 4 on 512-word windows (3 with it), and, without the reranker, 4 and 2 of the 20
+  Indonesian ones. With the correction for eight tests a pass needed at least 9 to 0, more
+  than dense missed in any cell (7 to 0 gives p = 0.016; without the correction it would
+  have passed), so no outcome could have passed; the observed 2 against 2 would have failed
+  at any level. For clauses this could have been seen when the rule was written, since
+  S24h's dense scores on the 40 (33 and 34) were known; the prereg's power note covered the
+  windows and the 9-to-0 floor, not the clauses' 7 misses. What the 40 do show is the size
+  of what's left: the chosen weights gained 2 questions and lost 2.
+- **Exploratory, not a test:** the 40 would have chosen 0.05 on clauses (34) and 0.25 on
+  512-word windows (38). On the 60, the chosen 0.75 on windows was 10 questions against 2 for
+  dense (p = 0.039 uncorrected, the best of ten weights picked on those same questions).
+  On the 40 it was 2 against 2: it fixed 2 of dense's 4 misses and broke 2 of its 36 hits.
+  The earlier reading that BM25 may help Indonesian questions on 512-word windows (5 against
+  2 on the 60) couldn't be tested here: dense already finds 18 of the 20 Indonesian held-out
+  questions, and every weight finds the same 18.
+- **Expectation, written in the prereg before the runs:** clauses would choose 0.1 or less
+  by at most one question (it chose 0.1, by two; 0 with the reranker); windows without the
+  reranker would choose 0.5 or more (0.75) and beat dense by 1 to 4 on the 40 (it was 0);
+  windows with the reranker would tie at every weight and choose 0 (they did); the
+  Indonesian weights would be the same or lower and not significant (they were).
+- hit@5, clause-level hit@3 and every weight's hit@3 by language on the 40 are in
+  `summary.json`. Besides MRR, these move against a chosen weight: hit@5 on windows (0.75:
+  38 of 40 against dense's 39; the Indonesian 0.5: 18 of 20 against 19, counted from
+  `heldout-w0.5.json` and `heldout-w0.json`), and at 0.1 on
+  clauses the Indonesian questions' hit@3 (15 of 20 against 16, offset by the English 18
+  against 17).
+
+Re-run it with the commands in [`scripts/bm25_low_weight.py`](../scripts/bm25_low_weight.py)'s
+docstring (Postgres with the index and the reranker extra; about 30 s a run). The query
+embeddings came from this PC's caches, `data/cache` and `data/cache/s24f`, which aren't in
+the repo: from a fresh clone, Ollama with bge-m3 embeds the 100 questions on the first runs.
+
+## Pasal 1 cited by its definition number, read as Pasal 1
+
+Pasal 1 is the definitions article: 11 numbered definitions, no clauses. Some answers cite
+definition N as if it were an article, `[Pasal 10]` for definition 10 (Organisasi
+Internasional). The check reads that as Pasal 10, which exists, so the citation is valid but
+not grounded, and not gold. This is a deterministic reading of the citation, scored on the
+saved answers. No model ran.
+
+**The rule, committed before any saved answer was scored with it**
+([`docs/prereg-s24i-definition-citations.md`](prereg-s24i-definition-citations.md),
+commit `a8291d9`): a bracketed `Pasal N` with no clause, 2 ≤ N ≤ 11, is read as Pasal 1 when
+Pasal 1 was in the context the model was shown and Pasal N wasn't. A Pasal N the model was
+shown is never changed. The rule reads no gold and no question. It is opt-in
+(`pdp-rag generate --definition-citations`, or `generate.check(..., definitions=11)`), so every
+recorded number stays as it was. How blind it was: the 11 answers below were found (by
+reading the saved answers) before the rule was written, and three of the four questions ask
+for a definition, so the direction was close to certain; their gold was not looked up, except
+en-18's, which the README already gave.
+
+**How often.** Of the 1,760 saved answers (26 runs: S21, the 18 S22 cells, the four S24b and
+S24d runs, the three S24f held-out runs), 11 meet the rule, on 4 questions: en-02
+(`[Pasal 7]`, two 256-word-window runs), en-03 (`[Pasal 5]`, one), id-02
+(`Prosesor Data Pribadi [Pasal 5]`, five window runs) and held-out en-18 (`[Pasal 10]`, all
+three runs). Eight of the 11 are on windows, where the first windows (labelled `Pasal 1`
+and `Pasal 1-4`) hold the definitions; no clause-chunk run on the 60 has it. The rule can't
+read definitions 2 to 4 while a `Pasal 1-4` window is shown (Pasal N is then in the
+context): fixed-512 dense's en-03 cites `[Pasal 4]` for the controller and stays Pasal 4.
+The commoner form of the same failure, `[Pasal 1 ayat N]` (34 of the 1,760 answers, on en-01,
+en-02, id-01 and id-02), is scored invalid, since Pasal 1 has no clauses, and the rule
+doesn't touch it. It is why the clause/dense runs miss en-02 (`[Pasal 1 ayat 7]`). A second
+rule, [below](#pasal-1-cited-with-its-definition-number-as-a-clause-read-as-pasal-1), reads
+that form.
+
+**Results** ([`scripts/definition_citations.py`](../scripts/definition_citations.py) →
+[`docs/results/definition-citations.json`](results/definition-citations.json)). With the
+rule off, the check reproduces every recorded row. With it on, all 11 answers go from not
+counted to a valid gold citation; none is lost, and no citation the rule changed was a gold
+article before. That is 1 question against 0 in each of the 11 runs (exact McNemar p = 1.0),
+so, as registered, no run shows a detectable difference; the result is the count.
+
+| Run | Valid gold citation, as recorded → read | Question |
+|---|---|---|
+| 256-word windows, dense + reranker | 41 → 42 of 60 | en-02 |
+| 256-word windows, hybrid + reranker | 41 → 42 of 60 | en-02 |
+| 256-word windows, dense | 37 → 38 of 60 | en-03 |
+| 256-word windows, hybrid | 25 → 26 of 60 | id-02 |
+| 512-word windows, BM25 / dense / hybrid + reranker | 30 → 31, 31 → 32, 31 → 32 of 60 | id-02 |
+| 512-word windows, hybrid | 33 → 34 of 60 | id-02 |
+| Held-out default / neighbours / cited-sentences | 29 → 30, 30 → 31, 31 → 32 of 40 | en-18 |
+
+**What it changes, and what it doesn't:**
+
+- **No conclusion already reported flips, though some counts move by one.** The matrix's
+  best cell, clauses with dense and the reranker (45 of 60), has no such answer, but the
+  window cells it is compared with gain one: against 256-word windows with the reranker it
+  would be 8 against 5 (p = 0.58, reported 8 against 4, p = 0.39), against 512-word hybrid
+  16 against 5 (p = 0.027, reported 0.017), and plain clause/dense still beats all six
+  512-word cells with p ≤ 0.041 (reported ≤ 0.027). The window rows of the matrix rise by up
+  to 0.02. The three held-out runs gain the same question, so S24f's comparisons between
+  them keep their counts.
+- **"Grounded" is loose for a read citation.** It means some chunk holding part of Pasal 1
+  was shown, not definition N itself (a 256-word `Pasal 1-4` window holds only definitions
+  10 and 11). And Pasal 5 to 11 are real articles (data subjects' rights): a Pasal 7 cited
+  from memory, not shown, would be read as Pasal 1 whenever Pasal 1 was shown. The guard
+  counts that only when Pasal N was gold; in these answers it never was.
+- **Only a single bare article is read.** Not one inside a range (`[Pasal 5-7]`), and not an
+  N the same answer also cites with a clause (`[Pasal 5 ayat 1]` shows the article is meant).
+  The first version read each article of a range on its own, beyond the registered rule
+  (with Pasal 1 and 6 shown and gold 5 and 7, that would turn a right citation wrong); it was
+  corrected after review, back to the rule. No number changes: the saved answers have 4
+  bracketed ranges (en-16 `[Pasal 35-41]` twice, en-21 `[Pasal 48-49]`, en-18
+  `[Pasal 40-48]`), none within 2 to 11, and none cites an N from 2 to 11 both bare and with
+  a clause. The results file came out byte-identical.
+- **It credits the article, not the answer.** en-02's answer is only `[Pasal 7]` (the judge
+  gave it helpfulness 1), id-02's is the term and a citation, and en-03 describes a
+  controller (definition 4) while citing definition 5. Pasal 1 holds all of them, and the
+  check is article-level.
+- **It reads the check, not the model.** The model still writes `[Pasal 10]`. A prompt that
+  asks for `[Pasal 1]` on a definition would fix the answer itself, but needs a new run, and
+  is untested.
+
+Re-run it with `uv run python scripts/definition_citations.py` (no Postgres, no models).
+
+## Pasal 1 cited with its definition number as a clause, read as Pasal 1
+
+The commoner form of the same failure cites definition N as a clause: `[Pasal 1 ayat 7]` for
+definition 7. Every golden question about a definition has the whole of Pasal 1 as its gold
+(`{pasal: 1, ayat: null}`), and the check is article-level for gold but clause-level for
+validity, so such a citation names the gold article but is invalid (Pasal 1 has no clauses),
+and the answer doesn't count as a valid gold citation. Again a reading of the check, scored on
+the saved answers; no model ran.
+
+**The rule, pushed before the code and results commits**
+([`docs/prereg-s24j-definition-clauses.md`](prereg-s24j-definition-clauses.md), commit
+`93078b1`, its CI run created 04:52:49Z; git proves the order of the commits and pushes, not
+when scoring was first run): `Pasal 1 ayat N`, 1 ≤ N ≤ 11, is read as Pasal 1 when definition N was shown,
+that is, when the start of its line in the law ("10. Organisasi Internasional adalah") is in
+the text of a chunk the model was shown. That is how windows holding only some definitions
+work: a 256-word window labelled `Pasal 1` holds definitions 1 to 9, and `Pasal 1-4` holds 10
+and 11. The start of a definition line appears nowhere else in the law, so other articles'
+numbered points don't count. It is a flag of its own, `pdp-rag generate --definition-clauses`
+(`generate.check(..., definition_starts=...)`), off by default, separate from S24i's
+`--definition-citations` so that S24i's results stay exactly reproducible. For saved answers,
+the shown text is rebuilt from each row's labels by chunking the law again; each label names
+one chunk. How blind it was: the 34 answers were counted (in S24i's review) before the rule
+was written, the gold of all four questions is Pasal 1, and all four ask for a definition, so
+the result is a count, not a test.
+
+**Results** ([`scripts/definition_clauses.py`](../scripts/definition_clauses.py) →
+[`docs/results/definition-clauses.json`](results/definition-clauses.json)). With the
+rule off, the check reproduces every recorded row. With it on, all 34 answers change, in 19
+of the 26 runs; definition N was shown in every one, and all 34 go from not counted to a valid
+gold citation, none lost. No run gains more than 3 (3 against 0 is p = 0.25), so, as
+registered, no run shows a detectable difference. The held-out runs have none. **Five of the
+34 cite the wrong definition:** id-01 asks for Subjek Data Pribadi (definition 6), and five
+answers quote that definition but cite it as `ayat 5` (three 256-word runs with the reranker),
+`ayat 7` (512-word hybrid) or `ayat 3` (clause hybrid). The gold is the whole of Pasal 1, so
+they count. The other 29 cite the asked definition (three en-02 answers also cite neighbouring
+ones). Read strictly, the gains are 29.
+
+| Runs | Valid gold citation, recorded → read (→ with S24i's rule too) | Questions |
+|---|---|---|
+| Clauses: dense + reranker (the pick) / dense / hybrid + reranker / hybrid | 45 → 47, 44 → 46, 42 → 44, 34 → 36 of 60 | en-01, en-02 (hybrid: id-01, en-02) |
+| S21, S24b compare, S24d default and sentences (clause/dense) | 43 → 45, 41 → 43, 44 → 46, 39 → 41 | en-01, en-02 |
+| S24b neighbours | 49 → 50 | en-01 |
+| 256-word windows: BM25 + reranker / dense + reranker / dense / hybrid + reranker / hybrid | 37 → 40, 41 → 43 (→ 44), 37 → 39 (→ 40), 41 → 43 (→ 44), 25 → 28 (→ 29) | 2 or 3 of en-01, en-02, id-01, id-02 |
+| 512-word windows: BM25 + reranker / dense + reranker / dense / hybrid + reranker / hybrid | 30 → 31 (→ 32), 31 → 32 (→ 33), 28 → 29, 31 → 32 (→ 33), 33 → 34 (→ 35) | en-01 (hybrid: id-01) |
+
+**What moves** (exploratory; the counts were seen before these were computed):
+
+- **The pick stays the pick.** Clause/dense with the reranker gains 2, to 47 of 60, still the
+  best cell; plain clause/dense gains the same 2 (46), so their comparison is unchanged (5
+  against 4). Against 256-word windows with dense or hybrid and the reranker it stays 8
+  against 4 (with S24i's rule too, 7 against 4, p = 0.55); against BM25 with the reranker it
+  goes from 12 against 4 (p = 0.077) to 11 against 4 (p = 0.12).
+- **The pick's lead over the 512-word cells grows.** Against 512-word hybrid, 17 against 4
+  (p = 0.007; recorded 17 against 5, p = 0.017; with S24i's rule too, 16 against 4,
+  p = 0.012); plain clause/dense beats all six 512-word cells with p ≤ 0.012 (recorded
+  ≤ 0.027; with both rules ≤ 0.019).
+- **These counts include the 5 wrong-number id-01 answers.** Read strictly (29 gains), the
+  pick's leads only widen: against 256-word BM25 with the reranker it stays 12 against 4
+  (p = 0.077; the 11 against 4 above comes entirely from id-01's `[Pasal 1 ayat 5]`), against
+  256-word dense or hybrid with the reranker it is 9 against 4 (p = 0.27), and against
+  512-word hybrid 18 against 4 (p = 0.004).
+- **S24b's neighbours gain shrinks by one.** Neighbours against the clause/dense baseline was
+  6 against 1 (p = 0.125); read this way it is 5 against 1 (p = 0.22), because en-02, one of
+  its gains (`[Pasal 1 nomor 7]`, already read as Pasal 1), was the baseline's
+  `[Pasal 1 ayat 7]`. Its verdict (no detectable difference) stands. S24d's sentences against
+  default stays 2 against 7.
+- **It reads the check, not the model.** The model still writes `ayat` for a numbered
+  definition; a prompt that says definitions are cited as `[Pasal 1]` would need a new run.
+
+Re-run it with `uv run python scripts/definition_clauses.py` (no Postgres, no models).
+
+## A prompt that asks for `[Pasal 1]` on a definition, measured
+
+The two sections above change how the check *reads* a definition cited by its number. This
+one asks the model to write it differently. An opt-in flag, `pdp-rag generate
+--cite-pasal-1`, adds one sentence to the system prompt before the refusal line: "Cite a
+definition from the excerpt labelled [Pasal 1] as [Pasal 1] alone, without the definition's
+number: not [Pasal 1 ayat N] or [Pasal N]." (and the same in Indonesian, Claude's wording, not
+checked by a native speaker). It goes to every question; the model isn't told which ask for a
+definition.
+
+**The rule, pushed before any model ran**
+([`docs/prereg-s24k-pasal-1-prompt.md`](prereg-s24k-pasal-1-prompt.md), commit
+`e8b8d75`, its CI run created 14:46:58Z; the first model load was at 21:48:45 by the PC's
+clock, which ran 77 s behind api.github.com's that night, so about 14:50:02Z):
+
+- **The setup** is the project's default retrieval (clause chunks, dense, no reranker, k = 5),
+  on the 60 and on the 40 held-out questions, the default prompt first and then the variant
+  in each set, on the private Ollama server with its prompt cache off, each run from fresh
+  loads. The baseline is the default re-run in the same session.
+- **The primary measure** is valid gold citation, scored as recorded (neither S24i's nor
+  S24j's reading), on the 8 questions whose gold includes Pasal 1: id-01, id-02, en-01, en-02,
+  en-03, ho-id-19, ho-en-01, ho-en-18. Both sets pooled, by the exact McNemar test.
+- **The guard** is the same measure on the other 92 questions; the floors are 9 of 10
+  unanswerable questions refused and faithfulness of at least 4.5, in each set.
+- **Known before the run:** on 8 pairs only 6 against 0 or better reaches p < 0.05, and the
+  last run of this setup on the 60 already had 3 of its 5 right (the 40 had never been run
+  this way), so a pass was very unlikely and the result would mostly be the count. The code's
+  default doesn't change in this session whatever the verdict. (One slip in the
+  pre-registration's power note, which isn't part of the rule: on the guard's 92 pairs, 8
+  against 1 also reaches p < 0.05, at 0.039.)
+
+From [`docs/results/pasal-1-prompt/`](results/pasal-1-prompt/)
+([`summary.json`](results/pasal-1-prompt/summary.json)). The last three columns were
+reported but not part of the rule:
+
+| Set | Run | Valid gold citation | Only this / only default | p | Unanswerable refused | Faithfulness | Helpfulness | Exact `[Pasal 1]` | `[Pasal 1 ayat N]` | Golden refused | Citation precision |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| The 60 | default | 44 of 60 | – | – | 10/10 | 4.74 | 4.19 | none | en-01, en-02 | 6 | 0.862 |
+| The 60 | `--cite-pasal-1` | 43 of 60 | 1 / 2 | 1.0 | 10/10 | 4.80 | 4.13 | en-01, id-01 | en-02 | 5 | 0.818 |
+| The 40 | default | 29 of 40 | – | – | 10/10 | 4.84 | 4.16 | none | ho-en-18 | 8 | 0.983 |
+| The 40 | `--cite-pasal-1` | 31 of 40 | 3 / 1 | 0.625 | 10/10 | 4.91 | 4.30 | none | none | 7 | 0.924 |
+
+**The registered verdict is "no detectable difference".** On the 8 questions the prompt
+gained 2 and lost none (p = 0.5); on the other 92 it gained 2 and lost 3 (p = 1.0); no floor
+was missed. The flag stays opt-in and is not recommended. Read with the answers, it did what
+it asked only in part:
+
+- **The form moved in two answers, not in the two it was written for.** Exact `[Pasal 1]`
+  went from no answer to two (en-01, id-01), and `[Pasal 1 ayat N]` from three answers to one.
+  But en-02 still cites `[Pasal 1 ayat 7]` (with `ayat 1`, `ayat 8` and a `[Pasal 19 ayat 1]`
+  that doesn't exist), ho-en-18 moved from `[Pasal 1 ayat 10]` to `[Pasal 10]`, the other
+  form the sentence names (still not counted), and id-02 kept `[Pasal 1 nomor 5]`.
+- **Neither gain on the 8 is a clean fix.** en-01's default cited `[Pasal 1 ayat 1]` after a
+  full sentence; with the prompt the whole answer is `[Pasal 1]`: the asked-for form, a valid
+  gold citation, and no answer at all (the judge gave it helpfulness 1). ho-id-19 switched
+  into Chinese mid-sentence in both runs (as ho-id-19 did in all three S24f runs); the
+  default's citation was `[定义第9条]`, which the check can't read, and the variant's is
+  `[Pasal 1 nomor 9]`, a form the prompt didn't ask for, which the check reads as Pasal 1.
+  That one is a side effect, not the instruction working.
+- **"Alone" may invite bare answers.** en-13, not a definition question, also became a bare
+  `[Pasal 26 ayat 3]` (a full sentence in the default). A hypothesis, not a finding: on the 40
+  the answers that weren't full went the other way (3 to 0). A later wording shouldn't end on
+  "alone".
+- **One sentence moved many unrelated answers,** so 2 against 0 on 8 questions can't be
+  credited to what the sentence says: there was no control sentence of similar length.
+  Counted after the run: it changed 37 of 70 answers on the 60 (33 of the 55 guard
+  questions) and 18 of 50 on the 40 (15 of 37). At temperature 0 the default reproduced S24d
+  exactly on the 60 (below); on the 40 there was no earlier run of this setup to check
+  against. The guard's changes are of that kind: gained ho-en-11 (a refusal with the gold
+  clause shown, now answered) and ho-id-12 (`[Batasan 62 ayat 1]` now `[Pasal 62 ayat 1]` in a
+  sentence); lost en-11 (another clause cited), ho-id-15 (now says the substitute penalty is
+  prison, citing Pasal 71 ayat (4), where the default said a freeze of the corporation's
+  business, from Pasal 72 ayat (1)) and id-22 (the same text plus a sentence, with no brackets
+  at all). Also counted after the run and not tested: citation precision fell in both sets
+  (table), and full answers were 48 and 48 on the 60, 29 and 33 on the 40. The guard could
+  only have seen a large loss.
+- **With S24i's and S24j's readings on**, the default already has 7 of the 8 right, so at
+  most 1 could be gained: it is 1 against 1 (gains ho-id-19, loses en-02, whose new
+  `[Pasal 19 ayat 1]` is invalid), and the same 2 against 3 on the 92.
+
+**The re-run default reproduced S24d's** on all 70 questions: the same contexts and the same
+answers, 44 of 60 valid gold citations. On the 40, this setup (no reranker) also got 29 of 40,
+as the pick with the reranker did in S24f.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](results/pasal-1-prompt/run-log.txt); the logs themselves aren't
+published). The first attempt was stopped by the memory watchdog at 39.9 GB committed,
+during the first run, and its replies were thrown away (the registered rule). Ollama 0.40.18
+now loads models without memory-mapping on Windows, so each loaded model's weights count
+against the commit limit, and the server had kept the generator loaded while the judge
+loaded. The second attempt ran with `OLLAMA_MAX_LOADED_MODELS=1` on the private server, so
+the generator is unloaded before the judge loads. That changes when a model loads, not what
+it replies: the re-run default matched S24d's 70 of 70. It ran all four runs without a stop,
+at a peak of 18.3 GB RAM and 38.6 GB committed (sampled every 10 s).
+
+**Against the expectation written before the run:** no detectable difference, as expected,
+with 2 gains and no losses on the 8, inside the expected 1 to 3. But the expected fixes,
+en-02 and ho-en-18, are exactly the two that didn't happen.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435
+OUT=docs/results/pasal-1-prompt/golden CACHE=data/cache/s24k bash scripts/variants.sh default
+cite-pasal-1`, then the same with `OUT=docs/results/pasal-1-prompt/heldout
+GOLDEN=data/golden/heldout.yaml` (a server started as above, with
+`OLLAMA_MAX_LOADED_MODELS=1`), then `uv run python scripts/pasal_1_prompt_table.py`.
+
+## A prompt that calibrates refusal, against a control sentence, measured
+
+Two findings above point at the refusal line rather than at wording. The default refuses some
+questions whose gold clause is in its context, and the prompts that asked for fuller answers
+turned some correct refusals into answers the cited clause doesn't support. An opt-in flag,
+`pdp-rag generate --calibrate-refusal`, adds one sentence before the refusal line: "Use the
+refusal line below only when no excerpt in <context> addresses the question; when one does,
+answer from the excerpts that do and cite them." The Indonesian version says the same; it is
+Claude's wording, not checked by a native speaker. S24k showed that one added sentence moves
+many unrelated answers, so this test has a third arm: `--control-sentence`, a placebo of the
+same length (26 words in each language) in the same place, which says only how the excerpts
+are laid out: "The excerpts in <context> are listed in the order in which the search returned
+them, and they are separated from one another by single blank lines."
+
+**The rule, pushed before any model ran**
+([`docs/prereg-s24l-refusal-prompt.md`](prereg-s24l-refusal-prompt.md), commit
+`602c70e`, its CI run created 17:34:31Z; the first model load was at 00:38:07 by the PC's
+clock, which ran 85 s behind api.github.com's that night, so about 17:39:32Z):
+
+- **The setup** is the project's default retrieval (clause chunks, dense, no reranker, k = 5),
+  on the 60 and on the 40 held-out questions, each with the same 10 unanswerable questions:
+  default, calibrate and control in each set, on the private Ollama server with its prompt
+  cache off. Retrieval doesn't depend on the prompt, so every arm saw the same contexts.
+- **The primary measure** is refusal on the 87 answerable questions whose gold clause was in
+  the context (52 of the 60, 35 of the 40), calibrate against control, by the exact McNemar
+  test, both sets pooled.
+- **The guards**: valid gold citation on all 100 answerable questions (calibrate against
+  control, same test); a count on the 13 answerable questions without their gold clause
+  (calibrate may answer at most 2 more of them than the control); and, in each set, 9 of 10
+  unanswerable questions refused and faithfulness of at least 4.5.
+- **Known before the run:** the last default run of this setup (S24k) refused 6 of the 87,
+  so a pass needed about 6 against 0; it was unlikely. The code's default doesn't change in
+  this session whatever the verdict.
+
+From [`docs/results/refusal-prompt/`](results/refusal-prompt/)
+([`summary.json`](results/refusal-prompt/summary.json)). The last four columns were
+reported but not part of the rule:
+
+| Set | Run | Refused, gold clause shown | Refused, gold clause not shown | Valid gold citation | Unanswerable refused¹ | Faithfulness² | Helpfulness | Citation precision | Full answers | Answers changed from default |
+|---|---|---|---|---|---|---|---|---|---|---|
+| The 60 | default | 2 of 52 (en-18, en-22) | 4 of 8 | 44 of 60 | 10/10 | 4.74 | 4.19 | 0.862 | 48 | – |
+| The 60 | `--calibrate-refusal` | 1 (en-22) | 2 | 48 of 60 | 10/10 | 4.77 | 4.12 | 0.851 | 52 | 33 of 70 |
+| The 60 | `--control-sentence` | 1 (en-22) | 4 | 45 of 60 | 10/10 | 4.82 | 3.96 | 0.898 | 50 | 30 of 70 |
+| The 40 | default | 4 of 35 (ho-en-11, ho-en-13, ho-id-16, ho-id-18) | 4 of 5 | 29 of 40 | 10/10 | 4.84 | 4.16 | 0.983 | 29 | – |
+| The 40 | `--calibrate-refusal` | 2 (ho-id-16, ho-id-18) | 4 | 30 of 40 | 10/10 | 4.88 | 4.15 | 0.924 | 32 | 25 of 50 |
+| The 40 | `--control-sentence` | 2 (ho-id-16, ho-id-18) | 4 | 30 of 40 | 10/10 | 4.94 | 4.38 | 0.924 | 32 | 18 of 50 |
+
+¹ The same 10 questions with the same prompts in both sets, so the 40's runs took the 60's
+replies from the reply cache: one observation per arm, shown twice. ² The judge's mean over
+the answers that weren't refusals. The judge sees each arm's own system prompt, so the
+calibrate arm was graded against an instruction the others didn't have.
+
+**The registered verdict is "no detectable difference".** On the 87 questions the two
+sentences refused exactly the same 3 (en-22, ho-id-16, ho-id-18): no discordant pair,
+p = 1.0. Valid gold citation was 78 against 75 (5 against 2, p = 0.45), the calibrate arm
+answered 2 more of the 13 questions without their gold clause (under the limit of 3), and
+no floor was missed. The flag stays opt-in and is not recommended.
+
+What it shows, read with the answers:
+
+- **Both sentences stopped refusing the same 3, and only one of those is a real fix.**
+  Against the default (6 refused), each sentence answered en-18, ho-en-11 and ho-en-13
+  (3 against 0 for each, p = 0.25, reported, not tested). en-18's default was a full answer
+  with the refusal line tacked on (counted as a refusal), which both arms dropped; ho-en-13
+  became the bare citation `[Pasal 56 ayat 2]` in both arms, the wrong article (the gold,
+  Pasal 60, was shown); only ho-en-11 became a right answer, identical in both arms. So the
+  calibrating sentence did no more here than a neutral sentence about the layout. Without
+  the control arm, 6 down to 3 would have read as the calibration working.
+- **Its only refusal difference from the control was to answer 2 questions it should have
+  refused, both wrongly.** en-09 asks whether a business can rely on its legitimate
+  interests; the gold, Pasal 20 ayat (2), wasn't shown. The answer says it can't without
+  explicit consent, citing Pasal 23 (a contract clause without consent is void). id-03 asks
+  whether keeping friends' numbers for personal use is covered; the gold, Pasal 2 ayat (2)
+  (the law doesn't apply to personal or household processing), wasn't shown. The answer is
+  `[Terikat] [Pasal 2 ayat 1]`, "bound", the opposite. The judge gave them faithfulness 4 and
+  4. id-03 even counts as a valid gold citation, because the check matches the gold article,
+  Pasal 2. These are the same failure as `--sentences` and `--cited-sentences`.
+- **Guard 3 passed only because of how it counts refusals.** A third question without its
+  gold clause, id-27 (who forms the supervisory authority, and to whom it reports), went from
+  the bare refusal line to a sentence restating Pasal 60 huruf b (shown, but not cited) about
+  the institution's powers, followed by "Tidak ditemukan dalam UU PDP" for what was asked: a
+  fair partial answer. The registered measure counts any reply containing the refusal line as
+  a refusal, so it stays one. Counting only whole-reply refusals (checked after the run, not
+  registered), the calibrate arm answers 8 of the 13 against the control's 5, which would
+  have met the limit of 3 and given "answers without the gold clause", though on this reply
+  without a wrong statement. Either way the flag is not recommended.
+- **The citation guard's 5 against 2 is 3 citation forms and 2 broken answers.** The forms:
+  en-02 (`[Pasal 1 nomor 7]`, which the check reads as Pasal 1, against the control's
+  `[Pasal 1 ayat 7]`), en-03 (`[Pasal 19]` against the control's `[Pasal 19 ayat 1]`, a
+  clause that doesn't exist) and id-24 (the control's answer has no bracketed citation). The
+  broken ones: id-03 above, and ho-id-19, where both arms switch into Chinese mid-answer (as
+  the default does); the calibrate arm's answer cites `[Pasal 1 nomor 8]` before switching,
+  the definition of a corporation, not of a public body (nomor 9), and the check counts it as
+  Pasal 1 (the Chinese part then quotes the right definition and reaches the right
+  conclusion). The control's two are id-25 (the calibrate arm cites Pasal 56 ayat (2), not the
+  gold Pasal 55 ayat (2)) and ho-id-12 (`[Pasal 62 ayat 1]` against the calibrate arm's
+  `[Batasan 62 ayat 1]`).
+- **Either sentence moves many answers:** 33 and 30 of 70 on the 60, 25 and 18 of 50 on the
+  40, against S24k's one sentence at 37 and 18; the two sentences' answers differ from each
+  other on 36 of 70 and 20 of 50. On outcomes, the neutral sentence alone moved 3 refusals
+  (3 against 0) and 6 valid gold citations (4 against 2) against the default. A few gains or
+  losses from a one-sentence change on 100 questions are within that.
+- **Of the 3 refusals left, two are defensible.** "Gold clause shown" means any gold clause.
+  en-22's gold is Pasal 50 ayat (1) and Pasal 46 ayat (1), and only Pasal 46 (the duty to
+  notify) was shown, not the exception in Pasal 50 the question asks about; ho-id-18 was
+  shown Pasal 17 ayat (1), not the law-enforcement exception in ayat (2). Refusing those is
+  arguably right. ho-id-16 had its whole gold, Pasal 75, in the context: a real false
+  refusal, in every arm. All three are type "negative" in the gold set (en-22 and ho-id-18 ask about an
+  exception, ho-id-16 whether the old rules lapse).
+
+What it doesn't show: it is one wording, one placebo, one model and one retrieval setup. The
+primary's 87 questions include questions with two gold clauses where only the one that
+doesn't answer was shown (en-22, ho-id-18), a weakness of the registered measure. The 10
+unanswerable questions are off-topic, so they can't show whether a prompt makes the model
+answer in-topic questions the law doesn't cover; the 13 answerable questions without their
+gold clause are the nearest check, and that is where the calibrating sentence went wrong.
+A guard for a later test should count wrong or unsupported answers, not answers.
+
+**The re-run default reproduced S24k's** on all 120 prompts (70 on the 60, 50 on the 40): the
+same contexts and the same answers, 44 of 60 and 29 of 40 valid gold citations.
+
+**How it ran** (excerpts of the local logs in
+[`run-log.txt`](results/refusal-prompt/run-log.txt)). All six runs' answers came first,
+then the 14B judge alone graded all six from the cached answers, each judge load waiting
+until the PC's committed memory was at or under 28.0 GB (it waited 2 minutes, at 29.9 GB, for
+the first). The report's `generation_run` ids are that second pass, whose answers all came
+from the cache. There was no stop: peaks of 21.0 GB RAM in use and 38.4 GB committed (sampled
+every 10 s). Each pass was one `pdp-rag generate` per run, in the order above, with
+`--model ollama:qwen2.5:7b-8k --num-ctx 8192 --cache data/cache/s24l` plus the arm's flag (and
+`--golden data/golden/heldout.yaml` for the 40), both models unloaded first: in the first pass
+with `--judge mock:none` (which exits with an error for the missing grades, by design; those
+reports were thrown away), in the second with `--judge ollama:qwen2.5:14b-8k --out
+docs/results/refusal-prompt/<set>/<arm>.json`. The server log shows 6 loads of the 7B in the
+first pass and 6 of the 14B, none of the 7B, in the second.
+
+**Against the expectation written before the run:** the calibrate arm did answer 3 of the 6
+false refusals and turn 2 refusals without the gold clause into answers, as expected, but
+the control sentence was expected to move 0 to 2 and answered the same 3. The expected
+verdict was right for the wrong reason: no difference because the placebo did as well.
+
+Re-run it with `OLLAMA_HOST=http://127.0.0.1:11435 OLLAMA_URL=http://127.0.0.1:11435
+OUT=docs/results/refusal-prompt/golden CACHE=data/cache/s24l bash scripts/variants.sh default
+calibrate-refusal control-sentence`, then the same with
+`OUT=docs/results/refusal-prompt/heldout GOLDEN=data/golden/heldout.yaml` (a server started
+as for S24k, with `OLLAMA_MAX_LOADED_MODELS=1`), then
+`uv run python scripts/refusal_prompt_table.py`. That runs the answers and the judge per run
+rather than in two passes; at temperature 0 it should give the same replies (the default
+reproduced S24k's, which ran that way).

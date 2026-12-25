@@ -1,7 +1,9 @@
 # Measured results
 
 Raw output of the measurement runs, and the summaries the scoring scripts build from them. The
-repository README quotes these files; every measured result there can be recomputed from them
+repository README and its detail pages ([`../studies.md`](../studies.md),
+[`../citation-check.md`](../citation-check.md)) quote these files; "the README" below includes those
+pages, which were README sections until 2026-12-25; every measured result there can be recomputed from them
 (not the run notes it quotes from the session logs: memory peaks, timings measured by hand, test
 counts). Dates are the PC's local date (UTC+7); the `generation_run` ids inside the answer files
 are UTC, so a run after 17:00 UTC carries the day before. The rules of the pre-registered tests
