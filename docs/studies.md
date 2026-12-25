@@ -3,8 +3,9 @@
 The write-ups behind the [README](../README.md)'s results: the matrix, the index, retrieval,
 answers, and each fix that was tested. They were
 moved here from the README on 2026-12-25, word for word apart from link targets, so "this
-README", "above", "below" and "What's next" mean the README as it was then (What's next is now in
-the [build log](build-log.md#whats-next-as-the-readme-had-it-until-2026-12-25)).
+README", "above", "below", "What's next" and "How this was built" mean the README as it was then
+(What's next, and the later sessions from How this was built, are now in the
+[build log](build-log.md#whats-next-as-the-readme-had-it-until-2026-12-25)).
 The pre-registered tests are listed in [`preregistrations.md`](preregistrations.md), the results
 files in [`results/README.md`](results/README.md), and the citation check has
 [its own page](citation-check.md).

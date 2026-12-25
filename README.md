@@ -130,7 +130,8 @@ Every chunking × retriever × reranker cell, 18 in all, measured twice on the 6
 questions: does retrieval put a gold article in the top 3, and does the generator
 (qwen2.5:7b, graded by qwen2.5:14b) then answer with valid citations that include a gold
 article? Five of the 18; the [full table, notes and tests](docs/studies.md#the-experiment-matrix)
-are in `docs/studies.md`.
+are in `docs/studies.md`, and every raw results file is listed in
+[`docs/results/README.md`](docs/results/README.md).
 
 | Chunks / retriever | Reranker | hit@3 | Words in the top 5 | **Valid gold citation**¹ | Refused (of 60) | Faithfulness |
 |---|---|---|---|---|---|---|
@@ -190,9 +191,9 @@ questions can't show a small gain. **No study changed the default.**
 ### The citation check, test by test
 
 Can an LLM judge catch the wrong-point citations that code can't, by reading each cited clause
-from the law against what the answer says? Five pre-registered tests; the bar is at least 11/15
-of the wrong citations caught and at most 10% of the answers the code checks call fully correct
-flagged. **No version is recommended as a screen yet.**
+from the law against what the answer says? Five pre-registered tests; the bar is a registered share
+of the wrong citations caught (11/15, then the slightly stricter 17/23 in S24r and S24s) and at most
+10% of the answers the code checks call fully correct flagged. **No version is recommended as a screen yet.**
 
 | Test | Wrong-point citations caught | Fully correct answers flagged | Registered verdict |
 |---|---|---|---|
@@ -203,11 +204,11 @@ flagged. **No version is recommended as a screen yet.**
 | S24s: [more shown to the judge](docs/citation-check.md#more-shown-to-the-judge-tested-on-fresh-answers), 426 fresh answers | 41 of 45 (34 needed) | 32 of 190 (at most 19) | "catches, but flags too many correct answers" |
 
 On the same fresh answers, the original check couldn't be told apart from either of the last two
-(16 of 22 and 12 of 113; 41 of 45 and 27 of 190). From the second test on, the catch set is made
-by code (answers citing no gold article), not by a person. Some flags are right: by Claude's post
-hoc, non-blind reading, about half of each check's flags in the last test are real errors that the
-code checks pass. No person has labelled them yet
-([S24u, registered, waiting for the owner](docs/prereg-s24u-flag-labels.md)).
+(16 of 22 and 12 of 113; 41 of 45 and 27 of 190). Claude picked the first test's 15 wrong citations
+by reading the answers; from the second test on, code picks them (answers citing real clauses but no
+gold article, or any clause on an unanswerable question). An answer the code checks call fully
+correct can still be wrong, so a flag on one isn't always a false alarm; no person has labelled the
+flags yet ([S24u, registered, waiting for the owner](docs/prereg-s24u-flag-labels.md)).
 
 ## The evaluation gate
 
@@ -288,8 +289,9 @@ wrote this repository from a written plan (not in the repository), in one run st
 hand on the night of 2026-12-09 and finished early the next morning, at the repository owner's
 request: six sessions, one after another. After each, two fresh Claude reviewers read the
 work (the second only the fixes); their findings, and what changed because of them, are in
-the commit messages. Every commit carries a `Co-Authored-By: Claude Opus 5.5` trailer and
-was made under the owner's git identity.
+the commit messages. Commits are made under the owner's git identity and carry a
+`Co-Authored-By` trailer naming the Claude model, except the data commits that the citation
+check's scripts made.
 
 **What Claude wrote:** the code, the tests, this README (the failure analysis included,
 read against the law's text) and the 10 unanswerable questions. The cross-check of the
